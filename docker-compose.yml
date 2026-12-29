@@ -1,0 +1,97 @@
+# Local development & single-host deployment.
+#   npm run db:up                     -> PostgreSQL only (use with `npm run dev`)
+#   docker compose --profile app up -d --build   -> PostgreSQL + migrations + API + web (http://localhost:8080)
+name: finansii
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-finansii}
+    ports:
+      # Bound to loopback only; never expose the database publicly.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - finansii_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # One-shot: applies pending migrations and seeds reference banks, then exits.
+  migrate:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      target: migrate
+    restart: 'no'
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-finansii}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      target: backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      BACKEND_PORT: '4000'
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-finansii}?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env (openssl rand -base64 48)}
+      CORS_ORIGINS: ${APP_ORIGIN:-http://localhost:8080}
+      # Plain-http local default. Set COOKIE_SECURE=true when serving over HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Exactly one proxy (the web container) sits in front of the API.
+      TRUST_PROXY: '1'
+      # Deliberately a separate variable from the dev-only REGISTRATION_MODE in .env, so "open" never leaks into a deployment.
+      REGISTRATION_MODE: ${APP_REGISTRATION_MODE:-invite}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4000/api/v1/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      target: web
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8080}:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1/']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  finansii_pgdata:

@@ -1,0 +1,361 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum HouseholdRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CARD
+  CREDIT_CARD
+  CASH
+  OTHER
+}
+
+enum AccountVisibility {
+  SHARED
+  PRIVATE
+}
+
+model User {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  /// Always stored lowercase (CHECK constraint in migration).
+  email        String    @unique
+  passwordHash String
+  displayName  String    @db.VarChar(80)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+
+  memberships HouseholdMember[]
+  sessions    Session[]
+}
+
+model Session {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @db.Uuid
+  /// SHA-256 of the opaque cookie token; the raw token is never stored.
+  tokenHash         String    @unique
+  activeHouseholdId String?   @db.Uuid
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt        DateTime  @default(now()) @db.Timestamptz(3)
+  /// Absolute expiry; idle expiry is derived from lastSeenAt.
+  expiresAt         DateTime  @db.Timestamptz(3)
+  revokedAt         DateTime? @db.Timestamptz(3)
+
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeHousehold Household? @relation(fields: [activeHouseholdId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Household {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  name         String    @db.VarChar(80)
+  baseCurrency String    @default("MKD") @db.Char(3)
+  countryCode  String    @default("MK") @db.Char(2)
+  isDemo       Boolean   @default(false)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt    DateTime? @db.Timestamptz(3)
+
+  members       HouseholdMember[]
+  invitations   HouseholdInvitation[]
+  accounts      BankAccount[]
+  sessions      Session[]
+  transactions  Transaction[]
+  importBatches ImportBatch[]
+  importRows    ImportRow[]
+}
+
+model HouseholdMember {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  householdId String        @db.Uuid
+  userId      String        @db.Uuid
+  role        HouseholdRole
+  joinedAt    DateTime      @default(now()) @db.Timestamptz(3)
+
+  household   Household             @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  accounts    BankAccount[]
+  invitesSent HouseholdInvitation[]
+
+  @@unique([householdId, userId])
+  /// Target of composite foreign keys that guarantee a child row belongs to the same household.
+  @@unique([id, householdId])
+  @@index([userId])
+}
+
+/// Foundation for adding members. Email delivery is not implemented; the token is shown once to the inviter.
+model HouseholdInvitation {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  householdId       String        @db.Uuid
+  email             String
+  role              HouseholdRole
+  tokenHash         String        @unique
+  invitedByMemberId String?       @db.Uuid
+  expiresAt         DateTime      @db.Timestamptz(3)
+  acceptedAt        DateTime?     @db.Timestamptz(3)
+  acceptedByUserId  String?       @db.Uuid
+  revokedAt         DateTime?     @db.Timestamptz(3)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+
+  household Household        @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  invitedBy HouseholdMember? @relation(fields: [invitedByMemberId], references: [id], onDelete: SetNull)
+
+  @@index([householdId])
+  @@index([email])
+}
+
+/// Global reference data, seeded. Custom per-household banks arrive with Phase 2.
+model Bank {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  code      String   @unique @db.VarChar(40)
+  name      String   @db.VarChar(120)
+  country   String   @db.Char(2)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  accounts BankAccount[]
+}
+
+model BankAccount {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  householdId        String            @db.Uuid
+  ownerMemberId      String            @db.Uuid
+  bankId             String            @db.Uuid
+  name               String            @db.VarChar(80)
+  type               AccountType
+  currency           String            @db.Char(3)
+  /// Recognition aid only. Full IBAN storage (encrypted) is planned for Phase 2.
+  ibanLast4          String?           @db.VarChar(4)
+  openingBalance     Decimal           @default(0) @db.Decimal(19, 4)
+  openingBalanceDate DateTime?         @db.Date
+  visibility         AccountVisibility @default(SHARED)
+  isDemo             Boolean           @default(false)
+  isArchived         Boolean           @default(false)
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
+  deletedAt          DateTime?         @db.Timestamptz(3)
+
+  household Household       @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  /// Composite FK: the owner must be a member of the same household.
+  owner     HouseholdMember @relation(fields: [ownerMemberId, householdId], references: [id, householdId], onDelete: Restrict)
+  bank      Bank            @relation(fields: [bankId], references: [id], onDelete: Restrict)
+
+  transactions  Transaction[]
+  importBatches ImportBatch[]
+
+  /// Target of composite foreign keys that keep child rows in the same household as the account.
+  @@unique([id, householdId])
+  @@index([householdId, ownerMemberId])
+  @@index([householdId, deletedAt])
+  @@index([bankId])
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+  REFUND
+  REVERSAL
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum TransactionDirection {
+  INFLOW
+  OUTFLOW
+}
+
+enum TransactionSource {
+  MANUAL
+  IMPORT
+}
+
+enum ImportBatchStatus {
+  PREVIEW
+  COMMITTED
+  CANCELLED
+  FAILED
+}
+
+enum ImportRowDecision {
+  NEW
+  DUPLICATE
+  NEEDS_REVIEW
+  INVALID
+}
+
+enum ImportReviewReason {
+  REFERENCE_CONFLICT
+  POSSIBLE_DUPLICATE
+  PENDING_COMPLETION
+}
+
+enum ImportResolution {
+  IMPORT_AS_NEW
+  SKIP
+  UPDATE_EXISTING
+}
+
+enum ImportRowOutcome {
+  IMPORTED
+  SKIPPED_DUPLICATE
+  SKIPPED_BY_USER
+  UPDATED_EXISTING
+  INVALID
+}
+
+/// Signed amount: positive = money in, negative = money out. Original bank data is never overwritten;
+/// the unmodified source cells live in ImportRow.raw.
+model Transaction {
+  id                  String               @id @default(uuid(7)) @db.Uuid
+  householdId         String               @db.Uuid
+  accountId           String               @db.Uuid
+  importBatchId       String?              @db.Uuid
+  type                TransactionType
+  status              TransactionStatus    @default(COMPLETED)
+  direction           TransactionDirection
+  amount              Decimal              @db.Decimal(19, 4)
+  /// Always equals the account currency (enforced by the import pipeline); no silent conversion.
+  currency            String               @db.Char(3)
+  transactionDate     DateTime             @db.Date
+  bookingDate         DateTime?            @db.Date
+  /// Display description (user-editable).
+  description         String               @db.VarChar(500)
+  /// Exactly as received from the bank (or entered manually); never edited.
+  originalDescription String               @db.VarChar(1000)
+  counterpartyName    String?              @db.VarChar(200)
+  /// Stable bank/provider transaction id, when the bank supplies one.
+  bankReference       String?              @db.VarChar(120)
+  /// Any other external reference (payment reference number etc.).
+  externalReference   String?              @db.VarChar(200)
+  balanceAfter        Decimal?             @db.Decimal(19, 4)
+  /// SHA-256 over identifying fields (see docs/IMPORT_ENGINE.md); fingerprintSeq distinguishes identical rows.
+  fingerprint         String               @db.Char(64)
+  fingerprintSeq      Int                  @default(1)
+  source              TransactionSource
+  notes               String?              @db.VarChar(1000)
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
+  deletedAt           DateTime?            @db.Timestamptz(3)
+
+  household   Household    @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  /// Composite FK: the account must belong to the same household.
+  account     BankAccount  @relation(fields: [accountId, householdId], references: [id, householdId], onDelete: Restrict)
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  importRows  ImportRow[]
+
+  @@index([householdId, transactionDate(sort: Desc), id])
+  @@index([accountId, transactionDate(sort: Desc)])
+  @@index([accountId, amount, transactionDate])
+  @@index([importBatchId])
+}
+
+model ImportBatch {
+  id                   String            @id @default(uuid(7)) @db.Uuid
+  householdId          String            @db.Uuid
+  accountId            String            @db.Uuid
+  createdByMemberId    String?           @db.Uuid
+  status               ImportBatchStatus @default(PREVIEW)
+  /// Sanitized display name only; the file itself is not stored.
+  originalFilename     String            @db.VarChar(200)
+  fileHash             String            @db.Char(64)
+  fileSizeBytes        Int
+  fileFormat           String            @db.VarChar(10)
+  sheetName            String?           @db.VarChar(100)
+  parserKey            String            @db.VarChar(40)
+  headers              Json
+  /// Column mapping and parsing options currently applied.
+  mapping              Json?
+  rowsDetected         Int               @default(0)
+  rowsValid            Int               @default(0)
+  rowsInvalid          Int               @default(0)
+  rowsDuplicate        Int               @default(0)
+  rowsNeedsReview      Int               @default(0)
+  rowsImported         Int               @default(0)
+  rowsSkippedDuplicate Int               @default(0)
+  rowsSkippedByUser    Int               @default(0)
+  rowsUpdated          Int               @default(0)
+  periodFrom           DateTime?         @db.Date
+  periodTo             DateTime?         @db.Date
+  /// Safe, content-free error details (codes and counts).
+  errorDetails         Json?
+  createdAt            DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime          @updatedAt @db.Timestamptz(3)
+  committedAt          DateTime?         @db.Timestamptz(3)
+  cancelledAt          DateTime?         @db.Timestamptz(3)
+
+  household    Household     @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  account      BankAccount   @relation(fields: [accountId, householdId], references: [id, householdId], onDelete: Restrict)
+  rows         ImportRow[]
+  transactions Transaction[]
+
+  @@unique([id, householdId])
+  @@index([householdId, createdAt(sort: Desc)])
+  @@index([accountId, fileHash])
+}
+
+/// One source row. `raw` is the original cells, immutable after creation.
+model ImportRow {
+  id                   String              @id @default(uuid(7)) @db.Uuid
+  batchId              String              @db.Uuid
+  householdId          String              @db.Uuid
+  rowIndex             Int
+  raw                  Json
+  parsed               Json?
+  fingerprint          String?             @db.Char(64)
+  fingerprintSeq       Int?
+  bankReference        String?             @db.VarChar(120)
+  decision             ImportRowDecision
+  reviewReason         ImportReviewReason?
+  /// Existing transaction this row matched (duplicate / conflict / pending completion).
+  matchedTransactionId String?             @db.Uuid
+  resolution           ImportResolution?
+  outcome              ImportRowOutcome?
+  errors               Json?
+  /// The transaction created or updated by this row at commit.
+  transactionId        String?             @db.Uuid
+
+  household   Household    @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  batch       ImportBatch  @relation(fields: [batchId, householdId], references: [id, householdId], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@unique([batchId, rowIndex])
+  @@index([batchId, decision])
+  @@index([householdId])
+}
+
+/// Append-only. Metadata holds IDs and counts only, never amounts or descriptions.
+model AuditLog {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  householdId String?  @db.Uuid
+  actorUserId String?  @db.Uuid
+  action      String   @db.VarChar(60)
+  entityType  String   @db.VarChar(40)
+  entityId    String?  @db.Uuid
+  metadata    Json?
+  ipHash      String?  @db.VarChar(64)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([householdId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@index([actorUserId, createdAt(sort: Desc)])
+}
