@@ -17,12 +17,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAccounts } from '@/features/accounts/queries';
 import { useActiveMembership, useMe } from '@/features/auth/queries';
 import { useMembers } from '@/features/members/queries';
+import { useT } from '@/i18n/provider';
 
 /**
  * Dashboard shell. It shows only real counts from the API plus clearly marked
  * "not available yet" placeholders — no invented financial figures.
  */
 export function DashboardPage() {
+  const t = useT();
   const { data: me } = useMe();
   const membership = useActiveMembership();
   const accounts = useAccounts(false);
@@ -35,60 +37,71 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
-        title={`Welcome${firstName ? `, ${firstName}` : ''}`}
-        description={household ? `Here is the overview of ${household.name}.` : undefined}
+        title={firstName ? t('dashboard.welcomeName', { name: firstName }) : t('dashboard.welcome')}
+        description={household ? t('dashboard.overview', { household: household.name }) : undefined}
         actions={household?.isDemo ? <DemoBadge /> : undefined}
       />
 
       <section
-        aria-label="Household at a glance"
+        aria-label={t('dashboard.glance')}
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <StatCard
           icon={Landmark}
-          label="Bank accounts"
+          label={t('dashboard.stat.accounts')}
           value={accountCount}
           loading={accounts.isPending}
           to="/accounts"
         />
         <StatCard
           icon={Users}
-          label="Household members"
+          label={t('dashboard.stat.members')}
           value={memberCount}
           loading={members.isPending}
           to="/members"
         />
-        <PlannedCard icon={ReceiptText} label="Income & expenses" phase="Phase 2" />
-        <PlannedCard icon={PiggyBank} label="Savings rate" phase="Phase 4" />
+        <PlannedCard
+          icon={ReceiptText}
+          label={t('dashboard.planned.incomeExpenses')}
+          phase={t('dashboard.phase', { number: 2 })}
+        />
+        <PlannedCard
+          icon={PiggyBank}
+          label={t('dashboard.planned.savingsRate')}
+          phase={t('dashboard.phase', { number: 4 })}
+        />
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Spending trends</CardTitle>
-            <CardDescription>
-              Monthly income, expenses and category breakdown will appear here.
-            </CardDescription>
+            <CardTitle>{t('dashboard.trends.title')}</CardTitle>
+            <CardDescription>{t('dashboard.trends.description')}</CardDescription>
           </CardHeader>
           <div className="flex h-48 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-center">
             <LineChart className="size-6 text-muted-foreground" aria-hidden="true" />
-            <p className="max-w-xs text-sm text-muted-foreground">
-              No data yet. Charts become available once bank statements are imported and
-              categorized.
-            </p>
+            <p className="max-w-xs text-sm text-muted-foreground">{t('dashboard.trends.empty')}</p>
           </div>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Getting started</CardTitle>
-            <CardDescription>A few steps to set up your household.</CardDescription>
+            <CardTitle>{t('dashboard.start.title')}</CardTitle>
+            <CardDescription>{t('dashboard.start.description')}</CardDescription>
           </CardHeader>
           <ol className="flex flex-col gap-3 text-sm">
-            <Step done label="Create your household" />
-            <Step done={(accountCount ?? 0) > 0} label="Add a bank account" to="/accounts" />
-            <Step done={(memberCount ?? 0) > 1} label="Invite a family member" to="/members" />
-            <Step label="Import bank statements" note="Coming in Phase 2" icon={Upload} />
+            <Step done label={t('dashboard.start.household')} />
+            <Step
+              done={(accountCount ?? 0) > 0}
+              label={t('dashboard.start.account')}
+              to="/accounts"
+            />
+            <Step done={(memberCount ?? 0) > 1} label={t('dashboard.start.invite')} to="/members" />
+            <Step
+              label={t('dashboard.start.import')}
+              note={t('dashboard.start.importNote')}
+              icon={Upload}
+            />
           </ol>
         </Card>
       </div>
@@ -109,6 +122,7 @@ function StatCard({
   loading: boolean;
   to: string;
 }) {
+  const t = useT();
   return (
     <Card className="gap-2">
       <div className="flex items-center justify-between text-muted-foreground">
@@ -122,7 +136,7 @@ function StatCard({
       )}
       <Button asChild variant="link" className="h-auto justify-start p-0 text-xs">
         <Link to={to}>
-          Manage <ArrowRight aria-hidden="true" />
+          {t('dashboard.stat.manage')} <ArrowRight aria-hidden="true" />
         </Link>
       </Button>
     </Card>
@@ -138,16 +152,20 @@ function PlannedCard({
   label: string;
   phase: string;
 }) {
+  const t = useT();
   return (
     <Card className="gap-2 border-dashed bg-muted/30 shadow-none">
       <div className="flex items-center justify-between text-muted-foreground">
         <span className="text-sm">{label}</span>
         <Icon className="size-4" aria-hidden="true" />
       </div>
-      <p className="text-3xl font-semibold text-muted-foreground/60" aria-label="Not available yet">
+      <p
+        className="text-3xl font-semibold text-muted-foreground/60"
+        aria-label={t('dashboard.planned.unavailable')}
+      >
         —
       </p>
-      <p className="text-xs text-muted-foreground">Not available yet · planned for {phase}</p>
+      <p className="text-xs text-muted-foreground">{t('dashboard.planned.note', { phase })}</p>
     </Card>
   );
 }
@@ -165,6 +183,7 @@ function Step({
   note?: string;
   icon?: LucideIcon;
 }) {
+  const t = useT();
   return (
     <li className="flex items-center gap-3">
       <span
@@ -187,7 +206,9 @@ function Step({
         )}
         {note && <span className="block text-xs text-muted-foreground">{note}</span>}
       </span>
-      <span className="sr-only">{done ? 'Completed' : 'Not completed'}</span>
+      <span className="sr-only">
+        {done ? t('dashboard.step.completed') : t('dashboard.step.notCompleted')}
+      </span>
     </li>
   );
 }

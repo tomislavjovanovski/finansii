@@ -1,7 +1,14 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
+import { STORAGE_KEY, setCurrentLanguage } from '@/i18n/core';
+
+// Tests assert the English reference text; the app itself defaults to Macedonian.
+beforeEach(() => {
+  localStorage.setItem(STORAGE_KEY, 'en');
+  setCurrentLanguage('en');
+});
 
 afterEach(() => {
   cleanup();

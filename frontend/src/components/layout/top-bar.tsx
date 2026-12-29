@@ -11,6 +11,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useActiveMembership, useLogout, useMe, useSwitchHousehold } from '@/features/auth/queries';
+import { useI18n } from '@/i18n/provider';
+import { LanguageToggle } from './language-toggle';
 import { ThemeToggle } from './theme-toggle';
 
 function initials(name: string): string {
@@ -28,6 +30,7 @@ export function TopBar({ onOpenNav }: { onOpenNav: () => void }) {
   const logout = useLogout();
   const switchHousehold = useSwitchHousehold();
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   if (!me) return null;
   const household = membership?.household;
@@ -38,7 +41,7 @@ export function TopBar({ onOpenNav }: { onOpenNav: () => void }) {
         variant="ghost"
         size="icon"
         className="lg:hidden"
-        aria-label="Open navigation"
+        aria-label={t('layout.nav.open')}
         onClick={onOpenNav}
       >
         <Menu aria-hidden="true" />
@@ -46,16 +49,16 @@ export function TopBar({ onOpenNav }: { onOpenNav: () => void }) {
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="min-w-0 gap-2 px-2" aria-label="Household">
+          <Button variant="ghost" className="min-w-0 gap-2 px-2" aria-label={t('topbar.household')}>
             <Building2 className="text-muted-foreground" aria-hidden="true" />
             <span className="max-w-40 truncate font-semibold sm:max-w-64">
-              {household?.name ?? 'No household'}
+              {household?.name ?? t('topbar.noHousehold')}
             </span>
             <ChevronDown className="text-muted-foreground" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuLabel>Households</DropdownMenuLabel>
+          <DropdownMenuLabel>{t('topbar.households')}</DropdownMenuLabel>
           {me.memberships.map((m) => (
             <DropdownMenuItem
               key={m.household.id}
@@ -66,12 +69,12 @@ export function TopBar({ onOpenNav }: { onOpenNav: () => void }) {
               }}
             >
               <span className="flex-1 truncate">{m.household.name}</span>
-              {m.household.id === me.activeHouseholdId && <Badge>Active</Badge>}
+              {m.household.id === me.activeHouseholdId && <Badge>{t('topbar.active')}</Badge>}
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => void navigate('/setup')}>
-            Create or join a household…
+            {t('topbar.createOrJoin')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -79,10 +82,11 @@ export function TopBar({ onOpenNav }: { onOpenNav: () => void }) {
       {household?.isDemo && <DemoBadge className="hidden sm:inline-flex" />}
 
       <div className="ml-auto flex items-center gap-1">
+        <LanguageToggle />
         <ThemeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="gap-2 px-1.5" aria-label="User menu">
+            <Button variant="ghost" className="gap-2 px-1.5" aria-label={t('topbar.userMenu')}>
               <span
                 aria-hidden="true"
                 className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
@@ -101,7 +105,7 @@ export function TopBar({ onOpenNav }: { onOpenNav: () => void }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => void navigate('/settings')}>
-              <Settings aria-hidden="true" /> Settings
+              <Settings aria-hidden="true" /> {t('nav.item.settings')}
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() =>
@@ -110,7 +114,7 @@ export function TopBar({ onOpenNav }: { onOpenNav: () => void }) {
                 })
               }
             >
-              <LogOut aria-hidden="true" /> Sign out
+              <LogOut aria-hidden="true" /> {t('topbar.signOut')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

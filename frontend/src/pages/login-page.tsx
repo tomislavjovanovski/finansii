@@ -8,11 +8,13 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { useI18n } from '@/i18n/provider';
 import { AuthShell } from '@/features/auth/auth-shell';
 import { useLogin } from '@/features/auth/queries';
 import { applyApiError } from '@/lib/form-errors';
 
 export function LoginPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const login = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
@@ -33,20 +35,20 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      title="Sign in"
-      description="Welcome back. Sign in to your household."
+      title={t('auth.login.title')}
+      description={t('auth.login.description')}
       footer={
         <>
-          New here?{' '}
+          {t('auth.login.newHere')}{' '}
           <Link to="/register" className="font-medium text-primary hover:underline">
-            Create an account
+            {t('auth.login.createAccount')}
           </Link>
         </>
       }
     >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {formError && <Alert variant="error">{formError}</Alert>}
-        <Field id="email" label="Email" error={errors.email?.message}>
+        <Field id="email" label={t('auth.field.email')} error={errors.email?.message}>
           <Input
             id="email"
             type="email"
@@ -56,7 +58,7 @@ export function LoginPage() {
             {...register('email')}
           />
         </Field>
-        <Field id="password" label="Password" error={errors.password?.message}>
+        <Field id="password" label={t('auth.field.password')} error={errors.password?.message}>
           <Input
             id="password"
             type="password"
@@ -68,7 +70,7 @@ export function LoginPage() {
         </Field>
         <Button type="submit" disabled={login.isPending}>
           {login.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-          Sign in
+          {t('auth.login.submit')}
         </Button>
       </form>
     </AuthShell>

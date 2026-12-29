@@ -23,23 +23,19 @@ import {
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import type { MessageKey } from '@/i18n/core';
+import { useT } from '@/i18n/provider';
 import { applyApiError } from '@/lib/form-errors';
 import { useBanks, useCreateAccount } from './queries';
 
 type FormValues = z.input<typeof createAccountSchema>;
 
-export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
-  CHECKING: 'Checking account',
-  SAVINGS: 'Savings account',
-  CARD: 'Debit card',
-  CREDIT_CARD: 'Credit card',
-  CASH: 'Cash',
-  OTHER: 'Other',
-};
+export const accountTypeKey = (type: AccountType): MessageKey => `accounts.type.${type}`;
 
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
 
 export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const banks = useBanks();
@@ -86,17 +82,17 @@ export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent aria-describedby="account-form-description">
         <DialogHeader>
-          <DialogTitle>Add a bank account</DialogTitle>
+          <DialogTitle>{t('accounts.form.title')}</DialogTitle>
           <DialogDescription id="account-form-description">
-            Only descriptive details are stored. Never enter passwords, PINs or card numbers.
+            {t('accounts.form.description')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           {formError && <Alert variant="error">{formError}</Alert>}
-          <Field id="account-name" label="Account name" error={errors.name?.message}>
+          <Field id="account-name" label={t('accounts.form.name')} error={errors.name?.message}>
             <Input
               id="account-name"
-              placeholder="e.g. Main checking"
+              placeholder={t('accounts.form.namePlaceholder')}
               aria-invalid={!!errors.name}
               aria-describedby={errors.name ? 'account-name-error' : undefined}
               {...register('name')}
@@ -104,7 +100,7 @@ export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="account-bank" label="Bank" error={errors.bankId?.message}>
+            <Field id="account-bank" label={t('accounts.form.bank')} error={errors.bankId?.message}>
               <Select
                 id="account-bank"
                 aria-invalid={!!errors.bankId}
@@ -113,7 +109,9 @@ export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
                 {...register('bankId')}
               >
                 <option value="" disabled>
-                  {banks.isPending ? 'Loading banks…' : 'Select a bank'}
+                  {banks.isPending
+                    ? t('accounts.form.banksLoading')
+                    : t('accounts.form.selectBank')}
                 </option>
                 {banks.data?.map((bank) => (
                   <option key={bank.id} value={bank.id}>
@@ -122,16 +120,20 @@ export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
                 ))}
               </Select>
             </Field>
-            <Field id="account-type" label="Type" error={errors.type?.message}>
+            <Field id="account-type" label={t('accounts.form.type')} error={errors.type?.message}>
               <Select id="account-type" {...register('type')}>
                 {ACCOUNT_TYPES.map((type) => (
                   <option key={type} value={type}>
-                    {ACCOUNT_TYPE_LABELS[type]}
+                    {t(accountTypeKey(type))}
                   </option>
                 ))}
               </Select>
             </Field>
-            <Field id="account-currency" label="Currency" error={errors.currency?.message}>
+            <Field
+              id="account-currency"
+              label={t('accounts.form.currency')}
+              error={errors.currency?.message}
+            >
               <Select id="account-currency" {...register('currency')}>
                 {CURRENCIES.map((currency) => (
                   <option key={currency} value={currency}>
@@ -142,7 +144,7 @@ export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
             </Field>
             <Field
               id="account-iban"
-              label="Last 4 of IBAN (optional)"
+              label={t('accounts.form.iban')}
               error={errors.ibanLast4?.message}
             >
               <Input
@@ -156,9 +158,9 @@ export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
             </Field>
             <Field
               id="account-balance"
-              label="Opening balance"
+              label={t('accounts.form.openingBalance')}
               error={errors.openingBalance?.message}
-              hint="Use a dot for decimals, e.g. 1250.50"
+              hint={t('accounts.form.openingBalanceHint')}
             >
               <Input
                 id="account-balance"
@@ -173,7 +175,7 @@ export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
             </Field>
             <Field
               id="account-balance-date"
-              label="Balance date (optional)"
+              label={t('accounts.form.balanceDate')}
               error={errors.openingBalanceDate?.message}
             >
               <Input
@@ -187,23 +189,23 @@ export function AccountFormDialog({ trigger }: { trigger: React.ReactNode }) {
 
           <Field
             id="account-visibility"
-            label="Who can see this account"
+            label={t('accounts.form.visibility')}
             error={errors.visibility?.message}
-            hint="Private accounts are visible only to you, not to other household members."
+            hint={t('accounts.form.visibilityHint')}
           >
             <Select id="account-visibility" {...register('visibility')}>
-              <option value="SHARED">Shared with the household</option>
-              <option value="PRIVATE">Private (only me)</option>
+              <option value="SHARED">{t('accounts.form.visibilityShared')}</option>
+              <option value="PRIVATE">{t('accounts.form.visibilityPrivate')}</option>
             </Select>
           </Field>
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={create.isPending}>
               {create.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-              Add account
+              {t('accounts.form.submit')}
             </Button>
           </div>
         </form>

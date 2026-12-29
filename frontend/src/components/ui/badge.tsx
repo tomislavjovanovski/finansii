@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
+import { useI18n } from '@/i18n/provider';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
@@ -29,13 +30,14 @@ export function Badge({
 
 /** Shown wherever synthetic demo data appears. */
 export function DemoBadge({ className }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <Badge
       variant="demo"
       className={className}
-      title="Synthetic sample data — not real financial data"
+      title={t('common.demoDataTitle')}
     >
-      Demo data
+      {t('common.demoData')}
     </Badge>
   );
 }

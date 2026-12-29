@@ -3,6 +3,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useI18n } from '@/i18n/provider';
 import { cn } from '@/lib/utils';
 
 export function EmptyState({
@@ -46,6 +47,7 @@ export function ErrorState({
   onRetry?: () => void;
   className?: string;
 }) {
+  const { t } = useI18n();
   return (
     <div
       role="alert"
@@ -58,7 +60,7 @@ export function ErrorState({
       <p className="max-w-sm text-sm">{message}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Try again
+          {t('common.tryAgain')}
         </Button>
       )}
     </div>
@@ -66,8 +68,9 @@ export function ErrorState({
 }
 
 export function LoadingRows({ rows = 3 }: { rows?: number }) {
+  const { t } = useI18n();
   return (
-    <div role="status" aria-label="Loading" className="flex flex-col gap-3">
+    <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-3">
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} className="h-16 w-full" />
       ))}
@@ -76,8 +79,9 @@ export function LoadingRows({ rows = 3 }: { rows?: number }) {
 }
 
 export function FullPageSpinner() {
+  const { t } = useI18n();
   return (
-    <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center">
+    <div role="status" aria-label={t('common.loading')} className="flex min-h-dvh items-center justify-center">
       <Loader2 className="size-6 animate-spin text-muted-foreground" aria-hidden="true" />
     </div>
   );

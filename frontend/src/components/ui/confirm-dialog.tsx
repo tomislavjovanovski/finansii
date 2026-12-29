@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useI18n } from '@/i18n/provider';
 
 /** Confirmation for consequential actions (importing, cancelling, deleting). */
 export function ConfirmDialog({
@@ -16,7 +17,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = 'Go back',
+  cancelLabel,
   destructive = false,
   pending = false,
   onConfirm,
@@ -33,6 +34,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   children?: ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -43,7 +45,7 @@ export function ConfirmDialog({
         {children}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {cancelLabel}
+            {cancelLabel ?? t('common.goBack')}
           </Button>
           <Button
             variant={destructive ? 'destructive' : 'default'}

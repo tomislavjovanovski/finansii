@@ -8,11 +8,13 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { useI18n } from '@/i18n/provider';
 import { AuthShell } from '@/features/auth/auth-shell';
 import { useRegister } from '@/features/auth/queries';
 import { applyApiError } from '@/lib/form-errors';
 
 export function RegisterPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const inviteToken = params.get('invite') ?? undefined;
@@ -40,24 +42,24 @@ export function RegisterPage() {
 
   return (
     <AuthShell
-      title="Create your account"
+      title={t('auth.register.title')}
       description={
         inviteToken
-          ? 'You were invited to join a household.'
-          : 'Start with a secure personal account.'
+          ? t('auth.register.descriptionInvited')
+          : t('auth.register.descriptionDefault')
       }
       footer={
         <>
-          Already registered?{' '}
+          {t('auth.register.alreadyRegistered')}{' '}
           <Link to="/login" className="font-medium text-primary hover:underline">
-            Sign in
+            {t('auth.register.signIn')}
           </Link>
         </>
       }
     >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {formError && <Alert variant="error">{formError}</Alert>}
-        <Field id="displayName" label="Your name" error={errors.displayName?.message}>
+        <Field id="displayName" label={t('auth.register.name')} error={errors.displayName?.message}>
           <Input
             id="displayName"
             autoComplete="name"
@@ -66,7 +68,7 @@ export function RegisterPage() {
             {...register('displayName')}
           />
         </Field>
-        <Field id="email" label="Email" error={errors.email?.message}>
+        <Field id="email" label={t('auth.field.email')} error={errors.email?.message}>
           <Input
             id="email"
             type="email"
@@ -78,9 +80,9 @@ export function RegisterPage() {
         </Field>
         <Field
           id="password"
-          label="Password"
+          label={t('auth.field.password')}
           error={errors.password?.message}
-          hint={`At least ${PASSWORD_MIN_LENGTH} characters. A passphrase works well.`}
+          hint={t('auth.register.passwordHint', { min: PASSWORD_MIN_LENGTH })}
         >
           <Input
             id="password"
@@ -94,7 +96,7 @@ export function RegisterPage() {
         {inviteToken && <input type="hidden" {...register('inviteToken')} />}
         <Button type="submit" disabled={registerUser.isPending}>
           {registerUser.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-          Create account
+          {t('auth.register.submit')}
         </Button>
       </form>
     </AuthShell>

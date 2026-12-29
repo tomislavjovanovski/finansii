@@ -29,12 +29,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Alert } from '@/components/ui/alert';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/states';
-import { AccountFormDialog, ACCOUNT_TYPE_LABELS } from '@/features/accounts/account-form-dialog';
+import { AccountFormDialog, accountTypeKey } from '@/features/accounts/account-form-dialog';
 import { useAccounts, useDeleteAccount, useUpdateAccount } from '@/features/accounts/queries';
 import { useActiveMembership } from '@/features/auth/queries';
+import { useT } from '@/i18n/provider';
 import { formatMoney } from '@/lib/format';
 
 export function AccountsPage() {
+  const t = useT();
   const membership = useActiveMembership();
   const [showArchived, setShowArchived] = useState(false);
   const accounts = useAccounts(showArchived);
@@ -42,15 +44,15 @@ export function AccountsPage() {
 
   const addButton = (
     <Button>
-      <Plus aria-hidden="true" /> Add account
+      <Plus aria-hidden="true" /> {t('accounts.add')}
     </Button>
   );
 
   return (
     <>
       <PageHeader
-        title="Bank Accounts"
-        description="Accounts, cards and cash across all your banks. Balances will appear once transactions are imported."
+        title={t('accounts.title')}
+        description={t('accounts.description')}
         actions={canCreate ? <AccountFormDialog trigger={addButton} /> : undefined}
       />
 
@@ -63,26 +65,19 @@ export function AccountsPage() {
           onChange={(event) => setShowArchived(event.target.checked)}
         />
         <label htmlFor="show-archived" className="text-sm">
-          Show inactive accounts
+          {t('accounts.showInactive')}
         </label>
       </div>
 
       {accounts.isPending && <LoadingRows />}
       {accounts.isError && (
-        <ErrorState
-          message="Accounts could not be loaded."
-          onRetry={() => void accounts.refetch()}
-        />
+        <ErrorState message={t('accounts.loadError')} onRetry={() => void accounts.refetch()} />
       )}
       {accounts.data?.length === 0 && (
         <EmptyState
           icon={Landmark}
-          title="No accounts yet"
-          description={
-            canCreate
-              ? 'Add your first bank account, card or cash wallet to start building your household picture.'
-              : 'Nobody has added an account to this household yet.'
-          }
+          title={t('accounts.empty.title')}
+          description={canCreate ? t('accounts.empty.canCreate') : t('accounts.empty.readOnly')}
           action={canCreate ? <AccountFormDialog trigger={addButton} /> : undefined}
         />
       )}
@@ -100,6 +95,7 @@ export function AccountsPage() {
 }
 
 function AccountCard({ account }: { account: AccountDto }) {
+  const t = useT();
   const membership = useActiveMembership();
   const update = useUpdateAccount();
   const remove = useDeleteAccount();
@@ -118,14 +114,18 @@ function AccountCard({ account }: { account: AccountDto }) {
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="truncate text-base font-semibold">{account.name}</h2>
           <p className="text-sm text-muted-foreground">
-            {account.bank.name} · {ACCOUNT_TYPE_LABELS[account.type]}
+            {account.bank.name} · {t(accountTypeKey(account.type))}
             {account.ibanLast4 && ` · …${account.ibanLast4}`}
           </p>
         </div>
         {canModify && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label={`Actions for ${account.name}`}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('accounts.card.actionsFor', { name: account.name })}
+              >
                 <MoreHorizontal aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
@@ -138,10 +138,12 @@ function AccountCard({ account }: { account: AccountDto }) {
                 ) : (
                   <Archive aria-hidden="true" />
                 )}
-                {account.isArchived ? 'Reactivate' : 'Make inactive'}
+                {account.isArchived
+                  ? t('accounts.card.reactivate')
+                  : t('accounts.card.makeInactive')}
               </DropdownMenuItem>
               <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmOpen(true)}>
-                <Trash2 aria-hidden="true" /> Delete
+                <Trash2 aria-hidden="true" /> {t('accounts.card.delete')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -149,7 +151,7 @@ function AccountCard({ account }: { account: AccountDto }) {
       </div>
 
       <div>
-        <p className="text-xs text-muted-foreground">Opening balance</p>
+        <p className="text-xs text-muted-foreground">{t('accounts.card.openingBalance')}</p>
         <p className="tabular text-xl font-semibold">{formatMoney(account.openingBalance)}</p>
       </div>
 
@@ -157,39 +159,39 @@ function AccountCard({ account }: { account: AccountDto }) {
         <Badge variant="outline">{account.currency}</Badge>
         {account.visibility === 'PRIVATE' ? (
           <Badge variant="secondary">
-            <Lock className="size-3" aria-hidden="true" /> Private
+            <Lock className="size-3" aria-hidden="true" /> {t('common.visibility.PRIVATE')}
           </Badge>
         ) : (
           <Badge variant="secondary">
-            <Users className="size-3" aria-hidden="true" /> Shared
+            <Users className="size-3" aria-hidden="true" /> {t('common.visibility.SHARED')}
           </Badge>
         )}
-        {account.isArchived && <Badge variant="outline">Inactive</Badge>}
+        {account.isArchived && <Badge variant="outline">{t('accounts.card.inactive')}</Badge>}
         {account.isDemo && <DemoBadge />}
-        <span className="ml-auto text-xs text-muted-foreground">Owner: {account.ownerName}</span>
+        <span className="ml-auto text-xs text-muted-foreground">
+          {t('accounts.card.owner', { name: account.ownerName })}
+        </span>
       </div>
 
-      {update.isError && <Alert variant="error">The account could not be updated.</Alert>}
+      {update.isError && <Alert variant="error">{t('accounts.card.updateError')}</Alert>}
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete “{account.name}”?</DialogTitle>
-            <DialogDescription>
-              The account disappears from lists. Its history is retained for audit purposes.
-            </DialogDescription>
+            <DialogTitle>{t('accounts.delete.title', { name: account.name })}</DialogTitle>
+            <DialogDescription>{t('accounts.delete.description')}</DialogDescription>
           </DialogHeader>
-          {remove.isError && <Alert variant="error">The account could not be deleted.</Alert>}
+          {remove.isError && <Alert variant="error">{t('accounts.card.deleteError')}</Alert>}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setConfirmOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button
               variant="destructive"
               disabled={remove.isPending}
               onClick={() => remove.mutate(account.id, { onSuccess: () => setConfirmOpen(false) })}
             >
-              Delete account
+              {t('accounts.delete.confirm')}
             </Button>
           </div>
         </DialogContent>

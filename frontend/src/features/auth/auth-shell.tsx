@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/layout/logo';
 import { Card } from '@/components/ui/card';
+import { useT } from '@/i18n/provider';
 
 /** Centered card layout shared by login, register and household setup. */
 export function AuthShell({
@@ -15,9 +16,10 @@ export function AuthShell({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background p-4">
-      <Link to="/" aria-label="FINANSII home">
+      <Link to="/" aria-label={t('auth.shell.homeLabel')}>
         <Logo />
       </Link>
       <Card className="w-full max-w-md gap-6 p-6 sm:p-8">
@@ -28,7 +30,7 @@ export function AuthShell({
         {children}
       </Card>
       {footer && <p className="text-sm text-muted-foreground">{footer}</p>}
-      <p className="text-xs text-muted-foreground">Your money. Your clarity.</p>
+      <p className="text-xs text-muted-foreground">{t('common.tagline')}</p>
     </div>
   );
 }

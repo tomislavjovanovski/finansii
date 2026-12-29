@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n/provider';
 import { cn } from '@/lib/utils';
 
 export function Logo({
@@ -7,6 +8,7 @@ export function Logo({
   className?: string;
   showTagline?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
       <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true">
@@ -17,7 +19,7 @@ export function Logo({
         <span className="text-base font-bold tracking-[0.14em]">FINANSII</span>
         {showTagline && (
           <span className="mt-1 text-[0.65rem] text-muted-foreground">
-            Your money. Your clarity.
+            {t('common.tagline')}
           </span>
         )}
       </div>

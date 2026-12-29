@@ -1,16 +1,18 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { FullPageSpinner, ErrorState } from '@/components/ui/states';
+import { useI18n } from '@/i18n/provider';
 import { useMe } from './queries';
 
 /** Redirects anonymous visitors to the login page. Authorization is always enforced again by the API. */
 export function RequireAuth() {
   const { data: me, isPending, isError, refetch } = useMe();
   const location = useLocation();
+  const { t } = useI18n();
   if (isPending) return <FullPageSpinner />;
   if (isError) {
     return (
       <div className="flex min-h-dvh items-center justify-center p-6">
-        <ErrorState message="We could not reach the server." onRetry={() => void refetch()} />
+        <ErrorState message={t('common.error.unreachable')} onRetry={() => void refetch()} />
       </div>
     );
   }

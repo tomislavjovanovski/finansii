@@ -1,4 +1,5 @@
 import type { ProblemDetails } from '@finansii/shared';
+import { translate, translateServerText } from '@/i18n/core';
 
 export class ApiError extends Error {
   constructor(
@@ -47,11 +48,7 @@ export async function api<T>(
           : {}),
     });
   } catch {
-    throw new ApiError(
-      0,
-      'NETWORK_ERROR',
-      'Cannot reach the server. Check your connection and try again.',
-    );
+    throw new ApiError(0, 'NETWORK_ERROR', translate('common.error.network'));
   }
 
   if (response.status === 204) return undefined as T;
@@ -71,8 +68,8 @@ export async function api<T>(
     throw new ApiError(
       response.status,
       problem?.code ?? 'UNKNOWN_ERROR',
-      problem?.detail ?? problem?.title ?? 'Something went wrong. Please try again.',
-      problem?.errors ?? [],
+      translateServerText(problem?.detail ?? problem?.title ?? translate('common.error.generic')),
+      (problem?.errors ?? []).map((e) => ({ ...e, message: translateServerText(e.message) })),
     );
   }
   return payload as T;

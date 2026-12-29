@@ -32,6 +32,12 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     launchOptions,
+    // The app defaults to Macedonian; the suite asserts the English reference text, so it starts in English.
+    // language.spec.ts opts out to test the real default.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: WEB_URL, localStorage: [{ name: 'finansii-lang', value: 'en' }] }],
+    },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

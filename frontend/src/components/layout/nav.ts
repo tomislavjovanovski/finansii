@@ -14,107 +14,106 @@ import {
   UsersRound,
   type LucideIcon,
 } from 'lucide-react';
+import type { MessageKey } from '@/i18n/core';
 
 export interface NavItem {
-  label: string;
+  label: MessageKey;
   path: string;
   icon: LucideIcon;
   /** `undefined` = available now; otherwise the roadmap phase that delivers it. */
   phase?: number;
-  description?: string;
+  description?: MessageKey;
 }
 
 export interface NavGroup {
-  label: string;
+  label: MessageKey;
   items: NavItem[];
 }
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Overview',
+    label: 'nav.group.overview',
     items: [
-      { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+      { label: 'nav.item.dashboard', path: '/', icon: LayoutDashboard },
       {
-        label: 'Personal Finance',
+        label: 'nav.item.personal',
         path: '/personal',
         icon: UserRound,
         phase: 4,
-        description: 'Your own accounts, spending and trends in one personal view.',
+        description: 'nav.description.personal',
       },
       {
-        label: 'Family Overview',
+        label: 'nav.item.family',
         path: '/family',
         icon: UsersRound,
         phase: 4,
-        description:
-          'Consolidated finances across the household, with internal transfers excluded.',
+        description: 'nav.description.family',
       },
     ],
   },
   {
-    label: 'Money',
+    label: 'nav.group.money',
     items: [
       {
-        label: 'Transactions',
+        label: 'nav.item.transactions',
         path: '/transactions',
         icon: ReceiptText,
-        description:
-          'A unified list of income, expenses, transfers and refunds across all accounts.',
+        description: 'nav.description.transactions',
       },
-      { label: 'Bank Accounts', path: '/accounts', icon: Landmark },
+      { label: 'nav.item.accounts', path: '/accounts', icon: Landmark },
       {
-        label: 'Import Center',
+        label: 'nav.item.imports',
         path: '/imports',
         icon: Upload,
-        description: 'Import statements (CSV/XLSX) with duplicate detection and history.',
+        description: 'nav.description.imports',
       },
       {
-        label: 'Categories & Merchants',
+        label: 'nav.item.categories',
         path: '/categories',
         icon: FolderTree,
         phase: 3,
-        description: 'Categories, merchants and rules that categorize transactions automatically.',
+        description: 'nav.description.categories',
       },
     ],
   },
   {
-    label: 'Planning',
+    label: 'nav.group.planning',
     items: [
       {
-        label: 'Analytics',
+        label: 'nav.item.analytics',
         path: '/analytics',
         icon: BarChart3,
         phase: 4,
-        description: 'Monthly and yearly reports, category and merchant analysis, savings rate.',
+        description: 'nav.description.analytics',
       },
       {
-        label: 'Budget Planner',
+        label: 'nav.item.budget',
         path: '/budget',
         icon: PiggyBank,
         phase: 5,
-        description: 'Realistic budgets built from your income, obligations and goals.',
+        description: 'nav.description.budget',
       },
       {
-        label: 'Savings Goals',
+        label: 'nav.item.goals',
         path: '/goals',
         icon: Target,
         phase: 5,
-        description: 'Targets, contributions and progress toward what matters to you.',
+        description: 'nav.description.goals',
       },
       {
-        label: 'Financial Insights',
+        label: 'nav.item.insights',
         path: '/insights',
         icon: Lightbulb,
         phase: 5,
-        description: 'Transparent, rule-based insights that show exactly how they were computed.',
+        description: 'nav.description.insights',
       },
     ],
   },
   {
-    label: 'Household',
+    label: 'nav.group.household',
     items: [
-      { label: 'Household Members', path: '/members', icon: Users },
-      { label: 'Settings', path: '/settings', icon: Settings },
+      { label: 'nav.item.members', path: '/members', icon: Users },
+      { label: 'nav.item.settings', path: '/settings', icon: Settings },
     ],
   },
 ];

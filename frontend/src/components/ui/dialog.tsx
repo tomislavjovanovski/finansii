@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
+import { useI18n } from '@/i18n/provider';
 import { cn } from '@/lib/utils';
 
 export const Dialog = DialogPrimitive.Root;
@@ -25,6 +26,7 @@ export function DialogContent({
   side,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { side?: 'left' }) {
+  const { t } = useI18n();
   return (
     <DialogPrimitive.Portal>
       <Overlay />
@@ -41,7 +43,7 @@ export function DialogContent({
         {side !== 'left' && (
           <DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring">
             <X className="size-4" aria-hidden="true" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('common.close')}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

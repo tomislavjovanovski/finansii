@@ -21,12 +21,14 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { AuthShell } from '@/features/auth/auth-shell';
 import { useLogout, useMe, useSessionSetter } from '@/features/auth/queries';
+import { useI18n } from '@/i18n/provider';
 import { api } from '@/lib/api';
 import { applyApiError } from '@/lib/form-errors';
 
 type CreateValues = z.input<typeof createHouseholdSchema>;
 
 export function SetupPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { data: me } = useMe();
   const setSession = useSessionSetter();
@@ -72,13 +74,13 @@ export function SetupPage() {
 
   return (
     <AuthShell
-      title="Set up your household"
-      description="A household is the shared space for your family's accounts. You can invite others after it is created."
+      title={t('auth.setup.title')}
+      description={t('auth.setup.description')}
       footer={
         <>
           {hasHouseholds && (
             <Button variant="link" className="h-auto p-0" onClick={() => void navigate('/')}>
-              Back to dashboard
+              {t('auth.setup.backToDashboard')}
             </Button>
           )}
           {hasHouseholds && ' · '}
@@ -91,7 +93,7 @@ export function SetupPage() {
               })
             }
           >
-            Sign out
+            {t('auth.setup.signOut')}
           </Button>
         </>
       }
@@ -107,12 +109,12 @@ export function SetupPage() {
         {createError && <Alert variant="error">{createError}</Alert>}
         <Field
           id="household-name"
-          label="Household name"
+          label={t('auth.setup.householdName')}
           error={createForm.formState.errors.name?.message}
         >
           <Input
             id="household-name"
-            placeholder="e.g. Petrovski family"
+            placeholder={t('auth.setup.householdNamePlaceholder')}
             aria-invalid={!!createForm.formState.errors.name}
             aria-describedby={createForm.formState.errors.name ? 'household-name-error' : undefined}
             {...createForm.register('name')}
@@ -120,8 +122,8 @@ export function SetupPage() {
         </Field>
         <Field
           id="household-currency"
-          label="Base currency"
-          hint="Used for family totals. Accounts can use other currencies."
+          label={t('auth.setup.baseCurrency')}
+          hint={t('auth.setup.baseCurrencyHint')}
           error={createForm.formState.errors.baseCurrency?.message}
         >
           <Select id="household-currency" {...createForm.register('baseCurrency')}>
@@ -134,15 +136,15 @@ export function SetupPage() {
         </Field>
         <Button type="submit" disabled={create.isPending}>
           {create.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-          Create household
+          {t('auth.setup.createSubmit')}
         </Button>
       </form>
 
       <Card className="gap-3 bg-muted/40 p-4 shadow-none">
         <CardHeader>
-          <CardTitle>Have an invitation?</CardTitle>
+          <CardTitle>{t('auth.setup.haveInvitation')}</CardTitle>
           <CardDescription>
-            Paste the invitation code you received to join an existing household.
+            {t('auth.setup.haveInvitationHint')}
           </CardDescription>
         </CardHeader>
         <form
@@ -156,14 +158,14 @@ export function SetupPage() {
           {joinError && <Alert variant="error">{joinError}</Alert>}
           <Field
             id="invite-token"
-            label="Invitation code"
+            label={t('auth.setup.invitationCode')}
             error={joinForm.formState.errors.inviteToken?.message}
           >
             <Input id="invite-token" autoComplete="off" {...joinForm.register('inviteToken')} />
           </Field>
           <Button type="submit" variant="outline" disabled={join.isPending}>
             {join.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-            Join household
+            {t('auth.setup.joinSubmit')}
           </Button>
         </form>
       </Card>

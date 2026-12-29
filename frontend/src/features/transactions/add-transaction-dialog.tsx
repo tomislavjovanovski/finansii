@@ -18,12 +18,14 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useAccounts } from '@/features/accounts/queries';
+import { useI18n } from '@/i18n/provider';
 import { applyApiError } from '@/lib/form-errors';
 import { useCreateTransaction } from './queries';
 
 type FormValues = z.input<typeof createTransactionSchema>;
 
 export function AddTransactionDialog({ trigger }: { trigger: React.ReactNode }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const accounts = useAccounts(false);
@@ -64,18 +66,21 @@ export function AddTransactionDialog({ trigger }: { trigger: React.ReactNode }) 
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent aria-describedby="add-tx-description">
         <DialogHeader>
-          <DialogTitle>Add a transaction</DialogTitle>
+          <DialogTitle>{t('transactions.add.title')}</DialogTitle>
           <DialogDescription id="add-tx-description">
-            Use a minus sign for money spent, e.g. -250.00. Imported statements are the preferred
-            source; manual entries are for cash and corrections.
+            {t('transactions.add.description')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           {formError && <Alert variant="error">{formError}</Alert>}
-          <Field id="tx-account" label="Account" error={errors.accountId?.message}>
+          <Field
+            id="tx-account"
+            label={t('transactions.add.account')}
+            error={errors.accountId?.message}
+          >
             <Select id="tx-account" defaultValue="" {...register('accountId')}>
               <option value="" disabled>
-                Select an account
+                {t('transactions.add.selectAccount')}
               </option>
               {accounts.data?.map((account) => (
                 <option key={account.id} value={account.id}>
@@ -85,14 +90,18 @@ export function AddTransactionDialog({ trigger }: { trigger: React.ReactNode }) 
             </Select>
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="tx-date" label="Date" error={errors.transactionDate?.message}>
+            <Field
+              id="tx-date"
+              label={t('transactions.add.date')}
+              error={errors.transactionDate?.message}
+            >
               <Input id="tx-date" type="date" {...register('transactionDate')} />
             </Field>
             <Field
               id="tx-amount"
-              label="Amount"
+              label={t('transactions.add.amount')}
               error={errors.amount?.message}
-              hint="Negative = expense"
+              hint={t('transactions.add.amountHint')}
             >
               <Input
                 id="tx-amount"
@@ -102,16 +111,20 @@ export function AddTransactionDialog({ trigger }: { trigger: React.ReactNode }) 
               />
             </Field>
           </div>
-          <Field id="tx-description" label="Description" error={errors.description?.message}>
+          <Field
+            id="tx-description"
+            label={t('transactions.add.descriptionField')}
+            error={errors.description?.message}
+          >
             <Input id="tx-description" {...register('description')} />
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={create.isPending}>
               {create.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-              Add transaction
+              {t('transactions.add.submit')}
             </Button>
           </div>
         </form>

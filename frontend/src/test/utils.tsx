@@ -4,6 +4,7 @@ import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
+import { LanguageProvider } from '@/i18n/provider';
 import { ThemeProvider } from '@/lib/theme';
 
 export function renderWithProviders(
@@ -16,11 +17,13 @@ export function renderWithProviders(
   return {
     queryClient,
     ...render(
-      <ThemeProvider>
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={[options.route ?? '/']}>{ui}</MemoryRouter>
-        </QueryClientProvider>
-      </ThemeProvider>,
+      <LanguageProvider>
+        <ThemeProvider>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={[options.route ?? '/']}>{ui}</MemoryRouter>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </LanguageProvider>,
     ),
   };
 }

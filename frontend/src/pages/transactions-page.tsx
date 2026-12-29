@@ -20,20 +20,14 @@ import { useAccounts } from '@/features/accounts/queries';
 import { useActiveMembership } from '@/features/auth/queries';
 import { AddTransactionDialog } from '@/features/transactions/add-transaction-dialog';
 import { useTransactions, type TransactionFilters } from '@/features/transactions/queries';
+import { useI18n } from '@/i18n/provider';
 import { formatIsoDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
-
-const TYPE_LABELS: Record<TransactionType, string> = {
-  INCOME: 'Income',
-  EXPENSE: 'Expense',
-  TRANSFER: 'Transfer',
-  REFUND: 'Refund',
-  REVERSAL: 'Reversal',
-};
 
 const PAGE_SIZE = 25;
 
 export function TransactionsPage() {
+  const { t } = useI18n();
   const membership = useActiveMembership();
   const accounts = useAccounts(true);
   const [filters, setFilters] = useState<TransactionFilters>({
@@ -64,21 +58,21 @@ export function TransactionsPage() {
 
   const addButton = (
     <Button>
-      <Plus aria-hidden="true" /> Add transaction
+      <Plus aria-hidden="true" /> {t('transactions.page.add')}
     </Button>
   );
 
   return (
     <>
       <PageHeader
-        title="Transactions"
-        description="Everything imported or entered, across all accounts you can see. Amounts keep the currency of their account."
+        title={t('transactions.page.title')}
+        description={t('transactions.page.description')}
         actions={
           <div className="flex gap-2">
             {canWrite && (
               <Button asChild variant="outline">
                 <Link to="/imports">
-                  <Upload aria-hidden="true" /> Import
+                  <Upload aria-hidden="true" /> {t('transactions.page.import')}
                 </Link>
               </Button>
             )}
@@ -90,7 +84,7 @@ export function TransactionsPage() {
       <Card className="mb-4 gap-3 p-4">
         <form
           role="search"
-          aria-label="Filter transactions"
+          aria-label={t('transactions.filters.label')}
           className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -99,7 +93,7 @@ export function TransactionsPage() {
         >
           <div className="relative sm:col-span-2">
             <label htmlFor="tx-search" className="sr-only">
-              Search description
+              {t('transactions.filters.searchLabel')}
             </label>
             <Search
               className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground"
@@ -108,21 +102,21 @@ export function TransactionsPage() {
             <Input
               id="tx-search"
               className="pl-8"
-              placeholder="Search description or counterparty"
+              placeholder={t('transactions.filters.searchPlaceholder')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
           </div>
           <div>
             <label htmlFor="f-account" className="sr-only">
-              Account
+              {t('transactions.filters.account')}
             </label>
             <Select
               id="f-account"
               value={filters.accountId ?? ''}
               onChange={(event) => update({ accountId: event.target.value || undefined })}
             >
-              <option value="">All accounts</option>
+              <option value="">{t('transactions.filters.allAccounts')}</option>
               {accounts.data?.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.name} ({account.currency})
@@ -132,7 +126,7 @@ export function TransactionsPage() {
           </div>
           <div>
             <label htmlFor="f-type" className="sr-only">
-              Type
+              {t('transactions.filters.type')}
             </label>
             <Select
               id="f-type"
@@ -141,17 +135,17 @@ export function TransactionsPage() {
                 update({ type: (event.target.value || undefined) as TransactionType | undefined })
               }
             >
-              <option value="">All types</option>
+              <option value="">{t('transactions.filters.allTypes')}</option>
               {TRANSACTION_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {TYPE_LABELS[type]}
+                  {t(`transactions.type.${type}`)}
                 </option>
               ))}
             </Select>
           </div>
           <div>
             <label htmlFor="f-status" className="sr-only">
-              Status
+              {t('transactions.filters.status')}
             </label>
             <Select
               id="f-status"
@@ -162,45 +156,45 @@ export function TransactionsPage() {
                 })
               }
             >
-              <option value="">Any status</option>
+              <option value="">{t('transactions.filters.anyStatus')}</option>
               {TRANSACTION_STATUSES.map((status) => (
                 <option key={status} value={status}>
-                  {status.charAt(0) + status.slice(1).toLowerCase()}
+                  {t(`transactions.status.${status}`)}
                 </option>
               ))}
             </Select>
           </div>
           <div>
             <label htmlFor="f-from" className="sr-only">
-              From date
+              {t('transactions.filters.from')}
             </label>
             <Input
               id="f-from"
               type="date"
-              aria-label="From date"
+              aria-label={t('transactions.filters.from')}
               value={filters.from ?? ''}
               onChange={(event) => update({ from: event.target.value || undefined })}
             />
           </div>
           <div>
             <label htmlFor="f-to" className="sr-only">
-              To date
+              {t('transactions.filters.to')}
             </label>
             <Input
               id="f-to"
               type="date"
-              aria-label="To date"
+              aria-label={t('transactions.filters.to')}
               value={filters.to ?? ''}
               onChange={(event) => update({ to: event.target.value || undefined })}
             />
           </div>
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" variant="secondary">
-              Search
+              {t('transactions.filters.search')}
             </Button>
             {hasFilters && (
               <Button type="button" variant="ghost" onClick={clear}>
-                <X aria-hidden="true" /> Clear filters
+                <X aria-hidden="true" /> {t('transactions.filters.clear')}
               </Button>
             )}
           </div>
@@ -209,28 +203,25 @@ export function TransactionsPage() {
 
       {result.isPending && <LoadingRows rows={5} />}
       {result.isError && (
-        <ErrorState
-          message="Transactions could not be loaded."
-          onRetry={() => void result.refetch()}
-        />
+        <ErrorState message={t('transactions.error.load')} onRetry={() => void result.refetch()} />
       )}
       {result.data && result.data.total === 0 && (
         <EmptyState
           icon={ReceiptText}
-          title={hasFilters ? 'No transactions match these filters' : 'No transactions yet'}
+          title={hasFilters ? t('transactions.empty.filteredTitle') : t('transactions.empty.title')}
           description={
             hasFilters
-              ? 'Try widening the date range or clearing filters.'
-              : 'Import a bank statement or add a transaction manually.'
+              ? t('transactions.empty.filteredDescription')
+              : t('transactions.empty.description')
           }
           action={
             hasFilters ? (
               <Button variant="outline" onClick={clear}>
-                Clear filters
+                {t('transactions.filters.clear')}
               </Button>
             ) : canWrite ? (
               <Button asChild>
-                <Link to="/imports">Import a statement</Link>
+                <Link to="/imports">{t('transactions.empty.import')}</Link>
               </Button>
             ) : undefined
           }
@@ -240,23 +231,23 @@ export function TransactionsPage() {
         <>
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[40rem] text-sm">
-              <caption className="sr-only">Transactions</caption>
+              <caption className="sr-only">{t('transactions.table.caption')}</caption>
               <thead className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium">
-                    Date
+                    {t('transactions.table.date')}
                   </th>
                   <th scope="col" className="px-3 py-2 font-medium">
-                    Description
+                    {t('transactions.table.description')}
                   </th>
                   <th scope="col" className="px-3 py-2 font-medium">
-                    Account
+                    {t('transactions.table.account')}
                   </th>
                   <th scope="col" className="px-3 py-2 font-medium">
-                    Type
+                    {t('transactions.table.type')}
                   </th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">
-                    Amount
+                    {t('transactions.table.amount')}
                   </th>
                 </tr>
               </thead>
@@ -271,7 +262,7 @@ export function TransactionsPage() {
             page={result.data.page}
             pageSize={result.data.pageSize}
             total={result.data.total}
-            label="transactions"
+            label={t('transactions.page.paginationLabel')}
             onPageChange={(page) => setFilters((current) => ({ ...current, page }))}
           />
         </>
@@ -281,6 +272,7 @@ export function TransactionsPage() {
 }
 
 function TransactionRow({ tx }: { tx: TransactionDto }) {
+  const { t } = useI18n();
   const positive = !tx.amount.amount.startsWith('-');
   return (
     <tr className="align-top">
@@ -291,15 +283,15 @@ function TransactionRow({ tx }: { tx: TransactionDto }) {
         </p>
         <p className="text-xs text-muted-foreground">
           {tx.counterpartyName ? `${tx.counterpartyName} · ` : ''}
-          {tx.source === 'IMPORT' ? 'Imported' : 'Manual'}
+          {t(`transactions.source.${tx.source === 'IMPORT' ? 'IMPORT' : 'MANUAL'}`)}
         </p>
       </td>
       <td className="px-3 py-2 whitespace-nowrap">{tx.accountName}</td>
       <td className="px-3 py-2 whitespace-nowrap">
         <div className="flex flex-wrap gap-1">
-          <Badge variant="secondary">{TYPE_LABELS[tx.type]}</Badge>
+          <Badge variant="secondary">{t(`transactions.type.${tx.type}`)}</Badge>
           {tx.status !== 'COMPLETED' && (
-            <Badge variant="demo">{tx.status === 'PENDING' ? 'Pending' : 'Cancelled'}</Badge>
+            <Badge variant="demo">{t(`transactions.status.${tx.status}`)}</Badge>
           )}
         </div>
       </td>

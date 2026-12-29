@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '@/i18n/provider';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +19,7 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const { ts } = useI18n();
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       <Label htmlFor={id}>{label}</Label>
@@ -29,7 +31,7 @@ export function Field({
       )}
       {error && (
         <p id={`${id}-error`} role="alert" className="text-xs text-destructive">
-          {error}
+          {ts(error)}
         </p>
       )}
     </div>
