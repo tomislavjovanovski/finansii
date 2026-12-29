@@ -1,5 +1,6 @@
 import type {
   ApplyRulesResultDto,
+  BuiltinRuleDto,
   CategoryRefDto,
   CreateRuleInput,
   PreviewRuleInput,
@@ -18,6 +19,7 @@ import {
   loadCategorizationContext,
   previewMatches,
 } from '../categorization/categorization.service';
+import { BUILTIN_RULES } from '../categorization/domain/builtin-rules';
 import { isMeaningfulPattern } from '../categorization/domain/engine';
 import { can } from '../households/policy';
 import type { Db } from '../imports/imports.repository';
@@ -137,6 +139,17 @@ export class RulesService {
       _count: { _all: true },
     });
     return new Map(rows.map((row) => [row.categorizationRuleId, row._count._all]));
+  }
+
+  builtin(): BuiltinRuleDto[] {
+    return BUILTIN_RULES.map((entry) => ({
+      key: entry.key,
+      label: entry.label,
+      categoryName: entry.categoryName,
+      terms: [...entry.terms],
+      direction: entry.direction,
+      confidence: entry.confidence,
+    }));
   }
 
   async list(caller: Caller): Promise<RuleDto[]> {

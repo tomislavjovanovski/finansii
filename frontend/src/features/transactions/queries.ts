@@ -16,7 +16,19 @@ function useHouseholdId(): string {
 export type TransactionFilters = Partial<
   Pick<
     ListTransactionsQuery,
-    'accountId' | 'from' | 'to' | 'type' | 'status' | 'currency' | 'q' | 'sort' | 'dir'
+    | 'accountId'
+    | 'from'
+    | 'to'
+    | 'type'
+    | 'status'
+    | 'currency'
+    | 'q'
+    | 'sort'
+    | 'dir'
+    | 'categoryId'
+    | 'merchantId'
+    | 'needsReview'
+    | 'uncategorized'
   >
 > & { page: number; pageSize: number };
 

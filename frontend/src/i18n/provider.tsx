@@ -10,6 +10,7 @@ import {
 import type { Lang, Params } from './define';
 import {
   STORAGE_KEY,
+  hasMessage,
   localeOf,
   readStoredLanguage,
   setCurrentLanguage,
@@ -25,6 +26,8 @@ interface I18nContextValue {
   t: (key: MessageKey, params?: Params) => string;
   /** Translates text that came from the API or the shared validation schemas. */
   ts: (text: string) => string;
+  /** Display name of a category: default categories are stored in English and translated here. */
+  categoryName: (name: string) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -58,6 +61,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       setLang,
       t: (key, params) => translate(key, params, lang),
       ts: (text) => translateServerText(text, lang),
+      categoryName: (name) =>
+        hasMessage(`catname.${name}`)
+          ? translate(`catname.${name}` as MessageKey, undefined, lang)
+          : name,
     }),
     [lang, setLang],
   );

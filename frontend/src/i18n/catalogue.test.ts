@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { catalogueSources, localeOf, setCurrentLanguage, translate } from './core';
 import { format } from './format-message';
 
+// Real placeholders only: `{name}` and `{name, plural, ...}`. A plural branch such as `one {Rule ...}`
+// is text, not a placeholder.
 const placeholders = (text: string) =>
-  [...text.matchAll(/\{(\w+)(?:,\s*plural)?/g)].map((m) => m[1]).sort();
+  [...text.matchAll(/\{(\w+)\}|\{(\w+),\s*plural/g)].map((m) => m[1] ?? m[2]).sort();
 
 const entries = catalogueSources.flatMap((source) =>
   Object.keys(source.en).map((key) => ({
@@ -35,13 +37,14 @@ describe('message catalogue', () => {
       (e) =>
         !/[\u0400-\u04FF]/.test(e.mk) &&
         // Brand names, file formats and the language's own name are legitimately Latin.
-        !/^[\s\w.,/()·:&%{}#-]*$/.test(e.mk),
+        !/^[\s\w.,/()·:&%{}#„“”-]*$/.test(e.mk),
     );
     expect(untranslated.map((e) => e.key)).toEqual([]);
     const latinWords = entries.filter((e) => {
       const stripped = e.mk.replace(/\{[^{}]*(\{[^{}]*\}[^{}]*)*\}/g, '');
       return (
-        /\b[A-Za-z]{4,}\b/.test(stripped) && !/FINANSII|CSV|XLSX|IBAN|English|NLB|Excel/.test(e.mk)
+        /\b[A-Za-z]{4,}\b/.test(stripped) &&
+        !/FINANSII|CSV|XLSX|IBAN|English|NLB|Excel|Enter/.test(e.mk)
       );
     });
     expect(latinWords.map((e) => `${e.key}: ${e.mk}`)).toEqual([]);

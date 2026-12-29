@@ -279,7 +279,7 @@ describe('ImportCenterPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose the account');
     await userEvent.selectOptions(screen.getByLabelText('Bank account'), 'a1');
     await userEvent.click(screen.getByRole('button', { name: 'Upload and preview' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a CSV or XLSX file');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a CSV, XLSX or XLS file');
     expect(calls.some((c) => c.init?.method === 'POST')).toBe(false);
   });
 

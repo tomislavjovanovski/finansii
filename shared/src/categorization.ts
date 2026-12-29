@@ -169,6 +169,16 @@ export interface RulePreviewDto {
   }[];
 }
 
+/** The built-in keyword groups, shown read-only so users can see exactly what is applied automatically. */
+export interface BuiltinRuleDto {
+  key: string;
+  label: string;
+  categoryName: string;
+  terms: string[];
+  direction: RuleDirection;
+  confidence: number;
+}
+
 export interface ApplyRulesResultDto {
   examined: number;
   changed: number;

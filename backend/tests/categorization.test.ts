@@ -239,17 +239,17 @@ describe('rules and categorization', () => {
   it('previews a rule without changing anything, then applies it to existing uncategorized rows', async () => {
     const { owner, account } = await setup();
     const { byName } = await categories(owner.client);
-    const a = await addTx(owner.client, account, 'KAM MARKET 1');
-    const b = await addTx(owner.client, account, 'KAM MARKET 2');
+    const a = await addTx(owner.client, account, 'QWERTY SHOP 1');
+    const b = await addTx(owner.client, account, 'QWERTY SHOP 2');
     await addTx(owner.client, account, 'SOMETHING ELSE');
 
-    const preview = await owner.client.post('/rules/preview', { pattern: 'kam market' });
+    const preview = await owner.client.post('/rules/preview', { pattern: 'qwerty shop' });
     expect(preview.body.matchCount).toBe(2);
     expect((await owner.client.get(`/transactions/${a.body.id}`)).body.category).toBeNull();
 
     await owner.client.post('/rules', {
-      name: 'Kam',
-      pattern: 'kam market',
+      name: 'Qwerty',
+      pattern: 'qwerty shop',
       categoryId: byName('Groceries').id,
     });
     const applied = await owner.client.post('/rules/apply', { scope: 'uncategorized' });
@@ -405,7 +405,7 @@ describe('import categorization', () => {
       ['Date', 'Description', 'Amount', 'Currency', 'Category'],
       ['2026-02-01', 'LIDL SKOPJE', '-500.00', 'MKD', ''],
       ['2026-02-02', 'OKTA PETROL', '-1500.00', 'MKD', ''],
-      ['2026-02-03', 'Cinema ticket', '-300.00', 'MKD', 'Restaurants'],
+      ['2026-02-03', 'Gadget ticket', '-300.00', 'MKD', 'Restaurants'],
       ['2026-02-04', 'Mystery', '-10.00', 'MKD', ''],
     ]);
     const batch = await owner.client.upload(account, 'feb.csv', file);
@@ -422,8 +422,8 @@ describe('import categorization', () => {
     const get = (d: string) => list.find((x) => x.description === d);
     expect(get('LIDL SKOPJE')?.category?.name).toBe('Groceries');
     expect(get('OKTA PETROL')?.category?.name).toBe('Fuel');
-    expect(get('Cinema ticket')?.categorySource).toBe('BANK');
-    expect(get('Cinema ticket')?.bankCategory).toBe('Restaurants');
+    expect(get('Gadget ticket')?.categorySource).toBe('BANK');
+    expect(get('Gadget ticket')?.bankCategory).toBe('Restaurants');
     expect(get('Mystery')?.category).toBeNull();
     expect(get('Mystery')?.categorySource).toBe('UNCATEGORIZED');
   });

@@ -1,5 +1,6 @@
 import type { CategoryKind, CategorySource } from '@finansii/shared';
 import { normalizeText } from '../../../shared/text';
+import { BUILTIN_RULES, matchBuiltinRule } from './builtin-rules';
 
 /** Automatic categories below this confidence stay in the review queue. */
 export const REVIEW_THRESHOLD = 70;
@@ -131,8 +132,10 @@ export function ruleMatches(
  * 1. Detect the merchant (alias/name found in the text).
  * 2. First matching user rule by priority wins; it may also set a merchant.
  * 3. Otherwise the merchant's default category.
- * 4. Otherwise a bank-supplied category whose name equals one of the household's categories.
- * 5. Otherwise uncategorized (the merchant, if any, is still recorded).
+ * 4. Otherwise the built-in keyword pack (fuel stations, supermarkets, pharmacies, ...), limited to the
+ *    default categories the household still has.
+ * 5. Otherwise a bank-supplied category whose name equals one of the household's categories.
+ * 6. Otherwise uncategorized (the merchant, if any, is still recorded).
  *
  * Manual corrections are applied by the caller and are never overwritten by this function.
  */
@@ -163,6 +166,26 @@ export function categorize(
       ruleId: null,
       confidence: MERCHANT_DEFAULT_CONFIDENCE,
       explanation: `Default category of merchant “${merchant.name}”`,
+    };
+  }
+
+  const builtin = matchBuiltinRule(
+    input,
+    BUILTIN_RULES.filter((candidate) =>
+      context.categoryIdByNormalizedName.has(normalizeText(candidate.categoryName)),
+    ),
+  );
+  const builtinCategoryId = builtin
+    ? context.categoryIdByNormalizedName.get(normalizeText(builtin.rule.categoryName))
+    : undefined;
+  if (builtin && builtinCategoryId) {
+    return {
+      categoryId: builtinCategoryId,
+      merchantId: merchant?.id ?? null,
+      source: 'RULE',
+      ruleId: null,
+      confidence: builtin.rule.confidence,
+      explanation: `Built-in rule “${builtin.rule.label}” (matched “${builtin.term}”)`,
     };
   }
 

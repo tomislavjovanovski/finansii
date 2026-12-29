@@ -3,6 +3,7 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { NAV_ITEMS } from '@/components/layout/nav';
 import { PublicOnly, RequireAuth, RequireHousehold } from '@/features/auth/guards';
 import { AccountsPage } from '@/pages/accounts-page';
+import { CategoriesPage } from '@/pages/categories-page';
 import { DashboardPage } from '@/pages/dashboard-page';
 import { ImportBatchPage } from '@/pages/import-batch-page';
 import { ImportCenterPage } from '@/pages/imports-page';
@@ -20,6 +21,7 @@ const LIVE: Record<string, React.ReactNode> = {
   '/accounts': <AccountsPage />,
   '/transactions': <TransactionsPage />,
   '/imports': <ImportCenterPage />,
+  '/categories': <CategoriesPage />,
   '/members': <MembersPage />,
   '/settings': <SettingsPage />,
 };

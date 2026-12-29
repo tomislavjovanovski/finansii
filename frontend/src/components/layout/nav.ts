@@ -71,7 +71,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'nav.item.categories',
         path: '/categories',
         icon: FolderTree,
-        phase: 3,
         description: 'nav.description.categories',
       },
     ],

@@ -110,7 +110,7 @@ function NewImport() {
   const submit = () => {
     setLocalError(null);
     if (!accountId) return setLocalError('Choose the account this statement belongs to.');
-    if (!file) return setLocalError('Choose a CSV or XLSX file.');
+    if (!file) return setLocalError('Choose a CSV, XLSX or XLS file.');
     upload.mutate(
       { accountId, file },
       { onSuccess: (batch) => void navigate(`/imports/${batch.id}`) },
@@ -123,8 +123,8 @@ function NewImport() {
         <CardHeader>
           <CardTitle>1. Choose account and file</CardTitle>
           <CardDescription>
-            CSV and XLSX are supported (PDF is not). Files are read in your browser session and only
-            the extracted rows are kept — the file itself is never stored.
+            CSV, XLSX and XLS are supported (PDF is not). Files are read in your browser session and
+            only the extracted rows are kept — the file itself is never stored.
           </CardDescription>
         </CardHeader>
         <form
@@ -160,7 +160,7 @@ function NewImport() {
             <input
               id="import-file"
               type="file"
-              accept=".csv,.xlsx"
+              accept=".csv,.xlsx,.xls"
               className="block w-full cursor-pointer rounded-md border border-input bg-card text-sm file:mr-3 file:cursor-pointer file:border-0 file:bg-secondary file:px-3 file:py-2 file:text-sm file:font-medium"
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             />

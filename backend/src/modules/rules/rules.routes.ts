@@ -19,6 +19,9 @@ export function rulesRouter(ctx: AppContext): Router {
     return { userId: auth.user.id, membership, ip: req.ip };
   };
 
+  router.get('/builtin', requireHousehold, (_req, res) => {
+    res.json({ data: service.builtin() });
+  });
   router.get('/', requireHousehold, async (req, res) => {
     res.json({ data: await service.list(caller(req)) });
   });

@@ -120,6 +120,30 @@ export const serverText: Record<string, string> = {
     'Трансферите меѓу Вашите сметки не се категоризираат.',
   'Choose a category to create a rule.': 'Изберете категорија за да создадете правило.',
   'Cleared manually': 'Рачно отстрането',
+  'Set manually': 'Рачно поставено',
+  // Built-in rule groups (labels shown in the explanation and the rules list)
+  'Bank fees and interest': 'Банкарски провизии и камата',
+  'Fuel stations': 'Бензински пумпи',
+  'Taxi and public transport': 'Такси и јавен превоз',
+  'Car service': 'Автосервис',
+  'Food delivery': 'Достава на храна',
+  'Coffee shops': 'Кафулиња',
+  'Restaurants and fast food': 'Ресторани и брза храна',
+  'Supermarkets and groceries': 'Супермаркети и намирници',
+  'Market (generic word)': 'Маркет (општ збор)',
+  'Pharmacy and health': 'Аптеки и здравство',
+  'Clothing and footwear': 'Облека и обувки',
+  'Cinema and entertainment': 'Кино и забава',
+  'Streaming and subscriptions': 'Стриминг и претплати',
+  'Electronics and online shopping': 'Електроника и онлајн купување',
+  'Travel and accommodation': 'Патувања и сместување',
+  'Telecom and internet': 'Телеком и интернет',
+  'Water utility': 'Водовод',
+  'Loan payments': 'Отплата на кредити',
+  'Gaming and digital stores': 'Игри и дигитални продавници',
+  'Credit card repayment': 'Отплата на кредитна картичка',
+  'PayPal purchase (generic)': 'Купување преку PayPal (општо)',
+  'Incoming payment (generic)': 'Дојдовна уплата (општо)',
   'Linked manually': 'Рачно поврзано',
   'Transfer not found.': 'Трансферот не е пронајден.',
   'Choose two different transactions.': 'Изберете две различни трансакции.',
@@ -179,8 +203,12 @@ export const serverText: Record<string, string> = {
     'Датотеката се вика .csv, но содржи бинарни податоци.',
   'No transaction rows were found below the header row.':
     'Под заглавниот ред не се пронајдени редови со трансакции.',
-  'Only .csv and .xlsx files can be imported. Re-save older .xls files as .xlsx or .csv; PDF statements are not supported yet.':
-    'Може да се увезуваат само датотеки .csv и .xlsx. Постарите .xls датотеки зачувајте ги повторно како .xlsx или .csv; PDF изводите сè уште не се поддржани.',
+  'Only .csv, .xlsx and .xls files can be imported. PDF statements are not supported yet.':
+    'Може да се увезуваат само датотеки .csv, .xlsx и .xls. PDF изводите сè уште не се поддржани.',
+  'The file is named .xls but is not a valid Excel 97-2003 workbook. Open it in Excel and save it as .xlsx or .csv.':
+    'Датотеката се вика .xls, но не е важечка Excel 97-2003 работна книга. Отворете ја во Excel и зачувајте ја како .xlsx или .csv.',
+  'The workbook is password-protected.': 'Работната книга е заштитена со лозинка.',
+  'The sheet has more than 200 columns.': 'Листот има повеќе од 200 колони.',
   'The uploaded file is empty.': 'Прикачената датотека е празна.',
   'The file is named .xlsx but is not a valid Excel workbook.':
     'Датотеката се вика .xlsx, но не е важечка Excel-работна книга.',
@@ -236,6 +264,24 @@ const zodType = (name: string | undefined): string => ZOD_TYPES[name ?? ''] ?? n
 const zodUnit = (unit: string | undefined): string => (unit === 'characters' ? 'знаци' : 'ставки');
 
 export const serverPatterns: [RegExp, (match: RegExpExecArray) => string][] = [
+  // Why a transaction got its category
+  [
+    /^Built-in rule “(.+)” \(matched “(.+)”\)$/,
+    (m) => `Вградено правило „${serverText[m[1] ?? ''] ?? m[1]}“ (совпаднат збор: „${m[2]}“)`,
+  ],
+  [/^Rule “(.+)”$/, (m) => `Правило „${m[1]}“`],
+  [/^Default category of merchant “(.+)”$/, (m) => `Стандардна категорија на трговецот „${m[1]}“`],
+  [/^Category “(.+)” supplied by the bank$/, (m) => `Категорија „${m[1]}“ од банката`],
+  // Statement checks (imports)
+  [
+    /^This statement is for a ([A-Z]{3}) account, but the selected account is in ([A-Z]{3})\.$/,
+    (m) => `Изводот е за сметка во ${m[1]}, а избраната сметка е во ${m[2]}.`,
+  ],
+  [
+    /^The totals line in the file \(debits ([\d.-]+), credits ([\d.-]+)\) differs from the rows read \(debits ([\d.-]+), credits ([\d.-]+)\)\. Check that the file is complete\.$/,
+    (m) =>
+      `Линијата со збирови во датотеката (задолжувања ${m[1]}, побарувања ${m[2]}) се разликува од прочитаните редови (задолжувања ${m[3]}, побарувања ${m[4]}). Проверете дали датотеката е комплетна.`,
+  ],
   // Shared validation (zod)
   [
     /^Password must be at least (\d+) characters$/,

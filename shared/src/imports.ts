@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { currencySchema, uuidSchema } from './common';
 
-export const IMPORT_FORMATS = ['csv', 'xlsx'] as const;
+export const IMPORT_FORMATS = ['csv', 'xlsx', 'xls'] as const;
 export type ImportFormat = (typeof IMPORT_FORMATS)[number];
 
 export const DATE_FORMATS = [

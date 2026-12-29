@@ -2,6 +2,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES, type Lang, type Params } from './define';
 import { format } from './format-message';
 import { accounts } from './messages/accounts';
 import { auth } from './messages/auth';
+import { categorization } from './messages/categorization';
 import { common } from './messages/common';
 import { dashboard } from './messages/dashboard';
 import { imports } from './messages/imports';
@@ -21,6 +22,7 @@ const sources = [
   dashboard,
   transactions,
   imports,
+  categorization,
 ] as const;
 
 type KeysOf<T> = T extends { en: infer E } ? keyof E : never;
@@ -62,6 +64,11 @@ export function readStoredLanguage(): Lang {
 /** BCP 47 locale used for numbers, currencies and dates. */
 export function localeOf(lang: Lang = current): string {
   return lang === 'mk' ? 'mk-MK' : 'en-GB';
+}
+
+/** True when the catalogue defines this key (used for optional translations such as default category names). */
+export function hasMessage(key: string): boolean {
+  return key in catalogue.en;
 }
 
 export function translate(key: MessageKey, params?: Params, lang: Lang = current): string {

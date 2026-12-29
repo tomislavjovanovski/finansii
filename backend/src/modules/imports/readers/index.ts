@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
+import { recognizeLayout } from '../parsers/layouts';
 import type { RawTable } from '../parsers/types';
 import { readCsv } from './csv';
 import {
+  assertLooksLikeOle,
   assertLooksLikeZip,
   assertSafeXlsxArchive,
   assertSize,
@@ -11,6 +13,7 @@ import {
   sanitizeFilename,
   type ReadLimits,
 } from './safety';
+import { readXls } from './xls';
 import { readXlsx } from './xlsx';
 
 export interface ReadFileInput {
@@ -50,6 +53,12 @@ export async function readUploadedFile(input: ReadFileInput): Promise<ReadFileRe
     grid = result.grid;
     sheetName = result.sheetName;
     sheetNames = result.sheetNames;
+  } else if (format === 'xls') {
+    assertLooksLikeOle(buffer);
+    const result = readXls(buffer, input.sheet, limits.maxRows);
+    grid = result.grid;
+    sheetName = result.sheetName;
+    sheetNames = result.sheetNames;
   } else {
     const result = readCsv(buffer);
     grid = result.grid;
@@ -58,24 +67,31 @@ export async function readUploadedFile(input: ReadFileInput): Promise<ReadFileRe
     warnings.push(...result.warnings);
   }
 
-  const headerIndex = locateHeaderRow(grid, input.headerRow);
-  const rawHeaders = grid[headerIndex] ?? [];
-  const width = Math.max(
-    rawHeaders.length,
-    ...grid.slice(headerIndex + 1).map((row) => row.length),
-  );
-  const headers = Array.from(
-    { length: width },
-    (_, i) => rawHeaders[i]?.trim() || `Column ${i + 1}`,
-  );
+  // A bank-specific layout is only applied when the user has not chosen a header row themselves.
+  const layout = input.headerRow === undefined ? recognizeLayout(grid) : null;
 
-  const rows: string[][] = [];
-  const rowNumbers: number[] = [];
-  grid.slice(headerIndex + 1).forEach((row, offset) => {
-    if (row.every((value) => value.trim() === '')) return;
-    rows.push(Array.from({ length: width }, (_, i) => row[i] ?? ''));
-    rowNumbers.push(headerIndex + 2 + offset);
-  });
+  let headers: string[];
+  let rows: string[][] = [];
+  let rowNumbers: number[] = [];
+  let headerRowNumber: number;
+  if (layout) {
+    ({ headers, rows, rowNumbers, headerRowNumber } = layout);
+    warnings.push(...layout.warnings);
+  } else {
+    const headerIndex = locateHeaderRow(grid, input.headerRow);
+    const rawHeaders = grid[headerIndex] ?? [];
+    const width = Math.max(
+      rawHeaders.length,
+      ...grid.slice(headerIndex + 1).map((row) => row.length),
+    );
+    headers = Array.from({ length: width }, (_, i) => rawHeaders[i]?.trim() || `Column ${i + 1}`);
+    grid.slice(headerIndex + 1).forEach((row, offset) => {
+      if (row.every((value) => value.trim() === '')) return;
+      rows.push(Array.from({ length: width }, (_, i) => row[i] ?? ''));
+      rowNumbers.push(headerIndex + 2 + offset);
+    });
+    headerRowNumber = headerIndex + 1;
+  }
 
   if (rows.length === 0)
     throw fileError(422, 'NO_DATA', 'No transaction rows were found below the header row.');
@@ -93,12 +109,14 @@ export async function readUploadedFile(input: ReadFileInput): Promise<ReadFileRe
       headers,
       rows,
       rowNumbers,
-      headerRowNumber: headerIndex + 1,
+      headerRowNumber,
       sheetName,
       sheetNames,
       delimiter,
       encoding,
       warnings,
+      layoutKey: layout?.layoutKey ?? null,
+      statementCurrency: layout?.statementCurrency ?? null,
     },
     fileHash: createHash('sha256').update(buffer).digest('hex'),
     displayName: sanitizeFilename(input.filename),

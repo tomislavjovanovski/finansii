@@ -4,6 +4,12 @@ import { serverPatterns, serverText } from './messages/server';
 
 // One realistic sentence per pattern, in the same order as `serverPatterns`.
 const PATTERN_SAMPLES: string[] = [
+  'Built-in rule “Fuel stations” (matched “okta”)',
+  'Rule “Fuel stations”',
+  'Default category of merchant “Lidl”',
+  'Category “Groceries” supplied by the bank',
+  'This statement is for a USD account, but the selected account is in MKD.',
+  'The totals line in the file (debits 925376.00, credits 941380.00) differs from the rows read (debits 924935.00, credits 940939.00). Check that the file is complete.',
   'Password must be at least 12 characters',
   'Password must be at most 128 characters',
   'MKD allows at most 2 decimal places',

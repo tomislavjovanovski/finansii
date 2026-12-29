@@ -13,15 +13,16 @@ export function fileError(status: number, code: string, detail: string): AppErro
   return new AppError(status, code, 'Cannot import this file', detail);
 }
 
-/** Extension allow-list. `.xls`, `.xlsm`, `.pdf`, archives etc. are refused outright. */
-export function extensionOf(filename: string): 'csv' | 'xlsx' {
+/** Extension allow-list. `.xlsm`, `.pdf`, archives etc. are refused outright. */
+export function extensionOf(filename: string): 'csv' | 'xlsx' | 'xls' {
   const lower = filename.toLowerCase();
   if (lower.endsWith('.csv')) return 'csv';
   if (lower.endsWith('.xlsx')) return 'xlsx';
+  if (lower.endsWith('.xls')) return 'xls';
   throw fileError(
     415,
     'UNSUPPORTED_FILE_TYPE',
-    'Only .csv and .xlsx files can be imported. Re-save older .xls files as .xlsx or .csv; PDF statements are not supported yet.',
+    'Only .csv, .xlsx and .xls files can be imported. PDF statements are not supported yet.',
   );
 }
 
@@ -51,6 +52,22 @@ export function assertLooksLikeZip(buffer: Buffer): void {
       415,
       'CONTENT_MISMATCH',
       'The file is named .xlsx but is not a valid Excel workbook.',
+    );
+  }
+}
+
+const OLE_SIGNATURE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+
+/**
+ * Legacy `.xls` workbooks are OLE2 compound files. Many banks save HTML or XML under an `.xls` name;
+ * those are not Excel files and are refused with a clear message instead of being half-parsed.
+ */
+export function assertLooksLikeOle(buffer: Buffer): void {
+  if (buffer.length < 512 || !buffer.subarray(0, 8).equals(OLE_SIGNATURE)) {
+    throw fileError(
+      415,
+      'CONTENT_MISMATCH',
+      'The file is named .xls but is not a valid Excel 97-2003 workbook. Open it in Excel and save it as .xlsx or .csv.',
     );
   }
 }

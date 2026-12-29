@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { importMappingSchema, type ImportMapping } from '@finansii/shared';
 import { csv, xlsx, statementRows } from '../../../../tests/helpers/fixtures';
 import { genericParser, suggestGenericMapping } from './generic';
-import { findUsableParser, listParsers } from './registry';
+import { findUsableParser, listParsers, selectParser } from './registry';
 import { ParserNotValidatedError, type RawTable } from './types';
 import { readUploadedFile } from '../readers';
 
@@ -20,6 +20,8 @@ function table(headers: string[], rows: string[][]): RawTable {
     delimiter: ',',
     encoding: 'utf-8',
     warnings: [],
+    layoutKey: null,
+    statementCurrency: null,
   };
 }
 
@@ -180,18 +182,19 @@ describe('generic parser: rows', () => {
 });
 
 describe('parser registry and the NLB adapter', () => {
-  it('lists the generic parser as validated and NLB as NOT validated', () => {
+  it('lists the generic parser and the NLB parser, with the NLB scope stated', () => {
     const parsers = listParsers();
     expect(parsers.find((p) => p.key === 'generic')?.validated).toBe(true);
-    expect(parsers.find((p) => p.key === 'nlb-mk')).toMatchObject({
-      validated: false,
-      bankCode: 'NLB_MK',
-    });
+    const nlb = parsers.find((p) => p.key === 'nlb-mk');
+    expect(nlb).toMatchObject({ validated: true, bankCode: 'NLB_MK' });
+    // Honest scope: verified against one report type only.
+    expect(nlb?.note).toContain('one real export');
   });
 
-  it('refuses to use an unvalidated parser to import real data', () => {
-    expect(findUsableParser('nlb-mk')).toBeUndefined();
-    expect(findUsableParser('generic')).toBeDefined();
+  it('only selects the NLB parser for a table its layout recognised, never for ordinary files', () => {
+    expect(findUsableParser('nlb-mk')).toBeDefined();
+    expect(selectParser(table(['Date', 'Description', 'Amount'], [])).key).toBe('generic');
+    expect(selectParser({ ...table(['x'], []), layoutKey: 'nlb-mk-turnover' }).key).toBe('nlb-mk');
   });
 });
 

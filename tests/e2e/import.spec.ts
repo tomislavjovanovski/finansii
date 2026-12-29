@@ -240,7 +240,7 @@ test.describe('bank statement import', () => {
     });
     await page.getByRole('button', { name: 'Upload and preview' }).click();
     await expect(page.getByRole('alert')).toContainText(
-      'Only .csv and .xlsx files can be imported',
+      'Only .csv, .xlsx and .xls files can be imported',
     );
 
     // Unrecognised headers: the user maps the columns, nothing is guessed.

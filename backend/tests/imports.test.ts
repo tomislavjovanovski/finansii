@@ -387,11 +387,12 @@ describe('import history', () => {
     ).toBe('first.csv');
   });
 
-  it('exposes available parsers, with NLB clearly marked as not validated', async () => {
+  it('exposes available parsers, with the NLB parser scoped to what was verified', async () => {
     const { owner } = await setup();
     const formats = await owner.client.get('/imports/formats');
     const nlb = formats.body.data.find((p: any) => p.key === 'nlb-mk');
-    expect(nlb).toMatchObject({ validated: false, bankCode: 'NLB_MK' });
+    expect(nlb).toMatchObject({ validated: true, bankCode: 'NLB_MK' });
+    expect(nlb.note).toContain('one real export');
     expect(formats.body.data.find((p: any) => p.key === 'generic').validated).toBe(true);
   });
 });
@@ -406,7 +407,13 @@ describe('file validation through the API', () => {
       expect(res.headers['content-type']).toContain('problem+json');
     };
     await bad('statement.pdf', Buffer.from('%PDF-1.4'), 415, 'UNSUPPORTED_FILE_TYPE');
-    await bad('statement.xls', Buffer.from('x'), 415, 'UNSUPPORTED_FILE_TYPE');
+    await bad('statement.xlsm', Buffer.from('x'), 415, 'UNSUPPORTED_FILE_TYPE');
+    await bad(
+      'statement.xls',
+      Buffer.from('<html>not excel</html>'.padEnd(600)),
+      415,
+      'CONTENT_MISMATCH',
+    );
     await bad('statement.csv', Buffer.alloc(0), 400, 'FILE_EMPTY');
     await bad('statement.xlsx', Buffer.from('Date,Amount\n1,2\n'), 415, 'CONTENT_MISMATCH');
     await bad('statement.csv', Buffer.from([0, 1, 2, 3]), 415, 'CONTENT_MISMATCH');

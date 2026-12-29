@@ -30,7 +30,7 @@ describe('SidebarNav', () => {
   it('flags modules that are not built yet', () => {
     renderWithProviders(<SidebarNav />);
     expect(
-      within(screen.getByRole('link', { name: /Categories & Merchants/ })).getByText('Soon'),
+      within(screen.getByRole('link', { name: /Analytics/ })).getByText('Soon'),
     ).toBeInTheDocument();
     expect(
       within(screen.getByRole('link', { name: /Household Members/ })).queryByText('Soon'),

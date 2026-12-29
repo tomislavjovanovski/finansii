@@ -42,7 +42,12 @@ import {
   type BatchRecord,
   type Db,
 } from './imports.repository';
-import { DEFAULT_PARSER_KEY, findUsableParser, listParsers } from './parsers/registry';
+import {
+  DEFAULT_PARSER_KEY,
+  findUsableParser,
+  listParsers,
+  selectParser,
+} from './parsers/registry';
 import type { RawTable } from './parsers/types';
 import { readUploadedFile } from './readers';
 
@@ -269,6 +274,8 @@ export class ImportsService {
         delimiter: null,
         encoding: null,
         warnings: [],
+        layoutKey: null,
+        statementCurrency: null,
       },
       { accountCurrency: currency, mapping },
     );
@@ -381,8 +388,14 @@ export class ImportsService {
       limits: this.ctx.config.imports,
     });
 
-    const parser = findUsableParser(DEFAULT_PARSER_KEY);
-    if (!parser) throw new ConflictError('NO_PARSER', 'No usable parser is available.');
+    if (table.statementCurrency && table.statementCurrency !== account.currency) {
+      throw new ConflictError(
+        'CURRENCY_MISMATCH',
+        `This statement is for a ${table.statementCurrency} account, but the selected account is in ${account.currency}.`,
+      );
+    }
+
+    const parser = selectParser(table);
     const suggested = parser.suggestMapping(table);
     const mapping = isUsableMapping(suggested) ? importMappingSchema.parse(suggested) : null;
 

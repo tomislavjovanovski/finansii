@@ -1,6 +1,7 @@
 import type { CategorySource } from '@finansii/shared';
 import type { Prisma } from '../../db';
 import { normalizeText } from '../../shared/text';
+import { seedDefaultCategories } from '../categories/categories.service';
 import type { Db } from '../imports/imports.repository';
 import {
   categorize,
@@ -21,6 +22,8 @@ export async function loadCategorizationContext(
   db: Db,
   householdId: string,
 ): Promise<LoadedContext> {
+  // Households created before categories existed get the default set the first time it is needed.
+  await seedDefaultCategories(db, householdId);
   const [rules, merchants, categories] = await Promise.all([
     db.categorizationRule.findMany({ where: { householdId, isActive: true } }),
     db.merchant.findMany({

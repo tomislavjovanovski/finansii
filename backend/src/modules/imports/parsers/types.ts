@@ -16,6 +16,26 @@ export interface RawTable {
   delimiter: string | null;
   encoding: string | null;
   warnings: string[];
+  /** Set when a bank-specific layout turned the sheet into this table (see `layouts.ts`). */
+  layoutKey: string | null;
+  /** Currency the statement itself declares (e.g. from the account number), if any. */
+  statementCurrency: Currency | null;
+}
+
+/**
+ * A bank-specific sheet layout that is not a plain header + one-row-per-transaction table (preamble,
+ * multi-line transactions, merged headers...). It is flattened into one logical row per transaction so the
+ * generic mapping, duplicate detection and preview work unchanged. The original cells stay in the rows.
+ */
+export interface GridLayout {
+  layoutKey: string;
+  headers: string[];
+  rows: string[][];
+  /** Unique 1-based source row number for each logical row. */
+  rowNumbers: number[];
+  headerRowNumber: number;
+  statementCurrency: Currency | null;
+  warnings: string[];
 }
 
 export interface ParsedRowResult {

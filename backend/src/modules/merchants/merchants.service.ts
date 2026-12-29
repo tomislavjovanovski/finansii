@@ -7,6 +7,7 @@ import type {
 import { Prisma } from '../../db';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../shared/errors';
 import { normalizeText, tokenize } from '../../shared/text';
+import { stripLeadingCity } from '../categorization/domain/noise';
 import type { AppContext, AuthMembership } from '../../types';
 import { writeAudit } from '../audit/audit';
 import { can } from '../households/policy';
@@ -274,7 +275,7 @@ export class MerchantsService {
     const groups = new Map<string, { example: string; count: number }>();
     for (const row of rows) {
       const source = row.counterpartyName ?? row.description;
-      const key = tokenize(source)
+      const key = stripLeadingCity(tokenize(source))
         .filter((token) => !/^\d+$/.test(token))
         .slice(0, 2)
         .join(' ');

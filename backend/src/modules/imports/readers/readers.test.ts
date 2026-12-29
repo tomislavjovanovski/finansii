@@ -58,7 +58,7 @@ const validEntries = [{ name: '[Content_Types].xml' }, { name: 'xl/workbook.xml'
 
 describe('file validation', () => {
   it('accepts only .csv and .xlsx', async () => {
-    for (const name of ['a.xls', 'a.xlsm', 'a.pdf', 'a.exe', 'a.csv.exe', 'noextension', 'a.txt']) {
+    for (const name of ['a.xlsm', 'a.pdf', 'a.exe', 'a.csv.exe', 'noextension', 'a.txt']) {
       await rejects(read(csv(statementRows([])), name), 415, 'UNSUPPORTED_FILE_TYPE');
     }
   });
