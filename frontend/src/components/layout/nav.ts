@@ -58,7 +58,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Transactions',
         path: '/transactions',
         icon: ReceiptText,
-        phase: 2,
         description:
           'A unified list of income, expenses, transfers and refunds across all accounts.',
       },
@@ -67,9 +66,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Import Center',
         path: '/imports',
         icon: Upload,
-        phase: 2,
-        description:
-          'Import NLB, Stopanska Banka and Komercijalna Banka statements (XLSX/CSV) with duplicate detection.',
+        description: 'Import statements (CSV/XLSX) with duplicate detection and history.',
       },
       {
         label: 'Categories & Merchants',

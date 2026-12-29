@@ -24,12 +24,19 @@ describe('parseDateText', () => {
     expect(date(raw)).toBe(expected);
   });
 
-  it.each(['', '31.02.2026', '29.02.2027', '2026-13-01', '00.01.2026', '31/13/2026', '12/31/2026', 'yesterday', '2026/01/31'])(
-    'rejects %j in auto mode',
-    (raw) => {
-      expect(date(raw)).toBeNull();
-    },
-  );
+  it.each([
+    '',
+    '31.02.2026',
+    '29.02.2027',
+    '2026-13-01',
+    '00.01.2026',
+    '31/13/2026',
+    '12/31/2026',
+    'yesterday',
+    '2026/01/31',
+  ])('rejects %j in auto mode', (raw) => {
+    expect(date(raw)).toBeNull();
+  });
 
   it('reads slash dates as day/month by default and month/day when told so', () => {
     expect(date('03/04/2026')).toBe('2026-04-03');
@@ -75,8 +82,12 @@ describe('computeFingerprint', () => {
 
   it('is stable and ignores cosmetic differences', () => {
     expect(computeFingerprint(base)).toMatch(/^[0-9a-f]{64}$/);
-    expect(computeFingerprint(base)).toBe(computeFingerprint({ ...base, description: ' lidl   SKOPJE ' }));
-    expect(computeFingerprint(base)).toBe(computeFingerprint({ ...base, description: 'ЛИДЛ Скопје'.replace('ЛИДЛ', 'lidl') }));
+    expect(computeFingerprint(base)).toBe(
+      computeFingerprint({ ...base, description: ' lidl   SKOPJE ' }),
+    );
+    expect(computeFingerprint(base)).toBe(
+      computeFingerprint({ ...base, description: 'ЛИДЛ Скопје'.replace('ЛИДЛ', 'lidl') }),
+    );
   });
 
   it('differs when any identifying field differs — including the sign, so refunds are not duplicates', () => {

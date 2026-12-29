@@ -17,7 +17,18 @@ PostgreSQL 16 via Prisma. `backend/prisma/schema.prisma` is the source of truth 
 | `BankAccount` | `openingBalance Decimal(19,4)`, `visibility` SHARED/PRIVATE, `ibanLast4` (CHECK), **composite FK `(ownerMemberId, householdId) → HouseholdMember(id, householdId)`** so an owner from another household is impossible at the database level; partial unique index on `(householdId, lower(name))` for live accounts |
 | `AuditLog` | append-only: a trigger rejects UPDATE/DELETE (TRUNCATE is still possible for the test harness); no FKs so entries survive deletions |
 
-Migrations: `20261229145313_init` (schema + hand-written CHECKs, partial/expression indexes, audit trigger) and `20261229145618_invitation_inviter_nullable`.
+Migrations: `20261229145313_init` (schema + hand-written CHECKs, partial/expression indexes, audit trigger), `20261229145618_invitation_inviter_nullable`, and `20261229170500_transactions_and_imports` (below).
+
+### Phase 2 / Step 1 tables
+
+| Table | Notes |
+|---|---|
+| `Transaction` | Signed `amount Decimal(19,4)` (+ = in, − = out) with `currency`, `direction`, `type` (INCOME/EXPENSE/TRANSFER/REFUND/REVERSAL), `status` (PENDING/COMPLETED/CANCELLED), `transactionDate`, optional `bookingDate`, `description` (editable) vs `originalDescription` (as received, never edited), `counterpartyName`, `bankReference` (stable bank id), `externalReference`, `balanceAfter`, `fingerprint` + `fingerprintSeq`, `source` (MANUAL/IMPORT), `importBatchId`, soft delete. Composite FK `(accountId, householdId)` → `BankAccount(id, householdId)`. CHECKs: `amount <> 0`; direction agrees with sign; INCOME > 0, EXPENSE < 0, REFUND > 0; currency format; fingerprint is 64 hex chars. **Partial unique indexes:** `(accountId, bankReference)` where not null, and `(accountId, fingerprint, fingerprintSeq)` for imported rows without a reference — duplicate protection that holds under concurrent imports. Soft-deleted rows keep their place in both indexes |
+| `ImportBatch` | One uploaded file: account, sanitized filename, `fileHash` (SHA-256), size, format, sheet, parser key, detected `headers`, applied `mapping`, preview counts (`rowsDetected/Valid/Invalid/Duplicate/NeedsReview`) and result counts (`rowsImported/SkippedDuplicate/SkippedByUser/Updated`), period, status PREVIEW/COMMITTED/CANCELLED/FAILED, warnings. Composite FK to the account's household. The file itself is not stored |
+| `ImportRow` | One source row: `raw` (original cells), `parsed`, `fingerprint`, `bankReference`, `decision` (NEW/DUPLICATE/NEEDS_REVIEW/INVALID), `reviewReason`, `matchedTransactionId`, user `resolution`, final `outcome`, `errors`, and the `transactionId` it created or updated. Cascades with its batch |
+| `BankAccount` (changed) | Added `UNIQUE (id, householdId)` as target for composite FKs. "Inactive" in the UI is `isArchived` |
+
+Supported currencies were widened from 5 to 20 ISO 4217 codes (MKD, EUR, USD, GBP, CHF, RSD, BGN, ALL, BAM, TRY, CAD, AUD, SEK, NOK, DKK, PLN, CZK, HUF, RON, JPY with exponent 0) in `shared/src/common.ts`; the database stores any `[A-Z]{3}`.
 
 ## 1. Entity-relationship overview
 ```mermaid

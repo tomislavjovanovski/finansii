@@ -122,3 +122,60 @@ export const ImportRowOutcome = {
 } as const
 
 export type ImportRowOutcome = (typeof ImportRowOutcome)[keyof typeof ImportRowOutcome]
+
+
+export const CategoryKind = {
+  INCOME: 'INCOME',
+  EXPENSE: 'EXPENSE',
+  SAVINGS: 'SAVINGS'
+} as const
+
+export type CategoryKind = (typeof CategoryKind)[keyof typeof CategoryKind]
+
+
+export const CategorySource = {
+  UNCATEGORIZED: 'UNCATEGORIZED',
+  BANK: 'BANK',
+  RULE: 'RULE',
+  MANUAL: 'MANUAL'
+} as const
+
+export type CategorySource = (typeof CategorySource)[keyof typeof CategorySource]
+
+
+export const RuleMatchField = {
+  DESCRIPTION: 'DESCRIPTION',
+  MERCHANT: 'MERCHANT',
+  COUNTERPARTY: 'COUNTERPARTY',
+  REFERENCE: 'REFERENCE',
+  ANY: 'ANY'
+} as const
+
+export type RuleMatchField = (typeof RuleMatchField)[keyof typeof RuleMatchField]
+
+
+export const RuleMatchType = {
+  CONTAINS: 'CONTAINS',
+  EQUALS: 'EQUALS',
+  STARTS_WITH: 'STARTS_WITH'
+} as const
+
+export type RuleMatchType = (typeof RuleMatchType)[keyof typeof RuleMatchType]
+
+
+export const RuleDirection = {
+  ANY: 'ANY',
+  INFLOW: 'INFLOW',
+  OUTFLOW: 'OUTFLOW'
+} as const
+
+export type RuleDirection = (typeof RuleDirection)[keyof typeof RuleDirection]
+
+
+export const TransferStatus = {
+  SUGGESTED: 'SUGGESTED',
+  CONFIRMED: 'CONFIRMED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type TransferStatus = (typeof TransferStatus)[keyof typeof TransferStatus]

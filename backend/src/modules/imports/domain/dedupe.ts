@@ -17,6 +17,8 @@ export interface NormalizedImportTx {
   bankReference: string | null;
   externalReference: string | null;
   counterpartyName: string | null;
+  /** Category text supplied by the bank; used as a categorization hint, never trusted blindly. */
+  bankCategory: string | null;
   status: 'PENDING' | 'COMPLETED';
   balanceAfterMinor: bigint | null;
 }
@@ -149,12 +151,17 @@ export function classifyRows(
           byRef.amountMinor === tx.amountMinor &&
           byRef.currency === tx.currency &&
           byRef.transactionDate === tx.transactionDate;
-        if (identical) done('DUPLICATE', null, byRef, byRef.deleted ? 'PREVIOUSLY_DELETED' : 'EXACT_REFERENCE');
+        if (identical)
+          done('DUPLICATE', null, byRef, byRef.deleted ? 'PREVIOUSLY_DELETED' : 'EXACT_REFERENCE');
         else done('NEEDS_REVIEW', 'REFERENCE_CONFLICT', byRef);
         continue;
       }
       // A transaction imported earlier from an export that lacked references may now reappear with one.
-      if (sameFingerprint && sameFingerprint.bankReference === null && !claimed.has(sameFingerprint.id)) {
+      if (
+        sameFingerprint &&
+        sameFingerprint.bankReference === null &&
+        !claimed.has(sameFingerprint.id)
+      ) {
         done('NEEDS_REVIEW', 'POSSIBLE_DUPLICATE', sameFingerprint);
         continue;
       }
@@ -163,7 +170,12 @@ export function classifyRows(
     }
 
     if (sameFingerprint && !claimed.has(sameFingerprint.id)) {
-      done('DUPLICATE', null, sameFingerprint, sameFingerprint.deleted ? 'PREVIOUSLY_DELETED' : 'EXACT_FINGERPRINT');
+      done(
+        'DUPLICATE',
+        null,
+        sameFingerprint,
+        sameFingerprint.deleted ? 'PREVIOUSLY_DELETED' : 'EXACT_FINGERPRINT',
+      );
       continue;
     }
 
@@ -182,7 +194,8 @@ export function classifyRows(
             (candidate) =>
               candidate.status === 'PENDING' &&
               !candidate.deleted &&
-              Math.abs(daysBetween(candidate.transactionDate, tx.transactionDate)) <= PENDING_WINDOW_DAYS &&
+              Math.abs(daysBetween(candidate.transactionDate, tx.transactionDate)) <=
+                PENDING_WINDOW_DAYS &&
               tokenSimilarity(candidate.description, tx.description) >= PENDING_SIMILARITY,
           )
         : undefined;

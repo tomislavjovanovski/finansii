@@ -4,8 +4,11 @@ import { readUploadedFile } from './index';
 import { detectDelimiter } from './csv';
 
 const limits = { maxBytes: 64 * 1024, maxRows: 50 };
-const read = (buffer: Buffer, filename: string, extra: { sheet?: string; headerRow?: number } = {}) =>
-  readUploadedFile({ buffer, filename, limits, ...extra });
+const read = (
+  buffer: Buffer,
+  filename: string,
+  extra: { sheet?: string; headerRow?: number } = {},
+) => readUploadedFile({ buffer, filename, limits, ...extra });
 
 async function rejects(promise: Promise<unknown>, status: number, code: string) {
   const error = await promise.catch((e: unknown) => e);
@@ -61,7 +64,10 @@ describe('file validation', () => {
   });
 
   it('is case-insensitive about the extension', async () => {
-    const result = await read(csv(statementRows([['01.01.2026', 'x', '1', 'MKD', '']])), 'STATEMENT.CSV');
+    const result = await read(
+      csv(statementRows([['01.01.2026', 'x', '1', 'MKD', '']])),
+      'STATEMENT.CSV',
+    );
     expect(result.table.rows).toHaveLength(1);
   });
 
@@ -77,20 +83,52 @@ describe('file validation', () => {
   });
 
   it('rejects workbooks with macros, external links, embedded objects and traversal names', async () => {
-    await rejects(read(zip([...validEntries, { name: 'xl/vbaProject.bin' }]), 'a.xlsx'), 422, 'UNSAFE_WORKBOOK');
-    await rejects(read(zip([...validEntries, { name: 'xl/externalLinks/externalLink1.xml' }]), 'a.xlsx'), 422, 'UNSAFE_WORKBOOK');
-    await rejects(read(zip([...validEntries, { name: 'xl/embeddings/oleObject1.bin' }]), 'a.xlsx'), 422, 'UNSAFE_WORKBOOK');
-    await rejects(read(zip([...validEntries, { name: '../../etc/passwd' }]), 'a.xlsx'), 422, 'UNSAFE_WORKBOOK');
-  });
-
-  it('rejects zip bombs by compression ratio and by sheer size, without decompressing', async () => {
     await rejects(
-      read(zip([...validEntries, { name: 'xl/worksheets/sheet1.xml', data: 'a'.repeat(2000), fakeUncompressed: 2000 * 400 }]), 'a.xlsx'),
+      read(zip([...validEntries, { name: 'xl/vbaProject.bin' }]), 'a.xlsx'),
       422,
       'UNSAFE_WORKBOOK',
     );
     await rejects(
-      read(zip([...validEntries, { name: 'xl/worksheets/sheet1.xml', data: 'a', fakeUncompressed: 200 * 1024 * 1024 }]), 'a.xlsx'),
+      read(zip([...validEntries, { name: 'xl/externalLinks/externalLink1.xml' }]), 'a.xlsx'),
+      422,
+      'UNSAFE_WORKBOOK',
+    );
+    await rejects(
+      read(zip([...validEntries, { name: 'xl/embeddings/oleObject1.bin' }]), 'a.xlsx'),
+      422,
+      'UNSAFE_WORKBOOK',
+    );
+    await rejects(
+      read(zip([...validEntries, { name: '../../etc/passwd' }]), 'a.xlsx'),
+      422,
+      'UNSAFE_WORKBOOK',
+    );
+  });
+
+  it('rejects zip bombs by compression ratio and by sheer size, without decompressing', async () => {
+    await rejects(
+      read(
+        zip([
+          ...validEntries,
+          {
+            name: 'xl/worksheets/sheet1.xml',
+            data: 'a'.repeat(2000),
+            fakeUncompressed: 2000 * 400,
+          },
+        ]),
+        'a.xlsx',
+      ),
+      422,
+      'UNSAFE_WORKBOOK',
+    );
+    await rejects(
+      read(
+        zip([
+          ...validEntries,
+          { name: 'xl/worksheets/sheet1.xml', data: 'a', fakeUncompressed: 200 * 1024 * 1024 },
+        ]),
+        'a.xlsx',
+      ),
       422,
       'UNSAFE_WORKBOOK',
     );
@@ -101,7 +139,9 @@ describe('file validation', () => {
   });
 
   it('enforces the row limit and reports empty statements', async () => {
-    const many = statementRows(Array.from({ length: 51 }, (_, i) => ['01.01.2026', `row ${i}`, '1', 'MKD', '']));
+    const many = statementRows(
+      Array.from({ length: 51 }, (_, i) => ['01.01.2026', `row ${i}`, '1', 'MKD', '']),
+    );
     await rejects(read(csv(many), 'a.csv'), 422, 'TOO_MANY_ROWS');
     await rejects(read(csv(statementRows([])), 'a.csv'), 422, 'NO_DATA');
   });
@@ -109,7 +149,11 @@ describe('file validation', () => {
   it('reports a missing header row and honours an explicit one', async () => {
     const numeric = Buffer.from('1,2,3\n4,5,6\n7,8,9\n');
     await rejects(read(numeric, 'a.csv'), 422, 'HEADER_NOT_FOUND');
-    const result = await read(Buffer.from('1,2,3\nDate,Description,Amount\n01.01.2026,x,1\n'), 'a.csv', { headerRow: 2 });
+    const result = await read(
+      Buffer.from('1,2,3\nDate,Description,Amount\n01.01.2026,x,1\n'),
+      'a.csv',
+      { headerRow: 2 },
+    );
     expect(result.table.headers).toEqual(['Date', 'Description', 'Amount']);
     expect(result.table.rows).toHaveLength(1);
     await rejects(read(numeric, 'a.csv', { headerRow: 99 }), 422, 'HEADER_NOT_FOUND');
@@ -140,7 +184,10 @@ describe('CSV reading', () => {
   });
 
   it('handles BOM, CRLF, quoted newlines and blank lines', async () => {
-    const buffer = Buffer.from('\uFEFFDate,Description,Amount\r\n\r\n01.01.2026,"line one\nline two",5.00\r\n\r\n', 'utf8');
+    const buffer = Buffer.from(
+      '\uFEFFDate,Description,Amount\r\n\r\n01.01.2026,"line one\nline two",5.00\r\n\r\n',
+      'utf8',
+    );
     const { table } = await read(buffer, 'a.csv');
     expect(table.headers).toEqual(['Date', 'Description', 'Amount']);
     expect(table.rows).toEqual([['01.01.2026', 'line one\nline two', '5.00']]);
@@ -148,13 +195,19 @@ describe('CSV reading', () => {
   });
 
   it('skips a preamble above the header and records the source row numbers', async () => {
-    const { table } = await read(csv(rows, { preamble: ['Account statement', 'Account: SYNTHETIC-001', ''] }), 'a.csv');
+    const { table } = await read(
+      csv(rows, { preamble: ['Account statement', 'Account: SYNTHETIC-001', ''] }),
+      'a.csv',
+    );
     expect(table.headerRowNumber).toBe(4);
     expect(table.rowNumbers).toEqual([5]);
   });
 
   it('decodes UTF-8 Cyrillic and falls back (with a warning) for legacy encodings', async () => {
-    const utf8 = await read(csv(statementRows([['01.01.2026', 'Кафе Скопје', '5.00', 'MKD', '']])), 'a.csv');
+    const utf8 = await read(
+      csv(statementRows([['01.01.2026', 'Кафе Скопје', '5.00', 'MKD', '']])),
+      'a.csv',
+    );
     expect(utf8.table.rows[0]?.[1]).toBe('Кафе Скопје');
     expect(utf8.table.encoding).toBe('utf-8');
 
@@ -177,7 +230,9 @@ describe('CSV reading', () => {
   });
 
   it('pads short rows and keeps formula-looking text as plain text', async () => {
-    const buffer = Buffer.from('Date,Description,Amount,Ref\n01.01.2026,=HYPERLINK("http://x"),5.00\n');
+    const buffer = Buffer.from(
+      'Date,Description,Amount,Ref\n01.01.2026,=HYPERLINK("http://x"),5.00\n',
+    );
     const { table } = await read(buffer, 'a.csv');
     expect(table.rows[0]).toEqual(['01.01.2026', '=HYPERLINK("http://x")', '5.00', '']);
   });
@@ -215,9 +270,18 @@ describe('XLSX reading', () => {
   });
 
   it('chooses the first populated sheet, lists all sheets, and supports an explicit one', async () => {
-    const one = await read(await xlsx(statementRows([['01.01.2026', 'x', '1', 'MKD', '']]), { sheet: 'January' }), 'a.xlsx');
+    const one = await read(
+      await xlsx(statementRows([['01.01.2026', 'x', '1', 'MKD', '']]), { sheet: 'January' }),
+      'a.xlsx',
+    );
     expect(one.table.sheetName).toBe('January');
     expect(one.table.sheetNames).toEqual(['January']);
-    await rejects(read(await xlsx(statementRows([['01.01.2026', 'x', '1', 'MKD', '']])), 'a.xlsx', { sheet: 'Nope' }), 422, 'SHEET_NOT_FOUND');
+    await rejects(
+      read(await xlsx(statementRows([['01.01.2026', 'x', '1', 'MKD', '']])), 'a.xlsx', {
+        sheet: 'Nope',
+      }),
+      422,
+      'SHEET_NOT_FOUND',
+    );
   });
 });

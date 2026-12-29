@@ -1,8 +1,7 @@
 import type { DecimalSeparator } from '@finansii/shared';
 
 export type AmountParseResult =
-  | { ok: true; value: string }
-  | { ok: false; code: 'INVALID_AMOUNT' | 'AMBIGUOUS_AMOUNT' };
+  { ok: true; value: string } | { ok: false; code: 'INVALID_AMOUNT' | 'AMBIGUOUS_AMOUNT' };
 
 const CURRENCY_PREFIX = /^(?:[A-Za-z]{3}|[€$£]|ден\.?|ДЕН\.?)\s*/u;
 const CURRENCY_SUFFIX = /\s*(?:[A-Za-z]{3}|[€$£]|ден\.?|ДЕН\.?)$/u;
@@ -26,7 +25,10 @@ function isGrouped(digits: string, separator: string): boolean {
  * thirty-four, or one point two three four?) are rejected rather than guessed, unless the caller
  * supplies the file's decimal separator.
  */
-export function parseAmountText(raw: string, separator: DecimalSeparator = 'auto'): AmountParseResult {
+export function parseAmountText(
+  raw: string,
+  separator: DecimalSeparator = 'auto',
+): AmountParseResult {
   let text = raw.trim();
   if (!text) return { ok: false, code: 'INVALID_AMOUNT' };
 
@@ -96,7 +98,8 @@ export function parseAmountText(raw: string, separator: DecimalSeparator = 'auto
       return { ok: false, code: 'INVALID_AMOUNT' };
     }
     integerPart = head.split(thousands).join('');
-    if (fraction.includes(',') || fraction.includes('.')) return { ok: false, code: 'INVALID_AMOUNT' };
+    if (fraction.includes(',') || fraction.includes('.'))
+      return { ok: false, code: 'INVALID_AMOUNT' };
     if (fraction === '') return { ok: false, code: 'INVALID_AMOUNT' };
   } else {
     integerPart = compact.replace(/[.,]/g, '');

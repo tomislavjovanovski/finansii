@@ -48,7 +48,10 @@ describe('parseDecimalToMinor / minorToDecimal', () => {
   });
 
   it('adds exactly where floats would not (0.1 + 0.2)', () => {
-    const total = sumMinor([parseDecimalToMinor('0.10', 'EUR'), parseDecimalToMinor('0.20', 'EUR')]);
+    const total = sumMinor([
+      parseDecimalToMinor('0.10', 'EUR'),
+      parseDecimalToMinor('0.20', 'EUR'),
+    ]);
     expect(minorToDecimal(total, 'EUR')).toBe('0.30');
     expect(absMinor(-5n)).toBe(5n);
   });

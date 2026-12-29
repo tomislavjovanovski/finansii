@@ -17,3 +17,13 @@ export function formatAmount(amount: string, currency: Currency, locale = 'en-GB
 export function formatDate(iso: string, locale = 'en-GB'): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso));
 }
+
+/**
+ * Calendar dates (`YYYY-MM-DD`) are shown as dd.MM.yyyy, the North Macedonian convention. Formatted from
+ * the string itself, so no timezone conversion can shift the day.
+ */
+export function formatIsoDate(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const [year, month, day] = iso.slice(0, 10).split('-');
+  return year && month && day ? `${day}.${month}.${year}` : iso;
+}

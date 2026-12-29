@@ -31,12 +31,14 @@ export type TransactionAvgAggregateOutputType = {
   amount: runtime.Decimal | null
   balanceAfter: runtime.Decimal | null
   fingerprintSeq: number | null
+  categoryConfidence: number | null
 }
 
 export type TransactionSumAggregateOutputType = {
   amount: runtime.Decimal | null
   balanceAfter: runtime.Decimal | null
   fingerprintSeq: number | null
+  categoryConfidence: number | null
 }
 
 export type TransactionMinAggregateOutputType = {
@@ -61,6 +63,13 @@ export type TransactionMinAggregateOutputType = {
   fingerprintSeq: number | null
   source: $Enums.TransactionSource | null
   notes: string | null
+  bankCategory: string | null
+  categoryId: string | null
+  merchantId: string | null
+  categorySource: $Enums.CategorySource | null
+  categorizationRuleId: string | null
+  categoryConfidence: number | null
+  categoryExplanation: string | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -88,6 +97,13 @@ export type TransactionMaxAggregateOutputType = {
   fingerprintSeq: number | null
   source: $Enums.TransactionSource | null
   notes: string | null
+  bankCategory: string | null
+  categoryId: string | null
+  merchantId: string | null
+  categorySource: $Enums.CategorySource | null
+  categorizationRuleId: string | null
+  categoryConfidence: number | null
+  categoryExplanation: string | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -115,6 +131,13 @@ export type TransactionCountAggregateOutputType = {
   fingerprintSeq: number
   source: number
   notes: number
+  bankCategory: number
+  categoryId: number
+  merchantId: number
+  categorySource: number
+  categorizationRuleId: number
+  categoryConfidence: number
+  categoryExplanation: number
   createdAt: number
   updatedAt: number
   deletedAt: number
@@ -126,12 +149,14 @@ export type TransactionAvgAggregateInputType = {
   amount?: true
   balanceAfter?: true
   fingerprintSeq?: true
+  categoryConfidence?: true
 }
 
 export type TransactionSumAggregateInputType = {
   amount?: true
   balanceAfter?: true
   fingerprintSeq?: true
+  categoryConfidence?: true
 }
 
 export type TransactionMinAggregateInputType = {
@@ -156,6 +181,13 @@ export type TransactionMinAggregateInputType = {
   fingerprintSeq?: true
   source?: true
   notes?: true
+  bankCategory?: true
+  categoryId?: true
+  merchantId?: true
+  categorySource?: true
+  categorizationRuleId?: true
+  categoryConfidence?: true
+  categoryExplanation?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -183,6 +215,13 @@ export type TransactionMaxAggregateInputType = {
   fingerprintSeq?: true
   source?: true
   notes?: true
+  bankCategory?: true
+  categoryId?: true
+  merchantId?: true
+  categorySource?: true
+  categorizationRuleId?: true
+  categoryConfidence?: true
+  categoryExplanation?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -210,6 +249,13 @@ export type TransactionCountAggregateInputType = {
   fingerprintSeq?: true
   source?: true
   notes?: true
+  bankCategory?: true
+  categoryId?: true
+  merchantId?: true
+  categorySource?: true
+  categorizationRuleId?: true
+  categoryConfidence?: true
+  categoryExplanation?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -324,6 +370,13 @@ export type TransactionGroupByOutputType = {
   fingerprintSeq: number
   source: $Enums.TransactionSource
   notes: string | null
+  bankCategory: string | null
+  categoryId: string | null
+  merchantId: string | null
+  categorySource: $Enums.CategorySource
+  categorizationRuleId: string | null
+  categoryConfidence: number | null
+  categoryExplanation: string | null
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
@@ -374,6 +427,13 @@ export type TransactionWhereInput = {
   fingerprintSeq?: Prisma.IntFilter<"Transaction"> | number
   source?: Prisma.EnumTransactionSourceFilter<"Transaction"> | $Enums.TransactionSource
   notes?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  bankCategory?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  categoryId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  merchantId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  categorySource?: Prisma.EnumCategorySourceFilter<"Transaction"> | $Enums.CategorySource
+  categorizationRuleId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  categoryConfidence?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  categoryExplanation?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
@@ -381,6 +441,11 @@ export type TransactionWhereInput = {
   account?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   importBatch?: Prisma.XOR<Prisma.ImportBatchNullableScalarRelationFilter, Prisma.ImportBatchWhereInput> | null
   importRows?: Prisma.ImportRowListRelationFilter
+  category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
+  merchant?: Prisma.XOR<Prisma.MerchantNullableScalarRelationFilter, Prisma.MerchantWhereInput> | null
+  rule?: Prisma.XOR<Prisma.CategorizationRuleNullableScalarRelationFilter, Prisma.CategorizationRuleWhereInput> | null
+  transferFrom?: Prisma.TransferLinkListRelationFilter
+  transferTo?: Prisma.TransferLinkListRelationFilter
 }
 
 export type TransactionOrderByWithRelationInput = {
@@ -405,6 +470,13 @@ export type TransactionOrderByWithRelationInput = {
   fingerprintSeq?: Prisma.SortOrder
   source?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  merchantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  categorySource?: Prisma.SortOrder
+  categorizationRuleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryConfidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryExplanation?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -412,10 +484,16 @@ export type TransactionOrderByWithRelationInput = {
   account?: Prisma.BankAccountOrderByWithRelationInput
   importBatch?: Prisma.ImportBatchOrderByWithRelationInput
   importRows?: Prisma.ImportRowOrderByRelationAggregateInput
+  category?: Prisma.CategoryOrderByWithRelationInput
+  merchant?: Prisma.MerchantOrderByWithRelationInput
+  rule?: Prisma.CategorizationRuleOrderByWithRelationInput
+  transferFrom?: Prisma.TransferLinkOrderByRelationAggregateInput
+  transferTo?: Prisma.TransferLinkOrderByRelationAggregateInput
 }
 
 export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  id_householdId?: Prisma.TransactionIdHouseholdIdCompoundUniqueInput
   AND?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
   OR?: Prisma.TransactionWhereInput[]
   NOT?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
@@ -439,6 +517,13 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   fingerprintSeq?: Prisma.IntFilter<"Transaction"> | number
   source?: Prisma.EnumTransactionSourceFilter<"Transaction"> | $Enums.TransactionSource
   notes?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  bankCategory?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  categoryId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  merchantId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  categorySource?: Prisma.EnumCategorySourceFilter<"Transaction"> | $Enums.CategorySource
+  categorizationRuleId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  categoryConfidence?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  categoryExplanation?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
@@ -446,7 +531,12 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   account?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   importBatch?: Prisma.XOR<Prisma.ImportBatchNullableScalarRelationFilter, Prisma.ImportBatchWhereInput> | null
   importRows?: Prisma.ImportRowListRelationFilter
-}, "id">
+  category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
+  merchant?: Prisma.XOR<Prisma.MerchantNullableScalarRelationFilter, Prisma.MerchantWhereInput> | null
+  rule?: Prisma.XOR<Prisma.CategorizationRuleNullableScalarRelationFilter, Prisma.CategorizationRuleWhereInput> | null
+  transferFrom?: Prisma.TransferLinkListRelationFilter
+  transferTo?: Prisma.TransferLinkListRelationFilter
+}, "id" | "id_householdId">
 
 export type TransactionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -470,6 +560,13 @@ export type TransactionOrderByWithAggregationInput = {
   fingerprintSeq?: Prisma.SortOrder
   source?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  merchantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  categorySource?: Prisma.SortOrder
+  categorizationRuleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryConfidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryExplanation?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -505,6 +602,13 @@ export type TransactionScalarWhereWithAggregatesInput = {
   fingerprintSeq?: Prisma.IntWithAggregatesFilter<"Transaction"> | number
   source?: Prisma.EnumTransactionSourceWithAggregatesFilter<"Transaction"> | $Enums.TransactionSource
   notes?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
+  bankCategory?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
+  categoryId?: Prisma.UuidNullableWithAggregatesFilter<"Transaction"> | string | null
+  merchantId?: Prisma.UuidNullableWithAggregatesFilter<"Transaction"> | string | null
+  categorySource?: Prisma.EnumCategorySourceWithAggregatesFilter<"Transaction"> | $Enums.CategorySource
+  categorizationRuleId?: Prisma.UuidNullableWithAggregatesFilter<"Transaction"> | string | null
+  categoryConfidence?: Prisma.IntNullableWithAggregatesFilter<"Transaction"> | number | null
+  categoryExplanation?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Transaction"> | Date | string | null
@@ -529,6 +633,10 @@ export type TransactionCreateInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -536,6 +644,11 @@ export type TransactionCreateInput = {
   account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
   importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
 }
 
 export type TransactionUncheckedCreateInput = {
@@ -560,10 +673,19 @@ export type TransactionUncheckedCreateInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
 }
 
 export type TransactionUpdateInput = {
@@ -585,6 +707,10 @@ export type TransactionUpdateInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -592,6 +718,11 @@ export type TransactionUpdateInput = {
   account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
   importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
 }
 
 export type TransactionUncheckedUpdateInput = {
@@ -616,10 +747,19 @@ export type TransactionUncheckedUpdateInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type TransactionCreateManyInput = {
@@ -644,6 +784,13 @@ export type TransactionCreateManyInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -668,6 +815,10 @@ export type TransactionUpdateManyMutationInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -695,6 +846,13 @@ export type TransactionUncheckedUpdateManyInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -708,6 +866,11 @@ export type TransactionListRelationFilter = {
 
 export type TransactionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type TransactionIdHouseholdIdCompoundUniqueInput = {
+  id: string
+  householdId: string
 }
 
 export type TransactionCountOrderByAggregateInput = {
@@ -732,6 +895,13 @@ export type TransactionCountOrderByAggregateInput = {
   fingerprintSeq?: Prisma.SortOrder
   source?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  bankCategory?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
+  merchantId?: Prisma.SortOrder
+  categorySource?: Prisma.SortOrder
+  categorizationRuleId?: Prisma.SortOrder
+  categoryConfidence?: Prisma.SortOrder
+  categoryExplanation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -741,6 +911,7 @@ export type TransactionAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   balanceAfter?: Prisma.SortOrder
   fingerprintSeq?: Prisma.SortOrder
+  categoryConfidence?: Prisma.SortOrder
 }
 
 export type TransactionMaxOrderByAggregateInput = {
@@ -765,6 +936,13 @@ export type TransactionMaxOrderByAggregateInput = {
   fingerprintSeq?: Prisma.SortOrder
   source?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  bankCategory?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
+  merchantId?: Prisma.SortOrder
+  categorySource?: Prisma.SortOrder
+  categorizationRuleId?: Prisma.SortOrder
+  categoryConfidence?: Prisma.SortOrder
+  categoryExplanation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -792,6 +970,13 @@ export type TransactionMinOrderByAggregateInput = {
   fingerprintSeq?: Prisma.SortOrder
   source?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  bankCategory?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
+  merchantId?: Prisma.SortOrder
+  categorySource?: Prisma.SortOrder
+  categorizationRuleId?: Prisma.SortOrder
+  categoryConfidence?: Prisma.SortOrder
+  categoryExplanation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -801,6 +986,12 @@ export type TransactionSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   balanceAfter?: Prisma.SortOrder
   fingerprintSeq?: Prisma.SortOrder
+  categoryConfidence?: Prisma.SortOrder
+}
+
+export type TransactionScalarRelationFilter = {
+  is?: Prisma.TransactionWhereInput
+  isNot?: Prisma.TransactionWhereInput
 }
 
 export type TransactionNullableScalarRelationFilter = {
@@ -924,6 +1115,172 @@ export type EnumTransactionSourceFieldUpdateOperationsInput = {
   set?: $Enums.TransactionSource
 }
 
+export type EnumCategorySourceFieldUpdateOperationsInput = {
+  set?: $Enums.CategorySource
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type TransactionCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutCategoryInput, Prisma.TransactionUncheckedCreateWithoutCategoryInput> | Prisma.TransactionCreateWithoutCategoryInput[] | Prisma.TransactionUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutCategoryInput | Prisma.TransactionCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.TransactionCreateManyCategoryInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUncheckedCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutCategoryInput, Prisma.TransactionUncheckedCreateWithoutCategoryInput> | Prisma.TransactionCreateWithoutCategoryInput[] | Prisma.TransactionUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutCategoryInput | Prisma.TransactionCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.TransactionCreateManyCategoryInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutCategoryInput, Prisma.TransactionUncheckedCreateWithoutCategoryInput> | Prisma.TransactionCreateWithoutCategoryInput[] | Prisma.TransactionUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutCategoryInput | Prisma.TransactionCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutCategoryInput | Prisma.TransactionUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.TransactionCreateManyCategoryInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutCategoryInput | Prisma.TransactionUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutCategoryInput | Prisma.TransactionUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionUncheckedUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutCategoryInput, Prisma.TransactionUncheckedCreateWithoutCategoryInput> | Prisma.TransactionCreateWithoutCategoryInput[] | Prisma.TransactionUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutCategoryInput | Prisma.TransactionCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutCategoryInput | Prisma.TransactionUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.TransactionCreateManyCategoryInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutCategoryInput | Prisma.TransactionUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutCategoryInput | Prisma.TransactionUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionCreateNestedManyWithoutMerchantInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutMerchantInput, Prisma.TransactionUncheckedCreateWithoutMerchantInput> | Prisma.TransactionCreateWithoutMerchantInput[] | Prisma.TransactionUncheckedCreateWithoutMerchantInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutMerchantInput | Prisma.TransactionCreateOrConnectWithoutMerchantInput[]
+  createMany?: Prisma.TransactionCreateManyMerchantInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUncheckedCreateNestedManyWithoutMerchantInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutMerchantInput, Prisma.TransactionUncheckedCreateWithoutMerchantInput> | Prisma.TransactionCreateWithoutMerchantInput[] | Prisma.TransactionUncheckedCreateWithoutMerchantInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutMerchantInput | Prisma.TransactionCreateOrConnectWithoutMerchantInput[]
+  createMany?: Prisma.TransactionCreateManyMerchantInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUpdateManyWithoutMerchantNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutMerchantInput, Prisma.TransactionUncheckedCreateWithoutMerchantInput> | Prisma.TransactionCreateWithoutMerchantInput[] | Prisma.TransactionUncheckedCreateWithoutMerchantInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutMerchantInput | Prisma.TransactionCreateOrConnectWithoutMerchantInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutMerchantInput | Prisma.TransactionUpsertWithWhereUniqueWithoutMerchantInput[]
+  createMany?: Prisma.TransactionCreateManyMerchantInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutMerchantInput | Prisma.TransactionUpdateWithWhereUniqueWithoutMerchantInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutMerchantInput | Prisma.TransactionUpdateManyWithWhereWithoutMerchantInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionUncheckedUpdateManyWithoutMerchantNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutMerchantInput, Prisma.TransactionUncheckedCreateWithoutMerchantInput> | Prisma.TransactionCreateWithoutMerchantInput[] | Prisma.TransactionUncheckedCreateWithoutMerchantInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutMerchantInput | Prisma.TransactionCreateOrConnectWithoutMerchantInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutMerchantInput | Prisma.TransactionUpsertWithWhereUniqueWithoutMerchantInput[]
+  createMany?: Prisma.TransactionCreateManyMerchantInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutMerchantInput | Prisma.TransactionUpdateWithWhereUniqueWithoutMerchantInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutMerchantInput | Prisma.TransactionUpdateManyWithWhereWithoutMerchantInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionCreateNestedManyWithoutRuleInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutRuleInput, Prisma.TransactionUncheckedCreateWithoutRuleInput> | Prisma.TransactionCreateWithoutRuleInput[] | Prisma.TransactionUncheckedCreateWithoutRuleInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutRuleInput | Prisma.TransactionCreateOrConnectWithoutRuleInput[]
+  createMany?: Prisma.TransactionCreateManyRuleInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUncheckedCreateNestedManyWithoutRuleInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutRuleInput, Prisma.TransactionUncheckedCreateWithoutRuleInput> | Prisma.TransactionCreateWithoutRuleInput[] | Prisma.TransactionUncheckedCreateWithoutRuleInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutRuleInput | Prisma.TransactionCreateOrConnectWithoutRuleInput[]
+  createMany?: Prisma.TransactionCreateManyRuleInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUpdateManyWithoutRuleNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutRuleInput, Prisma.TransactionUncheckedCreateWithoutRuleInput> | Prisma.TransactionCreateWithoutRuleInput[] | Prisma.TransactionUncheckedCreateWithoutRuleInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutRuleInput | Prisma.TransactionCreateOrConnectWithoutRuleInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutRuleInput | Prisma.TransactionUpsertWithWhereUniqueWithoutRuleInput[]
+  createMany?: Prisma.TransactionCreateManyRuleInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutRuleInput | Prisma.TransactionUpdateWithWhereUniqueWithoutRuleInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutRuleInput | Prisma.TransactionUpdateManyWithWhereWithoutRuleInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionUncheckedUpdateManyWithoutRuleNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutRuleInput, Prisma.TransactionUncheckedCreateWithoutRuleInput> | Prisma.TransactionCreateWithoutRuleInput[] | Prisma.TransactionUncheckedCreateWithoutRuleInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutRuleInput | Prisma.TransactionCreateOrConnectWithoutRuleInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutRuleInput | Prisma.TransactionUpsertWithWhereUniqueWithoutRuleInput[]
+  createMany?: Prisma.TransactionCreateManyRuleInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutRuleInput | Prisma.TransactionUpdateWithWhereUniqueWithoutRuleInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutRuleInput | Prisma.TransactionUpdateManyWithWhereWithoutRuleInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionCreateNestedOneWithoutTransferFromInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutTransferFromInput, Prisma.TransactionUncheckedCreateWithoutTransferFromInput>
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutTransferFromInput
+  connect?: Prisma.TransactionWhereUniqueInput
+}
+
+export type TransactionCreateNestedOneWithoutTransferToInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutTransferToInput, Prisma.TransactionUncheckedCreateWithoutTransferToInput>
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutTransferToInput
+  connect?: Prisma.TransactionWhereUniqueInput
+}
+
+export type TransactionUpdateOneRequiredWithoutTransferFromNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutTransferFromInput, Prisma.TransactionUncheckedCreateWithoutTransferFromInput>
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutTransferFromInput
+  upsert?: Prisma.TransactionUpsertWithoutTransferFromInput
+  connect?: Prisma.TransactionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TransactionUpdateToOneWithWhereWithoutTransferFromInput, Prisma.TransactionUpdateWithoutTransferFromInput>, Prisma.TransactionUncheckedUpdateWithoutTransferFromInput>
+}
+
+export type TransactionUpdateOneRequiredWithoutTransferToNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutTransferToInput, Prisma.TransactionUncheckedCreateWithoutTransferToInput>
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutTransferToInput
+  upsert?: Prisma.TransactionUpsertWithoutTransferToInput
+  connect?: Prisma.TransactionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TransactionUpdateToOneWithWhereWithoutTransferToInput, Prisma.TransactionUpdateWithoutTransferToInput>, Prisma.TransactionUncheckedUpdateWithoutTransferToInput>
+}
+
 export type TransactionCreateNestedManyWithoutImportBatchInput = {
   create?: Prisma.XOR<Prisma.TransactionCreateWithoutImportBatchInput, Prisma.TransactionUncheckedCreateWithoutImportBatchInput> | Prisma.TransactionCreateWithoutImportBatchInput[] | Prisma.TransactionUncheckedCreateWithoutImportBatchInput[]
   connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutImportBatchInput | Prisma.TransactionCreateOrConnectWithoutImportBatchInput[]
@@ -1001,12 +1358,21 @@ export type TransactionCreateWithoutHouseholdInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
   importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
 }
 
 export type TransactionUncheckedCreateWithoutHouseholdInput = {
@@ -1030,10 +1396,19 @@ export type TransactionUncheckedCreateWithoutHouseholdInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
 }
 
 export type TransactionCreateOrConnectWithoutHouseholdInput = {
@@ -1087,6 +1462,13 @@ export type TransactionScalarWhereInput = {
   fingerprintSeq?: Prisma.IntFilter<"Transaction"> | number
   source?: Prisma.EnumTransactionSourceFilter<"Transaction"> | $Enums.TransactionSource
   notes?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  bankCategory?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  categoryId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  merchantId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  categorySource?: Prisma.EnumCategorySourceFilter<"Transaction"> | $Enums.CategorySource
+  categorizationRuleId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
+  categoryConfidence?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  categoryExplanation?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
@@ -1111,12 +1493,21 @@ export type TransactionCreateWithoutAccountInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   household: Prisma.HouseholdCreateNestedOneWithoutTransactionsInput
   importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
 }
 
 export type TransactionUncheckedCreateWithoutAccountInput = {
@@ -1139,10 +1530,19 @@ export type TransactionUncheckedCreateWithoutAccountInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
 }
 
 export type TransactionCreateOrConnectWithoutAccountInput = {
@@ -1171,6 +1571,620 @@ export type TransactionUpdateManyWithWhereWithoutAccountInput = {
   data: Prisma.XOR<Prisma.TransactionUpdateManyMutationInput, Prisma.TransactionUncheckedUpdateManyWithoutAccountInput>
 }
 
+export type TransactionCreateWithoutCategoryInput = {
+  id?: string
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  household: Prisma.HouseholdCreateNestedOneWithoutTransactionsInput
+  account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
+  importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
+}
+
+export type TransactionUncheckedCreateWithoutCategoryInput = {
+  id?: string
+  householdId: string
+  accountId: string
+  importBatchId?: string | null
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
+}
+
+export type TransactionCreateOrConnectWithoutCategoryInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutCategoryInput, Prisma.TransactionUncheckedCreateWithoutCategoryInput>
+}
+
+export type TransactionCreateManyCategoryInputEnvelope = {
+  data: Prisma.TransactionCreateManyCategoryInput | Prisma.TransactionCreateManyCategoryInput[]
+  skipDuplicates?: boolean
+}
+
+export type TransactionUpsertWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.TransactionUpdateWithoutCategoryInput, Prisma.TransactionUncheckedUpdateWithoutCategoryInput>
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutCategoryInput, Prisma.TransactionUncheckedCreateWithoutCategoryInput>
+}
+
+export type TransactionUpdateWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.TransactionUpdateWithoutCategoryInput, Prisma.TransactionUncheckedUpdateWithoutCategoryInput>
+}
+
+export type TransactionUpdateManyWithWhereWithoutCategoryInput = {
+  where: Prisma.TransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.TransactionUpdateManyMutationInput, Prisma.TransactionUncheckedUpdateManyWithoutCategoryInput>
+}
+
+export type TransactionCreateWithoutMerchantInput = {
+  id?: string
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  household: Prisma.HouseholdCreateNestedOneWithoutTransactionsInput
+  account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
+  importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
+}
+
+export type TransactionUncheckedCreateWithoutMerchantInput = {
+  id?: string
+  householdId: string
+  accountId: string
+  importBatchId?: string | null
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
+}
+
+export type TransactionCreateOrConnectWithoutMerchantInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutMerchantInput, Prisma.TransactionUncheckedCreateWithoutMerchantInput>
+}
+
+export type TransactionCreateManyMerchantInputEnvelope = {
+  data: Prisma.TransactionCreateManyMerchantInput | Prisma.TransactionCreateManyMerchantInput[]
+  skipDuplicates?: boolean
+}
+
+export type TransactionUpsertWithWhereUniqueWithoutMerchantInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.TransactionUpdateWithoutMerchantInput, Prisma.TransactionUncheckedUpdateWithoutMerchantInput>
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutMerchantInput, Prisma.TransactionUncheckedCreateWithoutMerchantInput>
+}
+
+export type TransactionUpdateWithWhereUniqueWithoutMerchantInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.TransactionUpdateWithoutMerchantInput, Prisma.TransactionUncheckedUpdateWithoutMerchantInput>
+}
+
+export type TransactionUpdateManyWithWhereWithoutMerchantInput = {
+  where: Prisma.TransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.TransactionUpdateManyMutationInput, Prisma.TransactionUncheckedUpdateManyWithoutMerchantInput>
+}
+
+export type TransactionCreateWithoutRuleInput = {
+  id?: string
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  household: Prisma.HouseholdCreateNestedOneWithoutTransactionsInput
+  account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
+  importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
+}
+
+export type TransactionUncheckedCreateWithoutRuleInput = {
+  id?: string
+  householdId: string
+  accountId: string
+  importBatchId?: string | null
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
+}
+
+export type TransactionCreateOrConnectWithoutRuleInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutRuleInput, Prisma.TransactionUncheckedCreateWithoutRuleInput>
+}
+
+export type TransactionCreateManyRuleInputEnvelope = {
+  data: Prisma.TransactionCreateManyRuleInput | Prisma.TransactionCreateManyRuleInput[]
+  skipDuplicates?: boolean
+}
+
+export type TransactionUpsertWithWhereUniqueWithoutRuleInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.TransactionUpdateWithoutRuleInput, Prisma.TransactionUncheckedUpdateWithoutRuleInput>
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutRuleInput, Prisma.TransactionUncheckedCreateWithoutRuleInput>
+}
+
+export type TransactionUpdateWithWhereUniqueWithoutRuleInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.TransactionUpdateWithoutRuleInput, Prisma.TransactionUncheckedUpdateWithoutRuleInput>
+}
+
+export type TransactionUpdateManyWithWhereWithoutRuleInput = {
+  where: Prisma.TransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.TransactionUpdateManyMutationInput, Prisma.TransactionUncheckedUpdateManyWithoutRuleInput>
+}
+
+export type TransactionCreateWithoutTransferFromInput = {
+  id?: string
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  household: Prisma.HouseholdCreateNestedOneWithoutTransactionsInput
+  account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
+  importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
+}
+
+export type TransactionUncheckedCreateWithoutTransferFromInput = {
+  id?: string
+  householdId: string
+  accountId: string
+  importBatchId?: string | null
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
+}
+
+export type TransactionCreateOrConnectWithoutTransferFromInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutTransferFromInput, Prisma.TransactionUncheckedCreateWithoutTransferFromInput>
+}
+
+export type TransactionCreateWithoutTransferToInput = {
+  id?: string
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  household: Prisma.HouseholdCreateNestedOneWithoutTransactionsInput
+  account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
+  importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+}
+
+export type TransactionUncheckedCreateWithoutTransferToInput = {
+  id?: string
+  householdId: string
+  accountId: string
+  importBatchId?: string | null
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+}
+
+export type TransactionCreateOrConnectWithoutTransferToInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutTransferToInput, Prisma.TransactionUncheckedCreateWithoutTransferToInput>
+}
+
+export type TransactionUpsertWithoutTransferFromInput = {
+  update: Prisma.XOR<Prisma.TransactionUpdateWithoutTransferFromInput, Prisma.TransactionUncheckedUpdateWithoutTransferFromInput>
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutTransferFromInput, Prisma.TransactionUncheckedCreateWithoutTransferFromInput>
+  where?: Prisma.TransactionWhereInput
+}
+
+export type TransactionUpdateToOneWithWhereWithoutTransferFromInput = {
+  where?: Prisma.TransactionWhereInput
+  data: Prisma.XOR<Prisma.TransactionUpdateWithoutTransferFromInput, Prisma.TransactionUncheckedUpdateWithoutTransferFromInput>
+}
+
+export type TransactionUpdateWithoutTransferFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutTransactionsNestedInput
+  account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
+  importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
+}
+
+export type TransactionUncheckedUpdateWithoutTransferFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type TransactionUpsertWithoutTransferToInput = {
+  update: Prisma.XOR<Prisma.TransactionUpdateWithoutTransferToInput, Prisma.TransactionUncheckedUpdateWithoutTransferToInput>
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutTransferToInput, Prisma.TransactionUncheckedCreateWithoutTransferToInput>
+  where?: Prisma.TransactionWhereInput
+}
+
+export type TransactionUpdateToOneWithWhereWithoutTransferToInput = {
+  where?: Prisma.TransactionWhereInput
+  data: Prisma.XOR<Prisma.TransactionUpdateWithoutTransferToInput, Prisma.TransactionUncheckedUpdateWithoutTransferToInput>
+}
+
+export type TransactionUpdateWithoutTransferToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutTransactionsNestedInput
+  account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
+  importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+}
+
+export type TransactionUncheckedUpdateWithoutTransferToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+}
+
 export type TransactionCreateWithoutImportBatchInput = {
   id?: string
   type: $Enums.TransactionType
@@ -1190,12 +2204,21 @@ export type TransactionCreateWithoutImportBatchInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   household: Prisma.HouseholdCreateNestedOneWithoutTransactionsInput
   account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutTransactionInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
 }
 
 export type TransactionUncheckedCreateWithoutImportBatchInput = {
@@ -1219,10 +2242,19 @@ export type TransactionUncheckedCreateWithoutImportBatchInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutTransactionInput
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
 }
 
 export type TransactionCreateOrConnectWithoutImportBatchInput = {
@@ -1270,12 +2302,21 @@ export type TransactionCreateWithoutImportRowsInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   household: Prisma.HouseholdCreateNestedOneWithoutTransactionsInput
   account: Prisma.BankAccountCreateNestedOneWithoutTransactionsInput
   importBatch?: Prisma.ImportBatchCreateNestedOneWithoutTransactionsInput
+  category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
+  merchant?: Prisma.MerchantCreateNestedOneWithoutTransactionsInput
+  rule?: Prisma.CategorizationRuleCreateNestedOneWithoutTransactionsInput
+  transferFrom?: Prisma.TransferLinkCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkCreateNestedManyWithoutToInput
 }
 
 export type TransactionUncheckedCreateWithoutImportRowsInput = {
@@ -1300,9 +2341,18 @@ export type TransactionUncheckedCreateWithoutImportRowsInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  transferFrom?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutFromInput
+  transferTo?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutToInput
 }
 
 export type TransactionCreateOrConnectWithoutImportRowsInput = {
@@ -1340,12 +2390,21 @@ export type TransactionUpdateWithoutImportRowsInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   household?: Prisma.HouseholdUpdateOneRequiredWithoutTransactionsNestedInput
   account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
   importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
 }
 
 export type TransactionUncheckedUpdateWithoutImportRowsInput = {
@@ -1370,9 +2429,18 @@ export type TransactionUncheckedUpdateWithoutImportRowsInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type TransactionCreateManyHouseholdInput = {
@@ -1396,6 +2464,13 @@ export type TransactionCreateManyHouseholdInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1420,12 +2495,21 @@ export type TransactionUpdateWithoutHouseholdInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
   importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
 }
 
 export type TransactionUncheckedUpdateWithoutHouseholdInput = {
@@ -1449,10 +2533,19 @@ export type TransactionUncheckedUpdateWithoutHouseholdInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type TransactionUncheckedUpdateManyWithoutHouseholdInput = {
@@ -1476,6 +2569,13 @@ export type TransactionUncheckedUpdateManyWithoutHouseholdInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1501,6 +2601,13 @@ export type TransactionCreateManyAccountInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1525,12 +2632,21 @@ export type TransactionUpdateWithoutAccountInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   household?: Prisma.HouseholdUpdateOneRequiredWithoutTransactionsNestedInput
   importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
 }
 
 export type TransactionUncheckedUpdateWithoutAccountInput = {
@@ -1553,10 +2669,19 @@ export type TransactionUncheckedUpdateWithoutAccountInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type TransactionUncheckedUpdateManyWithoutAccountInput = {
@@ -1579,6 +2704,427 @@ export type TransactionUncheckedUpdateManyWithoutAccountInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type TransactionCreateManyCategoryInput = {
+  id?: string
+  householdId: string
+  accountId: string
+  importBatchId?: string | null
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+}
+
+export type TransactionUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutTransactionsNestedInput
+  account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
+  importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
+}
+
+export type TransactionUncheckedUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type TransactionUncheckedUpdateManyWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type TransactionCreateManyMerchantInput = {
+  id?: string
+  householdId: string
+  accountId: string
+  importBatchId?: string | null
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+}
+
+export type TransactionUpdateWithoutMerchantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutTransactionsNestedInput
+  account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
+  importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
+}
+
+export type TransactionUncheckedUpdateWithoutMerchantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type TransactionUncheckedUpdateManyWithoutMerchantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type TransactionCreateManyRuleInput = {
+  id?: string
+  householdId: string
+  accountId: string
+  importBatchId?: string | null
+  type: $Enums.TransactionType
+  status?: $Enums.TransactionStatus
+  direction: $Enums.TransactionDirection
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  transactionDate: Date | string
+  bookingDate?: Date | string | null
+  description: string
+  originalDescription: string
+  counterpartyName?: string | null
+  bankReference?: string | null
+  externalReference?: string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint: string
+  fingerprintSeq?: number
+  source: $Enums.TransactionSource
+  notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+}
+
+export type TransactionUpdateWithoutRuleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutTransactionsNestedInput
+  account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
+  importBatch?: Prisma.ImportBatchUpdateOneWithoutTransactionsNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
+}
+
+export type TransactionUncheckedUpdateWithoutRuleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type TransactionUncheckedUpdateManyWithoutRuleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  status?: Prisma.EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+  direction?: Prisma.EnumTransactionDirectionFieldUpdateOperationsInput | $Enums.TransactionDirection
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  counterpartyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1605,6 +3151,13 @@ export type TransactionCreateManyImportBatchInput = {
   fingerprintSeq?: number
   source: $Enums.TransactionSource
   notes?: string | null
+  bankCategory?: string | null
+  categoryId?: string | null
+  merchantId?: string | null
+  categorySource?: $Enums.CategorySource
+  categorizationRuleId?: string | null
+  categoryConfidence?: number | null
+  categoryExplanation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1629,12 +3182,21 @@ export type TransactionUpdateWithoutImportBatchInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   household?: Prisma.HouseholdUpdateOneRequiredWithoutTransactionsNestedInput
   account?: Prisma.BankAccountUpdateOneRequiredWithoutTransactionsNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutTransactionNestedInput
+  category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
+  merchant?: Prisma.MerchantUpdateOneWithoutTransactionsNestedInput
+  rule?: Prisma.CategorizationRuleUpdateOneWithoutTransactionsNestedInput
+  transferFrom?: Prisma.TransferLinkUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUpdateManyWithoutToNestedInput
 }
 
 export type TransactionUncheckedUpdateWithoutImportBatchInput = {
@@ -1658,10 +3220,19 @@ export type TransactionUncheckedUpdateWithoutImportBatchInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutTransactionNestedInput
+  transferFrom?: Prisma.TransferLinkUncheckedUpdateManyWithoutFromNestedInput
+  transferTo?: Prisma.TransferLinkUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type TransactionUncheckedUpdateManyWithoutImportBatchInput = {
@@ -1685,6 +3256,13 @@ export type TransactionUncheckedUpdateManyWithoutImportBatchInput = {
   fingerprintSeq?: Prisma.IntFieldUpdateOperationsInput | number
   source?: Prisma.EnumTransactionSourceFieldUpdateOperationsInput | $Enums.TransactionSource
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merchantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorySource?: Prisma.EnumCategorySourceFieldUpdateOperationsInput | $Enums.CategorySource
+  categorizationRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryConfidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  categoryExplanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1697,10 +3275,14 @@ export type TransactionUncheckedUpdateManyWithoutImportBatchInput = {
 
 export type TransactionCountOutputType = {
   importRows: number
+  transferFrom: number
+  transferTo: number
 }
 
 export type TransactionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   importRows?: boolean | TransactionCountOutputTypeCountImportRowsArgs
+  transferFrom?: boolean | TransactionCountOutputTypeCountTransferFromArgs
+  transferTo?: boolean | TransactionCountOutputTypeCountTransferToArgs
 }
 
 /**
@@ -1718,6 +3300,20 @@ export type TransactionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.
  */
 export type TransactionCountOutputTypeCountImportRowsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ImportRowWhereInput
+}
+
+/**
+ * TransactionCountOutputType without action
+ */
+export type TransactionCountOutputTypeCountTransferFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TransferLinkWhereInput
+}
+
+/**
+ * TransactionCountOutputType without action
+ */
+export type TransactionCountOutputTypeCountTransferToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TransferLinkWhereInput
 }
 
 
@@ -1743,6 +3339,13 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   fingerprintSeq?: boolean
   source?: boolean
   notes?: boolean
+  bankCategory?: boolean
+  categoryId?: boolean
+  merchantId?: boolean
+  categorySource?: boolean
+  categorizationRuleId?: boolean
+  categoryConfidence?: boolean
+  categoryExplanation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -1750,6 +3353,11 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   account?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   importBatch?: boolean | Prisma.Transaction$importBatchArgs<ExtArgs>
   importRows?: boolean | Prisma.Transaction$importRowsArgs<ExtArgs>
+  category?: boolean | Prisma.Transaction$categoryArgs<ExtArgs>
+  merchant?: boolean | Prisma.Transaction$merchantArgs<ExtArgs>
+  rule?: boolean | Prisma.Transaction$ruleArgs<ExtArgs>
+  transferFrom?: boolean | Prisma.Transaction$transferFromArgs<ExtArgs>
+  transferTo?: boolean | Prisma.Transaction$transferToArgs<ExtArgs>
   _count?: boolean | Prisma.TransactionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transaction"]>
 
@@ -1775,12 +3383,22 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   fingerprintSeq?: boolean
   source?: boolean
   notes?: boolean
+  bankCategory?: boolean
+  categoryId?: boolean
+  merchantId?: boolean
+  categorySource?: boolean
+  categorizationRuleId?: boolean
+  categoryConfidence?: boolean
+  categoryExplanation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
   account?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   importBatch?: boolean | Prisma.Transaction$importBatchArgs<ExtArgs>
+  category?: boolean | Prisma.Transaction$categoryArgs<ExtArgs>
+  merchant?: boolean | Prisma.Transaction$merchantArgs<ExtArgs>
+  rule?: boolean | Prisma.Transaction$ruleArgs<ExtArgs>
 }, ExtArgs["result"]["transaction"]>
 
 export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1805,12 +3423,22 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   fingerprintSeq?: boolean
   source?: boolean
   notes?: boolean
+  bankCategory?: boolean
+  categoryId?: boolean
+  merchantId?: boolean
+  categorySource?: boolean
+  categorizationRuleId?: boolean
+  categoryConfidence?: boolean
+  categoryExplanation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
   account?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   importBatch?: boolean | Prisma.Transaction$importBatchArgs<ExtArgs>
+  category?: boolean | Prisma.Transaction$categoryArgs<ExtArgs>
+  merchant?: boolean | Prisma.Transaction$merchantArgs<ExtArgs>
+  rule?: boolean | Prisma.Transaction$ruleArgs<ExtArgs>
 }, ExtArgs["result"]["transaction"]>
 
 export type TransactionSelectScalar = {
@@ -1835,28 +3463,46 @@ export type TransactionSelectScalar = {
   fingerprintSeq?: boolean
   source?: boolean
   notes?: boolean
+  bankCategory?: boolean
+  categoryId?: boolean
+  merchantId?: boolean
+  categorySource?: boolean
+  categorizationRuleId?: boolean
+  categoryConfidence?: boolean
+  categoryExplanation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "householdId" | "accountId" | "importBatchId" | "type" | "status" | "direction" | "amount" | "currency" | "transactionDate" | "bookingDate" | "description" | "originalDescription" | "counterpartyName" | "bankReference" | "externalReference" | "balanceAfter" | "fingerprint" | "fingerprintSeq" | "source" | "notes" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["transaction"]>
+export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "householdId" | "accountId" | "importBatchId" | "type" | "status" | "direction" | "amount" | "currency" | "transactionDate" | "bookingDate" | "description" | "originalDescription" | "counterpartyName" | "bankReference" | "externalReference" | "balanceAfter" | "fingerprint" | "fingerprintSeq" | "source" | "notes" | "bankCategory" | "categoryId" | "merchantId" | "categorySource" | "categorizationRuleId" | "categoryConfidence" | "categoryExplanation" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["transaction"]>
 export type TransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
   account?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   importBatch?: boolean | Prisma.Transaction$importBatchArgs<ExtArgs>
   importRows?: boolean | Prisma.Transaction$importRowsArgs<ExtArgs>
+  category?: boolean | Prisma.Transaction$categoryArgs<ExtArgs>
+  merchant?: boolean | Prisma.Transaction$merchantArgs<ExtArgs>
+  rule?: boolean | Prisma.Transaction$ruleArgs<ExtArgs>
+  transferFrom?: boolean | Prisma.Transaction$transferFromArgs<ExtArgs>
+  transferTo?: boolean | Prisma.Transaction$transferToArgs<ExtArgs>
   _count?: boolean | Prisma.TransactionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
   account?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   importBatch?: boolean | Prisma.Transaction$importBatchArgs<ExtArgs>
+  category?: boolean | Prisma.Transaction$categoryArgs<ExtArgs>
+  merchant?: boolean | Prisma.Transaction$merchantArgs<ExtArgs>
+  rule?: boolean | Prisma.Transaction$ruleArgs<ExtArgs>
 }
 export type TransactionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
   account?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   importBatch?: boolean | Prisma.Transaction$importBatchArgs<ExtArgs>
+  category?: boolean | Prisma.Transaction$categoryArgs<ExtArgs>
+  merchant?: boolean | Prisma.Transaction$merchantArgs<ExtArgs>
+  rule?: boolean | Prisma.Transaction$ruleArgs<ExtArgs>
 }
 
 export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1869,6 +3515,11 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     account: Prisma.$BankAccountPayload<ExtArgs>
     importBatch: Prisma.$ImportBatchPayload<ExtArgs> | null
     importRows: Prisma.$ImportRowPayload<ExtArgs>[]
+    category: Prisma.$CategoryPayload<ExtArgs> | null
+    merchant: Prisma.$MerchantPayload<ExtArgs> | null
+    rule: Prisma.$CategorizationRulePayload<ExtArgs> | null
+    transferFrom: Prisma.$TransferLinkPayload<ExtArgs>[]
+    transferTo: Prisma.$TransferLinkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1910,6 +3561,22 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     fingerprintSeq: number
     source: $Enums.TransactionSource
     notes: string | null
+    /**
+     * Category as classified by the bank (free text from the file), kept verbatim.
+     */
+    bankCategory: string | null
+    categoryId: string | null
+    merchantId: string | null
+    categorySource: $Enums.CategorySource
+    categorizationRuleId: string | null
+    /**
+     * 0-100. Automatic categories below the review threshold stay in the review queue.
+     */
+    categoryConfidence: number | null
+    /**
+     * Why the category was chosen (rule name, merchant default, bank category).
+     */
+    categoryExplanation: string | null
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
@@ -2311,6 +3978,11 @@ export interface Prisma__TransactionClient<T, Null = never, ExtArgs extends runt
   account<T extends Prisma.BankAccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccountDefaultArgs<ExtArgs>>): Prisma.Prisma__BankAccountClient<runtime.Types.Result.GetResult<Prisma.$BankAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   importBatch<T extends Prisma.Transaction$importBatchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$importBatchArgs<ExtArgs>>): Prisma.Prisma__ImportBatchClient<runtime.Types.Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   importRows<T extends Prisma.Transaction$importRowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$importRowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportRowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  category<T extends Prisma.Transaction$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$categoryArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  merchant<T extends Prisma.Transaction$merchantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$merchantArgs<ExtArgs>>): Prisma.Prisma__MerchantClient<runtime.Types.Result.GetResult<Prisma.$MerchantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  rule<T extends Prisma.Transaction$ruleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$ruleArgs<ExtArgs>>): Prisma.Prisma__CategorizationRuleClient<runtime.Types.Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  transferFrom<T extends Prisma.Transaction$transferFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$transferFromArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransferLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  transferTo<T extends Prisma.Transaction$transferToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$transferToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransferLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2361,6 +4033,13 @@ export interface TransactionFieldRefs {
   readonly fingerprintSeq: Prisma.FieldRef<"Transaction", 'Int'>
   readonly source: Prisma.FieldRef<"Transaction", 'TransactionSource'>
   readonly notes: Prisma.FieldRef<"Transaction", 'String'>
+  readonly bankCategory: Prisma.FieldRef<"Transaction", 'String'>
+  readonly categoryId: Prisma.FieldRef<"Transaction", 'String'>
+  readonly merchantId: Prisma.FieldRef<"Transaction", 'String'>
+  readonly categorySource: Prisma.FieldRef<"Transaction", 'CategorySource'>
+  readonly categorizationRuleId: Prisma.FieldRef<"Transaction", 'String'>
+  readonly categoryConfidence: Prisma.FieldRef<"Transaction", 'Int'>
+  readonly categoryExplanation: Prisma.FieldRef<"Transaction", 'String'>
   readonly createdAt: Prisma.FieldRef<"Transaction", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Transaction", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Transaction", 'DateTime'>
@@ -2805,6 +4484,111 @@ export type Transaction$importRowsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.ImportRowScalarFieldEnum | Prisma.ImportRowScalarFieldEnum[]
+}
+
+/**
+ * Transaction.category
+ */
+export type Transaction$categoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Category
+   */
+  select?: Prisma.CategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Category
+   */
+  omit?: Prisma.CategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CategoryInclude<ExtArgs> | null
+  where?: Prisma.CategoryWhereInput
+}
+
+/**
+ * Transaction.merchant
+ */
+export type Transaction$merchantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Merchant
+   */
+  select?: Prisma.MerchantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Merchant
+   */
+  omit?: Prisma.MerchantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MerchantInclude<ExtArgs> | null
+  where?: Prisma.MerchantWhereInput
+}
+
+/**
+ * Transaction.rule
+ */
+export type Transaction$ruleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CategorizationRule
+   */
+  select?: Prisma.CategorizationRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CategorizationRule
+   */
+  omit?: Prisma.CategorizationRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CategorizationRuleInclude<ExtArgs> | null
+  where?: Prisma.CategorizationRuleWhereInput
+}
+
+/**
+ * Transaction.transferFrom
+ */
+export type Transaction$transferFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TransferLink
+   */
+  select?: Prisma.TransferLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TransferLink
+   */
+  omit?: Prisma.TransferLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransferLinkInclude<ExtArgs> | null
+  where?: Prisma.TransferLinkWhereInput
+  orderBy?: Prisma.TransferLinkOrderByWithRelationInput | Prisma.TransferLinkOrderByWithRelationInput[]
+  cursor?: Prisma.TransferLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TransferLinkScalarFieldEnum | Prisma.TransferLinkScalarFieldEnum[]
+}
+
+/**
+ * Transaction.transferTo
+ */
+export type Transaction$transferToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TransferLink
+   */
+  select?: Prisma.TransferLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TransferLink
+   */
+  omit?: Prisma.TransferLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransferLinkInclude<ExtArgs> | null
+  where?: Prisma.TransferLinkWhereInput
+  orderBy?: Prisma.TransferLinkOrderByWithRelationInput | Prisma.TransferLinkOrderByWithRelationInput[]
+  cursor?: Prisma.TransferLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TransferLinkScalarFieldEnum | Prisma.TransferLinkScalarFieldEnum[]
 }
 
 /**

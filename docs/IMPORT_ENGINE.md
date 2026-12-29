@@ -4,6 +4,56 @@ Imports XLSX and CSV (PDF later) from North Macedonian banks into one unified, d
 
 > **Caveat:** exact column layouts of NLB, Stopanska Banka and Komercijalna Banka exports are **not yet known** (no samples available in Phase 0). Parser specs below define the *architecture and contract*; each bank parser is finalized against owner-provided, scrubbed sample headers (no real data committed) and synthetic fixtures. See risk R-01.
 
+## 0. What is implemented (Phase 2, Step 1) — read this first
+
+The sections after this one are the original design; this section states what the code actually does today and where it deliberately differs. Source: `backend/src/modules/imports/`.
+
+### Workflow (API and UI)
+1. **Choose account + file.** `POST /imports?accountId=…&filename=…` with the file as the raw request body (`Content-Type: application/octet-stream`; not multipart — no extra parser dependency, size limit enforced while streaming). Importing needs permission to modify the account; the account must be active.
+2. **Validate and read** (`readers/`): extension allow-list (`.csv`, `.xlsx`), size (default 10 MB, `IMPORT_MAX_BYTES`), row limit (5,000, `IMPORT_MAX_ROWS`), real content check (binary data in a `.csv`, non-ZIP in a `.xlsx` are rejected), encoding detection (UTF-8/UTF-16 BOM, else Windows-1251 with a visible warning), delimiter detection (`, ; tab |`), header-row detection with an optional override, XLSX archive guards (central directory is inspected *without decompressing*: ≤ 500 entries, ≤ 100 MB expanded, compression ratio ≤ 150, no macros / external links / embedded objects / path traversal, ZIP64 refused). Formulas are never evaluated; numbers are read as exact text, Excel dates as calendar days.
+3. **Detect columns.** The generic parser suggests a mapping from header names (English, Latin and Cyrillic Macedonian synonyms — suggestions only). If date, description and amount (or debit+credit) are not all recognised, the batch is stored with `mapping = null` and the UI asks the user to map columns; nothing is guessed.
+4. **Parse and normalize** (`parsers/generic.ts`, `domain/amount.ts`, `domain/date.ts`): amounts become canonical decimal strings without ever using a float (`1.234,56`, `1,234.56`, `(250,00)`, `250,00-`, currency prefixes, thousands separators). Ambiguous values such as `1,234` are **rejected** unless the file's decimal separator is known (inferred file-wide from unambiguous values, or chosen by the user). Dates: ISO, `dd.MM.yyyy`, `dd/MM/yyyy`, `dd-MM-yyyy` (slashes are day/month unless `MM/dd/yyyy` is chosen). Currency comes from the file or the account and is **never converted**: a differing currency invalidates the row (`CURRENCY_MISMATCH`). Zero amounts and amounts with more decimals than the currency allows are invalid rows, not rounded.
+5. **Detect duplicates** (see §0.2) and store every row (`ImportRow`): original cells (`raw`), normalized values (`parsed`), `decision`, error codes/messages.
+6. **Preview** — totals detected / valid / invalid / potential duplicates, period, per-row table; users can change the mapping (re-parses from the stored cells), resolve review rows, or **cancel**. Nothing exists in `Transaction` yet.
+7. **Commit** (`POST /imports/:id/commit`): blocked while review rows are unresolved (`REVIEW_REQUIRED`) or the file hash was already committed into the account without `confirmReimport: true` (`FILE_ALREADY_IMPORTED`). Runs in one database transaction under a per-account advisory lock; idempotent (a repeated or concurrent commit of the same batch returns the committed result).
+8. **Summary and history** — `GET /imports` lists every batch (also cancelled and never-confirmed ones) with counts and status; `GET /imports/:id/rows` shows each row's outcome (`IMPORTED`, `SKIPPED_DUPLICATE`, `SKIPPED_BY_USER`, `UPDATED_EXISTING`, `INVALID`).
+
+The uploaded file itself is **not stored**; only its SHA-256, sanitized name, size and the extracted rows (`ImportRow.raw` keeps the source cells exactly, `Transaction.originalDescription` keeps the bank's text).
+
+### 0.2 Duplicate detection as implemented (`domain/dedupe.ts`, pure and unit-tested)
+Priority order from the brief: (1) bank reference, (2) file hash, (3) conservative fingerprint.
+
+| # | Situation | Decision |
+|---|---|---|
+| 1 | Reference seen earlier in the same file | `DUPLICATE` (repeated in file) |
+| 2 | Reference exists on the account, same amount, currency and date | `DUPLICATE` (certain) — even if the description text changed |
+| 3 | Reference exists but amount or date differs | `NEEDS_REVIEW` — *reference conflict*; user may import as a new transaction (its reference is kept as a plain external reference, because references are unique) or skip |
+| 4 | New reference, but an earlier export without references already holds the same fingerprint | `NEEDS_REVIEW` — *possible duplicate* |
+| 5 | No reference; `(fingerprint, occurrence)` exists | `DUPLICATE` (certain). Soft-deleted transactions count: a re-imported transaction the user deleted is reported, not resurrected |
+| 6 | Pending transaction on the account, same amount/currency, ±5 days, description similarity ≥ 0.5, and the incoming row is completed | `NEEDS_REVIEW` — *pending completion*: update the pending one (status → completed, booking date), import as new, or skip |
+| 7 | Same day, amount and currency, similar description (≥ 0.6), different fingerprint | `NEEDS_REVIEW` — *possible duplicate* |
+| 8 | Otherwise | `NEW` |
+
+* **File hash** is used at the batch level: a file whose SHA-256 was already committed into the account is flagged in the preview and cannot be committed without explicit confirmation; row-level rules still apply, so re-importing can never create copies.
+* **Fingerprint** = SHA-256 over account, transaction date, **signed** amount, currency, normalized description (case, diacritics and Cyrillic folded), normalized counterparty and running balance when present. The booking date is deliberately excluded (it may be absent in one export and present in another). Because the sign is included, **refunds and reversals never match the original**.
+* **Identical rows** within a file (two coffees on one day) get increasing occurrence numbers (`fingerprintSeq`) and are both kept; a later export that shows one more identical purchase adds exactly one.
+* **Concurrency:** every commit takes `pg_advisory_xact_lock` for the account, re-evaluates duplicates against what earlier commits wrote, and inserts with `ON CONFLICT DO NOTHING` against two partial unique indexes — `(accountId, bankReference)` and `(accountId, fingerprint, fingerprintSeq)` for imported rows without a reference. The database therefore refuses duplicates even if application logic is bypassed. Two batches with the same rows committed at the same time produce each transaction exactly once (tested).
+* Uncertain matches are **never discarded automatically**; they block confirmation until the user decides.
+
+### 0.3 Parsers and the NLB adapter
+`StatementParser` (`parsers/types.ts`) is the extension point; the registry (`parsers/registry.ts`) lists `generic` (validated) and `nlb-mk`. **The NLB parser is NOT implemented and NOT validated.** No NLB sample export existed in the project, and column names, layout, date/number formats and reference fields must not be invented. The adapter exists so the architecture is ready: it never auto-detects, is marked "Not available yet" in the API and UI, and throws `ParserNotValidatedError` if invoked. Users import NLB files with the generic parser and a mapping they confirm themselves.
+
+**Required to finish the NLB parser** (and likewise Stopanska / Komercijalna): one or more real export files per format the bank offers (CSV and/or XLSX), **scrubbed** of personal data but with the exact header row(s), column order, sheet name, any preamble/footer lines, date and number formats, the debit/credit convention, currency handling, and — most importantly — which column (if any) holds a unique bank transaction reference. At least one example each of: a card purchase, an incoming transfer, a fee, a refund/reversal, a pending/reserved item (if exported), and a multi-currency account. With those we add `detect()`, `suggestMapping()` or a bespoke `parseRows()`, synthetic fixtures modelled on them (never the real file), and tests; nothing else in the pipeline changes.
+
+### 0.4 Known limitations (Step 1)
+* PDF statements are not supported. Legacy `.xls` and macro workbooks are refused by design.
+* Excel numbers are read as the text stored in the file; a cell formatted to *display* fewer decimals than it stores is read at full stored precision.
+* Date cells stored as plain numbers (not formatted as dates) are not interpreted; the row is reported as an invalid date.
+* Windows-1250/1252 files are decoded as Windows-1251 (with a warning); re-export as UTF-8 if letters look wrong.
+* Re-mapping columns resets review decisions. A committed import cannot yet be rolled back (backlog X-6).
+* Balance reconciliation (§6) is not implemented; the running balance is only used in fingerprints.
+* The first commit in a new import blocks other imports into the *same account* until it finishes (by design, via the advisory lock).
+
 ## 1. Pipeline
 ```
 upload → validate file → detect format → parse to RawRows → normalize → dedupe/match → categorize

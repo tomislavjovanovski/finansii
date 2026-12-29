@@ -39,6 +39,11 @@ export const demoMe = (overrides: Partial<MeDto> = {}): MeDto => ({
   ...overrides,
 });
 
+/** Like {@link mockFetch}, but `/auth/me` always returns a signed-in user so page tests need not care. */
+export function mockAppFetch(handler: Handler, me: MeDto = demoMe()) {
+  return mockFetch((url, init) => (url.endsWith('/auth/me') ? { body: me } : handler(url, init)));
+}
+
 type Handler = (url: string, init?: RequestInit) => { status?: number; body?: unknown } | undefined;
 
 /** Replaces global fetch with a router. Unmatched requests fail the test loudly. */

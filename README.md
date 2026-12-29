@@ -21,6 +21,8 @@ npm run dev                       # API http://localhost:4000 + web http://local
 
 Open http://localhost:5173, create an account, then create a household. With the default `REGISTRATION_MODE=open` in `.env.example` anyone can register — fine locally, never for a deployment.
 
+**"We could not reach the server" / blank API responses:** another program is probably using port 4000 (check with `curl -i http://localhost:4000/api/v1/health` — FINANSII answers `{"status":"ok"}`). Set `BACKEND_PORT` and `VITE_DEV_API_TARGET` in `.env` to a free port (for example 4010) and restart `npm run dev`. Do not suspend the dev server with Ctrl+Z; a suspended Vite keeps port 5173 and the next start fails (`strictPort`).
+
 Optional synthetic demo household (local only, refuses to run with `NODE_ENV=production`):
 
 ```bash

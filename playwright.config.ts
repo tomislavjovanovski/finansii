@@ -57,7 +57,8 @@ export default defineConfig({
       },
     },
     {
-      command: 'npm run dev -w frontend',
+      // --bypass-lock lets E2E run next to a developer's own `npm run dev` (Vite 8 refuses a second dev server otherwise).
+      command: 'npm run dev -w frontend -- --bypass-lock',
       url: WEB_URL,
       reuseExistingServer: false,
       timeout: 60_000,

@@ -13,7 +13,11 @@ function cellToString(value: unknown): string {
     // Excel dates are timezone-less calendar days; the library returns them as UTC midnight.
     return value.toISOString().slice(0, 10);
   }
-  return String(value);
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  // Anything else (e.g. rich-text objects) has no faithful text form; keep the cell empty rather than "[object Object]".
+  return '';
 }
 
 /**
@@ -21,15 +25,19 @@ function cellToString(value: unknown): string {
  * no value ever becomes a floating-point number here. Formulas are never evaluated: only the cached
  * values stored in the file are read.
  */
-export async function readXlsx(buffer: Buffer, requestedSheet: string | undefined): Promise<XlsxGrid> {
+export async function readXlsx(
+  buffer: Buffer,
+  requestedSheet: string | undefined,
+): Promise<XlsxGrid> {
   let sheets: { sheet: string; data: unknown[][] }[];
   try {
-    sheets = (await readXlsxFile(buffer, { parseNumber: (text: string) => text })) as unknown as {
-      sheet: string;
-      data: unknown[][];
-    }[];
+    sheets = await readXlsxFile(buffer, { parseNumber: (text: string) => text });
   } catch {
-    throw fileError(422, 'UNREADABLE_FILE', 'The Excel workbook could not be read. It may be corrupt or password-protected.');
+    throw fileError(
+      422,
+      'UNREADABLE_FILE',
+      'The Excel workbook could not be read. It may be corrupt or password-protected.',
+    );
   }
   if (sheets.length === 0) throw fileError(422, 'NO_DATA', 'The workbook contains no sheets.');
 

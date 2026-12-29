@@ -22,7 +22,9 @@ export function csv(
   const delimiter = options.delimiter ?? ',';
   const lines = [
     ...(options.preamble ?? []),
-    ...rows.map((row) => row.map((cell) => quote(cell === null ? '' : String(cell), delimiter)).join(delimiter)),
+    ...rows.map((row) =>
+      row.map((cell) => quote(cell === null ? '' : String(cell), delimiter)).join(delimiter),
+    ),
   ];
   const text = lines.join(options.eol ?? '\n') + (options.eol ?? '\n');
   return Buffer.from((options.bom ? '\uFEFF' : '') + text, 'utf8');

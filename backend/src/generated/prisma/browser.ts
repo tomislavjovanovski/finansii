@@ -59,6 +59,32 @@ export type BankAccount = Prisma.BankAccountModel
  */
 export type Transaction = Prisma.TransactionModel
 /**
+ * Model Category
+ * Two levels at most (parent -> child); enforced in the service.
+ */
+export type Category = Prisma.CategoryModel
+/**
+ * Model Merchant
+ * 
+ */
+export type Merchant = Prisma.MerchantModel
+/**
+ * Model MerchantAlias
+ * 
+ */
+export type MerchantAlias = Prisma.MerchantAliasModel
+/**
+ * Model CategorizationRule
+ * One text condition plus an optional direction filter. Evaluated in ascending `priority` order.
+ */
+export type CategorizationRule = Prisma.CategorizationRuleModel
+/**
+ * Model TransferLink
+ * Links the two sides of a transfer between the household's own accounts. Original transactions are
+ * never changed beyond their type; unlinking restores the previous types.
+ */
+export type TransferLink = Prisma.TransferLinkModel
+/**
  * Model ImportBatch
  * 
  */

@@ -15,10 +15,19 @@ import {
   type UploadImportQuery,
 } from '@finansii/shared';
 import { Prisma } from '../../db';
-import { AppError, ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../shared/errors';
+import {
+  AppError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../shared/errors';
 import type { AppContext, AuthMembership } from '../../types';
 import { writeAudit } from '../audit/audit';
+import { loadCategorizationContext } from '../categorization/categorization.service';
+import { categorize } from '../categorization/domain/engine';
 import { can, canModifyAccount } from '../households/policy';
+import { detectAndStoreTransfers } from '../transfers/transfers.service';
 import {
   classifyRows,
   fingerprintFor,
@@ -26,7 +35,13 @@ import {
   type NormalizedImportTx,
   type RowClassification,
 } from './domain/dedupe';
-import { loadExistingIndex, withFingerprints, ImportsRepository, type BatchRecord, type Db } from './imports.repository';
+import {
+  loadExistingIndex,
+  withFingerprints,
+  ImportsRepository,
+  type BatchRecord,
+  type Db,
+} from './imports.repository';
 import { DEFAULT_PARSER_KEY, findUsableParser, listParsers } from './parsers/registry';
 import type { RawTable } from './parsers/types';
 import { readUploadedFile } from './readers';
@@ -53,6 +68,7 @@ function toParsedJson(tx: NormalizedImportTx): Prisma.InputJsonObject {
     bankReference: tx.bankReference,
     externalReference: tx.externalReference,
     counterpartyName: tx.counterpartyName,
+    bankCategory: tx.bankCategory,
     status: tx.status,
     balanceAfter:
       tx.balanceAfterMinor === null
@@ -75,8 +91,11 @@ function fromParsedJson(json: unknown): NormalizedImportTx {
     bankReference: value['bankReference'] ?? null,
     externalReference: value['externalReference'] ?? null,
     counterpartyName: value['counterpartyName'] ?? null,
+    bankCategory: value['bankCategory'] ?? null,
     status: value['status'] === 'PENDING' ? 'PENDING' : 'COMPLETED',
-    balanceAfterMinor: value['balanceAfter'] ? parseDecimalToMinor(value['balanceAfter'], currency) : null,
+    balanceAfterMinor: value['balanceAfter']
+      ? parseDecimalToMinor(value['balanceAfter'], currency)
+      : null,
   };
 }
 
@@ -125,7 +144,11 @@ function summarize(classifications: readonly RowClassification[]) {
 
 export function toBatchDto(
   batch: BatchRecord,
-  extras: { fileAlreadyImported: boolean; unresolvedReviewRows: number; suggestedMapping: Partial<ImportMapping> | null },
+  extras: {
+    fileAlreadyImported: boolean;
+    unresolvedReviewRows: number;
+    suggestedMapping: Partial<ImportMapping> | null;
+  },
 ): ImportBatchDto {
   const details = (batch.errorDetails ?? {}) as { warnings?: string[] };
   const iso = (date: Date | null) => date?.toISOString().slice(0, 10) ?? null;
@@ -218,7 +241,11 @@ export class ImportsService {
             headers: batch.headers as string[],
           } as RawTable) ?? null)
         : null;
-    return toBatchDto(batch, { fileAlreadyImported, unresolvedReviewRows: unresolved, suggestedMapping: suggested });
+    return toBatchDto(batch, {
+      fileAlreadyImported,
+      unresolvedReviewRows: unresolved,
+      suggestedMapping: suggested,
+    });
   }
 
   /** Parse every row with the mapping, then decide NEW / DUPLICATE / NEEDS_REVIEW against the account's history. */
@@ -233,7 +260,16 @@ export class ImportsService {
     if (!parser) throw new ConflictError('NO_PARSER', 'No usable parser is available.');
     const currency = account.currency as Currency;
     const parsed = parser.parseRows(
-      { ...table, format: 'csv', headerRowNumber: 1, sheetName: null, sheetNames: [], delimiter: null, encoding: null, warnings: [] },
+      {
+        ...table,
+        format: 'csv',
+        headerRowNumber: 1,
+        sheetName: null,
+        sheetNames: [],
+        delimiter: null,
+        encoding: null,
+        warnings: [],
+      },
       { accountCurrency: currency, mapping },
     );
     const txs = parsed.map((p) => p.tx).filter((tx): tx is NormalizedImportTx => tx !== null);
@@ -287,9 +323,20 @@ export class ImportsService {
     }
   }
 
-  private batchStats(analysis: Awaited<ReturnType<ImportsService['analyse']>> | null, rowCount: number) {
+  private batchStats(
+    analysis: Awaited<ReturnType<ImportsService['analyse']>> | null,
+    rowCount: number,
+  ) {
     if (!analysis) {
-      return { rowsDetected: rowCount, rowsValid: 0, rowsInvalid: 0, rowsDuplicate: 0, rowsNeedsReview: 0, periodFrom: null, periodTo: null };
+      return {
+        rowsDetected: rowCount,
+        rowsValid: 0,
+        rowsInvalid: 0,
+        rowsDuplicate: 0,
+        rowsNeedsReview: 0,
+        periodFrom: null,
+        periodTo: null,
+      };
     }
     const dates = analysis.parsed
       .map((p) => p.tx?.transactionDate)
@@ -320,7 +367,10 @@ export class ImportsService {
     if (!account) throw new NotFoundError('Account not found.');
     if (!canModifyAccount({ memberId, role }, account)) throw new ForbiddenError();
     if (account.isArchived) {
-      throw new ConflictError('ACCOUNT_INACTIVE', 'This account is inactive. Reactivate it before importing.');
+      throw new ConflictError(
+        'ACCOUNT_INACTIVE',
+        'This account is inactive. Reactivate it before importing.',
+      );
     }
 
     const { table, fileHash, displayName } = await readUploadedFile({
@@ -336,7 +386,9 @@ export class ImportsService {
     const suggested = parser.suggestMapping(table);
     const mapping = isUsableMapping(suggested) ? importMappingSchema.parse(suggested) : null;
 
-    const analysis = mapping ? await this.analyse(this.ctx.prisma, household.id, account, table, mapping) : null;
+    const analysis = mapping
+      ? await this.analyse(this.ctx.prisma, household.id, account, table, mapping)
+      : null;
     const stats = this.batchStats(analysis, table.rows.length);
 
     const batch = await this.ctx.prisma.$transaction(async (tx) => {
@@ -362,7 +414,10 @@ export class ImportsService {
       return created;
     });
 
-    await this.audit(caller, 'imports.uploaded', batch.id, { rows: table.rows.length, format: table.format });
+    await this.audit(caller, 'imports.uploaded', batch.id, {
+      rows: table.rows.length,
+      format: table.format,
+    });
     return this.toDto(batch);
   }
 
@@ -370,7 +425,10 @@ export class ImportsService {
     return this.toDto(await this.loadBatch(caller, id));
   }
 
-  async list(caller: Caller, query: { accountId?: string | undefined; page: number; pageSize: number }) {
+  async list(
+    caller: Caller,
+    query: { accountId?: string | undefined; page: number; pageSize: number },
+  ) {
     const { household, memberId } = caller.membership;
     const { data, total } = await this.repo.listBatches(
       household.id,
@@ -380,13 +438,22 @@ export class ImportsService {
       query.pageSize,
     );
     const dtos = await Promise.all(data.map((batch) => this.toDto(batch)));
-    return { data: dtos, page: query.page, pageSize: query.pageSize, total } satisfies Paginated<ImportBatchDto>;
+    return {
+      data: dtos,
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+    } satisfies Paginated<ImportBatchDto>;
   }
 
   async rows(
     caller: Caller,
     id: string,
-    query: { decision?: 'NEW' | 'DUPLICATE' | 'NEEDS_REVIEW' | 'INVALID' | undefined; page: number; pageSize: number },
+    query: {
+      decision?: 'NEW' | 'DUPLICATE' | 'NEEDS_REVIEW' | 'INVALID' | undefined;
+      page: number;
+      pageSize: number;
+    },
   ): Promise<Paginated<ImportRowDto>> {
     const batch = await this.loadBatch(caller, id);
     const [rows, total] = await this.repo.listRows(
@@ -396,30 +463,43 @@ export class ImportsService {
       (query.page - 1) * query.pageSize,
       query.pageSize,
     );
-    const data = rows.map(
-      (row): ImportRowDto => ({
-        id: row.id,
-        rowIndex: row.rowIndex,
-        decision: row.decision,
-        reviewReason: row.reviewReason,
-        resolution: row.resolution,
-        outcome: row.outcome,
-        parsed: parsedToDto(row.parsed),
-        errors: (row.errors as ImportRowErrorDto[] | null) ?? [],
-        matchedTransactionId: row.matchedTransactionId,
-        raw: row.raw as string[],
-      }),
-    );
+    const data = rows.map((row): ImportRowDto => ({
+      id: row.id,
+      rowIndex: row.rowIndex,
+      decision: row.decision,
+      reviewReason: row.reviewReason,
+      resolution: row.resolution,
+      outcome: row.outcome,
+      parsed: parsedToDto(row.parsed),
+      errors: (row.errors as ImportRowErrorDto[] | null) ?? [],
+      matchedTransactionId: row.matchedTransactionId,
+      raw: row.raw as string[],
+    }));
     return { data, page: query.page, pageSize: query.pageSize, total };
   }
 
   async setMapping(caller: Caller, id: string, input: ImportMapping): Promise<ImportBatchDto> {
     const batch = await this.loadBatch(caller, id);
     await this.authorizeWrite(caller, batch);
-    if (batch.status !== 'PREVIEW') throw new ConflictError('IMPORT_NOT_EDITABLE', 'This import can no longer be changed.');
+    if (batch.status !== 'PREVIEW')
+      throw new ConflictError('IMPORT_NOT_EDITABLE', 'This import can no longer be changed.');
 
     const headers = batch.headers as string[];
-    const fields = ['date', 'description', 'amount', 'debit', 'credit', 'currency', 'bookingDate', 'reference', 'externalReference', 'counterparty', 'status', 'balance'] as const;
+    const fields = [
+      'date',
+      'description',
+      'amount',
+      'debit',
+      'credit',
+      'currency',
+      'bookingDate',
+      'reference',
+      'externalReference',
+      'counterparty',
+      'bankCategory',
+      'status',
+      'balance',
+    ] as const;
     const errors = fields.flatMap((field) => {
       const index = input[field];
       return index !== undefined && index >= headers.length
@@ -444,27 +524,40 @@ export class ImportsService {
 
     await this.ctx.prisma.$transaction(async (tx) => {
       // Re-mapping recomputes interpretation only: the source cells are carried over unchanged.
-      await tx.importRow.deleteMany({ where: { batchId: batch.id, householdId: batch.householdId } });
+      await tx.importRow.deleteMany({
+        where: { batchId: batch.id, householdId: batch.householdId },
+      });
       await this.insertRows(tx, this.rowCreates(batch.id, batch.householdId, table, analysis));
       await tx.importBatch.updateMany({
         where: { id: batch.id, householdId: batch.householdId, status: 'PREVIEW' },
-        data: { mapping: input as unknown as Prisma.InputJsonObject, ...stats },
+        data: { mapping: input, ...stats },
       });
     });
     return this.get(caller, id);
   }
 
-  async resolveRow(caller: Caller, id: string, rowId: string, resolution: ImportResolution): Promise<ImportRowDto> {
+  async resolveRow(
+    caller: Caller,
+    id: string,
+    rowId: string,
+    resolution: ImportResolution,
+  ): Promise<ImportRowDto> {
     const batch = await this.loadBatch(caller, id);
     await this.authorizeWrite(caller, batch);
-    if (batch.status !== 'PREVIEW') throw new ConflictError('IMPORT_NOT_EDITABLE', 'This import can no longer be changed.');
+    if (batch.status !== 'PREVIEW')
+      throw new ConflictError('IMPORT_NOT_EDITABLE', 'This import can no longer be changed.');
     const row = await this.repo.findRow(batch.id, batch.householdId, rowId);
     if (!row) throw new NotFoundError('Row not found.');
     if (row.decision !== 'NEEDS_REVIEW' || !row.reviewReason) {
-      throw new ConflictError('ROW_NOT_REVIEWABLE', 'Only rows flagged for review can be resolved.');
+      throw new ConflictError(
+        'ROW_NOT_REVIEWABLE',
+        'Only rows flagged for review can be resolved.',
+      );
     }
     if (!RESOLUTIONS_BY_REASON[row.reviewReason]?.includes(resolution)) {
-      throw new ValidationError([{ path: 'resolution', message: `"${resolution}" is not available for this kind of match.` }]);
+      throw new ValidationError([
+        { path: 'resolution', message: `"${resolution}" is not available for this kind of match.` },
+      ]);
     }
     await this.ctx.prisma.importRow.updateMany({
       where: { id: row.id, batchId: batch.id, householdId: batch.householdId },
@@ -489,7 +582,10 @@ export class ImportsService {
     const batch = await this.loadBatch(caller, id);
     await this.authorizeWrite(caller, batch);
     if (batch.status !== 'PREVIEW') {
-      throw new ConflictError('IMPORT_NOT_CANCELLABLE', 'Only an import that has not been confirmed can be cancelled.');
+      throw new ConflictError(
+        'IMPORT_NOT_CANCELLABLE',
+        'Only an import that has not been confirmed can be cancelled.',
+      );
     }
     await this.ctx.prisma.importBatch.updateMany({
       where: { id: batch.id, householdId: batch.householdId, status: 'PREVIEW' },
@@ -498,26 +594,54 @@ export class ImportsService {
     await this.audit(caller, 'imports.cancelled', batch.id);
   }
 
-  async commit(caller: Caller, id: string, input: { confirmReimport: boolean }): Promise<ImportBatchDto> {
+  async commit(
+    caller: Caller,
+    id: string,
+    input: { confirmReimport: boolean },
+  ): Promise<ImportBatchDto> {
     const { household } = caller.membership;
     const batch = await this.loadBatch(caller, id);
     await this.authorizeWrite(caller, batch);
 
     if (batch.status === 'COMMITTED') return this.toDto(batch); // idempotent
     if (batch.status !== 'PREVIEW') {
-      throw new ConflictError('IMPORT_NOT_COMMITTABLE', 'This import was cancelled or failed and cannot be confirmed.');
+      throw new ConflictError(
+        'IMPORT_NOT_COMMITTABLE',
+        'This import was cancelled or failed and cannot be confirmed.',
+      );
     }
-    if (!batch.mapping) throw new ConflictError('MAPPING_REQUIRED', 'Choose which columns hold the date, description and amount first.');
-    const account = await this.repo.findAccount(household.id, caller.membership.memberId, batch.accountId);
+    if (!batch.mapping)
+      throw new ConflictError(
+        'MAPPING_REQUIRED',
+        'Choose which columns hold the date, description and amount first.',
+      );
+    const account = await this.repo.findAccount(
+      household.id,
+      caller.membership.memberId,
+      batch.accountId,
+    );
     if (!account) throw new NotFoundError('Account not found.');
-    if (account.isArchived) throw new ConflictError('ACCOUNT_INACTIVE', 'This account is inactive. Reactivate it before importing.');
+    if (account.isArchived)
+      throw new ConflictError(
+        'ACCOUNT_INACTIVE',
+        'This account is inactive. Reactivate it before importing.',
+      );
 
     const unresolved = await this.repo.countUnresolvedReview(batch.id, household.id);
     if (unresolved > 0) {
-      throw new ConflictError('REVIEW_REQUIRED', `${unresolved} row(s) still need a decision (import, skip or update).`);
+      throw new ConflictError(
+        'REVIEW_REQUIRED',
+        `${unresolved} row(s) still need a decision (import, skip or update).`,
+      );
     }
-    if (!input.confirmReimport && (await this.repo.fileWasCommitted(household.id, batch.accountId, batch.fileHash, batch.id))) {
-      throw new ConflictError('FILE_ALREADY_IMPORTED', 'This exact file was already imported into this account. Confirm to process it again; rows already present are skipped as duplicates.');
+    if (
+      !input.confirmReimport &&
+      (await this.repo.fileWasCommitted(household.id, batch.accountId, batch.fileHash, batch.id))
+    ) {
+      throw new ConflictError(
+        'FILE_ALREADY_IMPORTED',
+        'This exact file was already imported into this account. Confirm to process it again; rows already present are skipped as duplicates.',
+      );
     }
 
     const outcome = await this.ctx.prisma.$transaction(
@@ -535,6 +659,27 @@ export class ImportsService {
       },
       { timeout: COMMIT_TIMEOUT_MS, maxWait: 15_000 },
     );
+
+    if (outcome) {
+      // Best effort: the import is already committed, so a failure here must not fail it.
+      try {
+        await this.ctx.prisma.$transaction(
+          (tx) =>
+            detectAndStoreTransfers(
+              tx,
+              {
+                householdId: household.id,
+                memberId: caller.membership.memberId,
+                role: caller.membership.role,
+              },
+              caller.membership.memberId,
+            ),
+          { timeout: 60_000 },
+        );
+      } catch (error) {
+        this.ctx.logger.error({ err: error }, 'transfer detection after import failed');
+      }
+    }
 
     const fresh = await this.loadBatch(caller, id);
     if (outcome) {
@@ -556,6 +701,28 @@ export class ImportsService {
     account: { id: string; currency: string },
   ): Promise<void> {
     const currency = account.currency as Currency;
+    const categorizationContext = await loadCategorizationContext(tx, householdId);
+    const categoryFields = (tx0: NormalizedImportTx) => {
+      const result = categorize(
+        {
+          description: tx0.description,
+          counterpartyName: tx0.counterpartyName,
+          bankReference: tx0.bankReference,
+          externalReference: tx0.externalReference,
+          bankCategory: tx0.bankCategory,
+          outflow: tx0.amountMinor < 0n,
+        },
+        categorizationContext,
+      );
+      return {
+        categoryId: result.categoryId,
+        merchantId: result.merchantId,
+        categorySource: result.source,
+        categorizationRuleId: result.ruleId,
+        categoryConfidence: result.confidence,
+        categoryExplanation: result.explanation,
+      };
+    };
     const rows = await tx.importRow.findMany({
       where: { batchId: batch.id, householdId },
       orderBy: { rowIndex: 'asc' },
@@ -565,15 +732,26 @@ export class ImportsService {
 
     // Fresh look at the account's history, inside the lock.
     const base = await loadExistingIndex(tx, householdId, account.id, currency, txs);
-    const index = await withFingerprints(tx, householdId, account.id, base, txs.map((t) => fingerprintFor(account.id, t)));
-    const fresh = new Map(
-      classifyRows(account.id, valid.map((row, i) => ({ rowIndex: row.rowIndex, tx: txs[i] ?? null })), index).map(
-        (c) => [c.rowIndex, c],
-      ),
+    const index = await withFingerprints(
+      tx,
+      householdId,
+      account.id,
+      base,
+      txs.map((t) => fingerprintFor(account.id, t)),
     );
-    const parsedByRow = new Map(valid.map((row, i) => [row.rowIndex, txs[i] as NormalizedImportTx]));
+    const fresh = new Map(
+      classifyRows(
+        account.id,
+        valid.map((row, i) => ({ rowIndex: row.rowIndex, tx: txs[i] ?? null })),
+        index,
+      ).map((c) => [c.rowIndex, c]),
+    );
+    const parsedByRow = new Map(
+      valid.map((row, i) => [row.rowIndex, txs[i] as NormalizedImportTx]),
+    );
 
-    type Outcome = 'IMPORTED' | 'SKIPPED_DUPLICATE' | 'SKIPPED_BY_USER' | 'UPDATED_EXISTING' | 'INVALID';
+    type Outcome =
+      'IMPORTED' | 'SKIPPED_DUPLICATE' | 'SKIPPED_BY_USER' | 'UPDATED_EXISTING' | 'INVALID';
     const outcomes = new Map<string, { outcome: Outcome; transactionId: string | null }>();
     const inserts: { rowId: string; data: Prisma.TransactionCreateManyInput }[] = [];
     const usedKeys = new Set<string>();
@@ -595,15 +773,25 @@ export class ImportsService {
         action = fresh.get(row.rowIndex)?.decision === 'DUPLICATE' ? 'skipDuplicate' : 'insert';
       }
 
-      if (action === 'skipDuplicate') outcomes.set(row.id, { outcome: 'SKIPPED_DUPLICATE', transactionId: null });
-      else if (action === 'skipUser') outcomes.set(row.id, { outcome: 'SKIPPED_BY_USER', transactionId: null });
+      if (action === 'skipDuplicate')
+        outcomes.set(row.id, { outcome: 'SKIPPED_DUPLICATE', transactionId: null });
+      else if (action === 'skipUser')
+        outcomes.set(row.id, { outcome: 'SKIPPED_BY_USER', transactionId: null });
       else if (action === 'update' && row.matchedTransactionId) {
-        updates.push({ rowId: row.id, transactionId: row.matchedTransactionId, bookingDate: tx0.bookingDate });
+        updates.push({
+          rowId: row.id,
+          transactionId: row.matchedTransactionId,
+          bookingDate: tx0.bookingDate,
+        });
       } else {
         const classification = fresh.get(row.rowIndex);
-        const fingerprint = classification?.fingerprint ?? row.fingerprint ?? fingerprintFor(account.id, tx0);
+        const fingerprint =
+          classification?.fingerprint ?? row.fingerprint ?? fingerprintFor(account.id, tx0);
         let seq = classification?.fingerprintSeq ?? row.fingerprintSeq ?? 1;
-        while (usedKeys.has(fingerprintKey(fingerprint, seq)) || index.byFingerprint.has(fingerprintKey(fingerprint, seq))) {
+        while (
+          usedKeys.has(fingerprintKey(fingerprint, seq)) ||
+          index.byFingerprint.has(fingerprintKey(fingerprint, seq))
+        ) {
           seq += 1;
         }
         usedKeys.add(fingerprintKey(fingerprint, seq));
@@ -628,8 +816,12 @@ export class ImportsService {
             description: tx0.description,
             originalDescription: tx0.originalDescription,
             counterpartyName: tx0.counterpartyName,
+            bankCategory: tx0.bankCategory,
+            ...categoryFields(tx0),
             bankReference: keepReference ? tx0.bankReference : null,
-            externalReference: keepReference ? tx0.externalReference : (tx0.bankReference ?? tx0.externalReference),
+            externalReference: keepReference
+              ? tx0.externalReference
+              : (tx0.bankReference ?? tx0.externalReference),
             balanceAfter:
               tx0.balanceAfterMinor === null
                 ? null
@@ -646,7 +838,10 @@ export class ImportsService {
     // concurrently is skipped rather than duplicated.
     for (let i = 0; i < inserts.length; i += CHUNK) {
       const chunk = inserts.slice(i, i + CHUNK);
-      const result = await tx.transaction.createMany({ data: chunk.map((c) => c.data), skipDuplicates: true });
+      const result = await tx.transaction.createMany({
+        data: chunk.map((c) => c.data),
+        skipDuplicates: true,
+      });
       const insertedIds =
         result.count === chunk.length
           ? new Set(chunk.map((c) => c.data.id as string))
@@ -673,10 +868,18 @@ export class ImportsService {
     // amounts stay as they were and the source row remains in ImportRow.raw.
     for (const update of updates) {
       const result = await tx.transaction.updateMany({
-        where: { id: update.transactionId, householdId, accountId: account.id, status: 'PENDING', deletedAt: null },
+        where: {
+          id: update.transactionId,
+          householdId,
+          accountId: account.id,
+          status: 'PENDING',
+          deletedAt: null,
+        },
         data: {
           status: 'COMPLETED',
-          ...(update.bookingDate ? { bookingDate: new Date(`${update.bookingDate}T00:00:00Z`) } : {}),
+          ...(update.bookingDate
+            ? { bookingDate: new Date(`${update.bookingDate}T00:00:00Z`) }
+            : {}),
         },
       });
       outcomes.set(
@@ -703,7 +906,8 @@ export class ImportsService {
         WHERE r."id" = v."id"`;
     }
 
-    const count = (wanted: Outcome) => [...outcomes.values()].filter((v) => v.outcome === wanted).length;
+    const count = (wanted: Outcome) =>
+      [...outcomes.values()].filter((v) => v.outcome === wanted).length;
     await tx.importBatch.update({
       where: { id: batch.id },
       data: {

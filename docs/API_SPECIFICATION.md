@@ -18,6 +18,23 @@ Base path `/api/v1`. JSON. Request schemas live as Zod schemas in `shared/src` (
 
 **Not implemented yet:** `/auth/2fa/*`, `/accounts/:id/balance`, everything under Transactions, Import Center, Categories, Analytics, Budgets, Goals, Recurring, Insights, Settings/Data, Audit, Open Banking, `Idempotency-Key`.
 
+**Phase 2 / Step 1 additions (implemented and tested):**
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/transactions` | Offset pagination: `page`, `pageSize` (≤ 200) → `{ data, page, pageSize, total }`. Filters: `accountId, from, to, type, status, currency, q, minAmount, maxAmount`; sort: `sort=date\|amount`, `dir=asc\|desc`. Transactions of PRIVATE accounts are visible to their owner only |
+| POST | `/transactions` | Manual entry (signed decimal string; type derived from the sign unless given; amount precision checked against the currency) |
+| GET / PATCH / DELETE | `/transactions/:id` | PATCH: description, notes, type, status only — never amount, date or original text. DELETE is a soft delete |
+| GET | `/imports/formats` | Available parsers, with `validated` (NLB is listed as **not** validated) |
+| POST | `/imports?accountId&filename[&sheet&headerRow]` | **Raw body upload** (`application/octet-stream`) instead of multipart (deviation from the Phase 0 draft: no extra dependency, size limit enforced while streaming). Returns the preview batch (201) |
+| GET | `/imports`, `/imports/:id`, `/imports/:id/rows` | History, batch summary, rows (`decision` filter, pagination) |
+| PATCH | `/imports/:id/mapping` | Set/replace the column mapping (re-parses stored cells) |
+| PATCH | `/imports/:id/rows/:rowId` | Resolve a review row: `IMPORT_AS_NEW`, `SKIP`, `UPDATE_EXISTING` (pending completion only) |
+| POST | `/imports/:id/commit` | `{ confirmReimport? }`; idempotent; `409 REVIEW_REQUIRED`, `FILE_ALREADY_IMPORTED`, `MAPPING_REQUIRED`, `ACCOUNT_INACTIVE` |
+| DELETE | `/imports/:id` | Cancel an unconfirmed import (204) |
+
+Error codes added: `UNSUPPORTED_FILE_TYPE` (415), `CONTENT_MISMATCH` (415), `UNSUPPORTED_CONTENT_TYPE` (415), `FILE_EMPTY` (400), `FILE_TOO_LARGE` (413), `TOO_MANY_ROWS`, `NO_DATA`, `HEADER_NOT_FOUND`, `SHEET_NOT_FOUND`, `UNREADABLE_FILE`, `UNSAFE_WORKBOOK`, `CSV_PARSE_ERROR` (422), `ACCOUNT_INACTIVE`, `ROW_NOT_REVIEWABLE`, `IMPORT_NOT_EDITABLE`, `IMPORT_NOT_CANCELLABLE`, `IMPORT_NOT_COMMITTABLE` (409). Uploads have their own rate limit (default 60 per 15 min per IP).
+
 ## 1. Conventions
 - **Auth:** session cookie (`HttpOnly; SameSite=Lax`, plus `Secure` and the `__Host-` prefix over HTTPS). Mutating requests require `X-CSRF-Token` (returned by `/auth/login`, `/auth/register`, `/auth/me`) and, when the browser sends one, an allowed `Origin`.
 - **Tenancy:** active household derived from the session; endpoints are household-scoped implicitly (`/transactions`, not `/households/:id/transactions`). Resources in another household → `404`.

@@ -14,17 +14,79 @@ import type { ParseContext, ParsedRowResult, RawTable, StatementParser } from '.
 
 // Header synonyms are suggestions only (English, Latin and Cyrillic Macedonian, after folding).
 // They make the mapping screen start from a sensible guess; the user always confirms it.
-const SYNONYMS: Record<'date' | 'bookingDate' | 'description' | 'amount' | 'debit' | 'credit' | 'currency' | 'reference' | 'counterparty' | 'status' | 'balance' | 'externalReference', string[]> = {
-  date: ['date', 'transaction date', 'trans date', 'datum', 'datum na transakcija', 'value date', 'datum na valuta'],
-  bookingDate: ['booking date', 'posting date', 'posted', 'datum na knizenje', 'datum na proknizuvanje'],
-  description: ['description', 'details', 'narrative', 'memo', 'opis', 'opis na transakcija', 'namena', 'svrha', 'payment details'],
+const SYNONYMS: Record<
+  | 'date'
+  | 'bookingDate'
+  | 'description'
+  | 'amount'
+  | 'debit'
+  | 'credit'
+  | 'currency'
+  | 'reference'
+  | 'counterparty'
+  | 'bankCategory'
+  | 'status'
+  | 'balance'
+  | 'externalReference',
+  string[]
+> = {
+  date: [
+    'date',
+    'transaction date',
+    'trans date',
+    'datum',
+    'datum na transakcija',
+    'value date',
+    'datum na valuta',
+  ],
+  bookingDate: [
+    'booking date',
+    'posting date',
+    'posted',
+    'datum na knizenje',
+    'datum na proknizuvanje',
+  ],
+  description: [
+    'description',
+    'details',
+    'narrative',
+    'memo',
+    'opis',
+    'opis na transakcija',
+    'namena',
+    'svrha',
+    'payment details',
+  ],
   amount: ['amount', 'iznos', 'suma', 'sum', 'transaction amount'],
   debit: ['debit', 'debit amount', 'withdrawal', 'zadolzuvanje', 'isplata', 'dolzi'],
   credit: ['credit', 'credit amount', 'deposit', 'odobruvanje', 'uplata', 'priliv', 'pobaruva'],
   currency: ['currency', 'valuta', 'ccy'],
-  reference: ['reference', 'ref', 'transaction id', 'transaction reference', 'referenca', 'broj na transakcija', 'id'],
-  externalReference: ['payment reference', 'reference number', 'poziv na broj', 'external reference'],
-  counterparty: ['counterparty', 'merchant', 'payee', 'beneficiary', 'primatel', 'korisnik', 'platec', 'name'],
+  reference: [
+    'reference',
+    'ref',
+    'transaction id',
+    'transaction reference',
+    'referenca',
+    'broj na transakcija',
+    'id',
+  ],
+  externalReference: [
+    'payment reference',
+    'reference number',
+    'poziv na broj',
+    'external reference',
+  ],
+  counterparty: [
+    'counterparty',
+    'merchant',
+    'payee',
+    'beneficiary',
+    'primatel',
+    'korisnik',
+    'platec',
+    'name',
+  ],
+  bankCategory: ['bank category', 'category', 'kategorija'],
   status: ['status', 'state'],
   balance: ['balance', 'running balance', 'saldo', 'sostojba'],
 };
@@ -41,6 +103,7 @@ const FIELD_ORDER: Field[] = [
   'externalReference',
   'reference',
   'counterparty',
+  'bankCategory',
   'status',
   'balance',
 ];
@@ -50,7 +113,10 @@ export function suggestGenericMapping(headers: readonly string[]): Partial<Impor
   const taken = new Set<number>();
   const mapping: Record<string, number> = {};
 
-  const pick = (field: Field, predicate: (header: string, tokens: string[]) => boolean): boolean => {
+  const pick = (
+    field: Field,
+    predicate: (header: string, tokens: string[]) => boolean,
+  ): boolean => {
     const index = normalized.findIndex(
       (header, i) => !taken.has(i) && header !== '' && predicate(header, tokenize(header)),
     );
@@ -74,10 +140,17 @@ export function suggestGenericMapping(headers: readonly string[]): Partial<Impor
     delete mapping['debit'];
     delete mapping['credit'];
   }
-  return mapping as Partial<ImportMapping>;
+  return mapping;
 }
 
-const PENDING_WORDS = new Set(['pending', 'reserved', 'hold', 'authorised', 'authorized', 'rezervirano']);
+const PENDING_WORDS = new Set([
+  'pending',
+  'reserved',
+  'hold',
+  'authorised',
+  'authorized',
+  'rezervirano',
+]);
 
 function cell(row: readonly string[], index: number | undefined): string {
   return index === undefined ? '' : (row[index] ?? '').trim();
@@ -92,7 +165,9 @@ function inferSeparator(table: RawTable, mapping: ImportMapping): ',' | '.' | 'a
   const columns = [mapping.amount, mapping.debit, mapping.credit, mapping.balance].filter(
     (value): value is number => value !== undefined,
   );
-  const samples = table.rows.flatMap((row) => columns.map((index) => cell(row, index)).filter(Boolean));
+  const samples = table.rows.flatMap((row) =>
+    columns.map((index) => cell(row, index)).filter(Boolean),
+  );
   return detectDecimalSeparator(samples) ?? 'auto';
 }
 
@@ -109,7 +184,14 @@ export function parseGenericRows(table: RawTable, context: ParseContext): Parsed
     else {
       const parsed = parseDateText(dateText, mapping.dateFormat);
       if (parsed.ok) transactionDate = parsed.value;
-      else errors.push(error('INVALID_DATE', 'date', `"${dateText}" is not a recognised date. Choose the date format of the file.`));
+      else
+        errors.push(
+          error(
+            'INVALID_DATE',
+            'date',
+            `"${dateText}" is not a recognised date. Choose the date format of the file.`,
+          ),
+        );
     }
 
     let bookingDate: string | null = null;
@@ -117,18 +199,28 @@ export function parseGenericRows(table: RawTable, context: ParseContext): Parsed
     if (bookingText) {
       const parsed = parseDateText(bookingText, mapping.dateFormat);
       if (parsed.ok) bookingDate = parsed.value;
-      else errors.push(error('INVALID_DATE', 'bookingDate', `"${bookingText}" is not a recognised booking date.`));
+      else
+        errors.push(
+          error(
+            'INVALID_DATE',
+            'bookingDate',
+            `"${bookingText}" is not a recognised booking date.`,
+          ),
+        );
     }
 
     const originalDescription = cell(row, mapping.description);
-    if (!originalDescription) errors.push(error('MISSING_DESCRIPTION', 'description', 'The description is missing.'));
+    if (!originalDescription)
+      errors.push(error('MISSING_DESCRIPTION', 'description', 'The description is missing.'));
 
     // Currency: from the file when mapped, otherwise the account's. Never converted.
     let currency: Currency = accountCurrency;
     const currencyText = cell(row, mapping.currency).toUpperCase();
     if (currencyText) {
       if (!(currencyText in CURRENCY_EXPONENTS)) {
-        errors.push(error('UNSUPPORTED_CURRENCY', 'currency', `Currency "${currencyText}" is not supported.`));
+        errors.push(
+          error('UNSUPPORTED_CURRENCY', 'currency', `Currency "${currencyText}" is not supported.`),
+        );
       } else if (currencyText !== accountCurrency) {
         errors.push(
           error(
@@ -137,7 +229,7 @@ export function parseGenericRows(table: RawTable, context: ParseContext): Parsed
             `The row is in ${currencyText} but the account is in ${accountCurrency}. Currencies are never converted automatically.`,
           ),
         );
-      } else currency = currencyText as Currency;
+      } else currency = currencyText;
     }
 
     // Amount: single signed column, or separate debit/credit columns.
@@ -147,7 +239,11 @@ export function parseGenericRows(table: RawTable, context: ParseContext): Parsed
       if (result.ok) return result.value;
       errors.push(
         result.code === 'AMBIGUOUS_AMOUNT'
-          ? error('AMBIGUOUS_AMOUNT', field, `"${text}" could mean two different amounts. Choose the file's decimal separator.`)
+          ? error(
+              'AMBIGUOUS_AMOUNT',
+              field,
+              `"${text}" could mean two different amounts. Choose the file's decimal separator.`,
+            )
           : error('INVALID_AMOUNT', field, `"${text}" is not a valid amount.`),
       );
       return null;
@@ -164,9 +260,14 @@ export function parseGenericRows(table: RawTable, context: ParseContext): Parsed
       const credit = creditText ? parseAmountCell(creditText, 'credit') : null;
       const debitValue = debit !== null && !/^-?0+(\.0+)?$/.test(debit);
       const creditValue = credit !== null && !/^-?0+(\.0+)?$/.test(credit);
-      if (!debitText && !creditText) errors.push(error('MISSING_AMOUNT', 'debit', 'Neither a debit nor a credit amount is present.'));
+      if (!debitText && !creditText)
+        errors.push(
+          error('MISSING_AMOUNT', 'debit', 'Neither a debit nor a credit amount is present.'),
+        );
       else if (debitValue && creditValue) {
-        errors.push(error('AMBIGUOUS_SIGN', 'debit', 'Both a debit and a credit amount are present.'));
+        errors.push(
+          error('AMBIGUOUS_SIGN', 'debit', 'Both a debit and a credit amount are present.'),
+        );
       } else if (debitValue && debit !== null) amount = `-${debit.replace(/^-/, '')}`;
       else if (creditValue && credit !== null) amount = credit.replace(/^-/, '');
       else if (debit !== null || credit !== null) amount = '0';
@@ -181,7 +282,11 @@ export function parseGenericRows(table: RawTable, context: ParseContext): Parsed
         }
       } catch {
         errors.push(
-          error('TOO_MANY_DECIMALS', 'amount', `${currency} allows at most ${CURRENCY_EXPONENTS[currency]} decimal places.`),
+          error(
+            'TOO_MANY_DECIMALS',
+            'amount',
+            `${currency} allows at most ${CURRENCY_EXPONENTS[currency]} decimal places.`,
+          ),
         );
       }
     }
@@ -194,9 +299,14 @@ export function parseGenericRows(table: RawTable, context: ParseContext): Parsed
         try {
           balanceAfterMinor = parseDecimalToMinor(parsed.value, currency);
         } catch {
-          errors.push(error('INVALID_BALANCE', 'balance', 'The balance has too many decimal places.'));
+          errors.push(
+            error('INVALID_BALANCE', 'balance', 'The balance has too many decimal places.'),
+          );
         }
-      } else errors.push(error('INVALID_BALANCE', 'balance', `"${balanceText}" is not a valid balance.`));
+      } else
+        errors.push(
+          error('INVALID_BALANCE', 'balance', `"${balanceText}" is not a valid balance.`),
+        );
     }
 
     if (errors.length > 0) return { tx: null, errors };
@@ -213,6 +323,7 @@ export function parseGenericRows(table: RawTable, context: ParseContext): Parsed
       bankReference: cell(row, mapping.reference).slice(0, 120) || null,
       externalReference: cell(row, mapping.externalReference).slice(0, 200) || null,
       counterpartyName: cell(row, mapping.counterparty).slice(0, 200) || null,
+      bankCategory: cell(row, mapping.bankCategory).slice(0, 120) || null,
       status: PENDING_WORDS.has(statusText) ? 'PENDING' : 'COMPLETED',
       balanceAfterMinor,
     };

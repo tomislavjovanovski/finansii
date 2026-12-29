@@ -47,7 +47,11 @@ export function assertSize(buffer: Buffer, limits: ReadLimits): void {
 /** XLSX files are ZIP archives; check the signature before handing anything to a parser. */
 export function assertLooksLikeZip(buffer: Buffer): void {
   if (buffer.length < 22 || buffer.readUInt32LE(0) !== 0x04034b50) {
-    throw fileError(415, 'CONTENT_MISMATCH', 'The file is named .xlsx but is not a valid Excel workbook.');
+    throw fileError(
+      415,
+      'CONTENT_MISMATCH',
+      'The file is named .xlsx but is not a valid Excel workbook.',
+    );
   }
 }
 
@@ -66,11 +70,13 @@ export function assertSafeXlsxArchive(buffer: Buffer): void {
       break;
     }
   }
-  if (eocd === -1) throw fileError(415, 'CONTENT_MISMATCH', 'The Excel file is corrupt or incomplete.');
+  if (eocd === -1)
+    throw fileError(415, 'CONTENT_MISMATCH', 'The Excel file is corrupt or incomplete.');
 
   const entryCount = buffer.readUInt16LE(eocd + 10);
   let offset = buffer.readUInt32LE(eocd + 16);
-  if (entryCount === 0xffff || offset === 0xffffffff) throw unsafe('ZIP64 workbooks are not supported.');
+  if (entryCount === 0xffff || offset === 0xffffffff)
+    throw unsafe('ZIP64 workbooks are not supported.');
   if (entryCount > MAX_ZIP_ENTRIES) throw unsafe('The workbook contains too many internal files.');
 
   const names = new Set<string>();
@@ -88,15 +94,17 @@ export function assertSafeXlsxArchive(buffer: Buffer): void {
     const name = buffer.toString('utf8', offset + 46, offset + 46 + nameLength);
     offset += 46 + nameLength + extraLength + commentLength;
 
-    if (compressed === 0xffffffff || uncompressed === 0xffffffff) throw unsafe('ZIP64 workbooks are not supported.');
+    if (compressed === 0xffffffff || uncompressed === 0xffffffff)
+      throw unsafe('ZIP64 workbooks are not supported.');
     if (name.includes('..') || name.startsWith('/') || name.includes('\\')) {
       throw unsafe('The workbook contains an invalid internal path.');
     }
     const lower = name.toLowerCase();
-    if (lower.includes('vbaproject') || lower.endsWith('.bin') && lower.includes('vba')) {
+    if (lower.includes('vbaproject') || (lower.endsWith('.bin') && lower.includes('vba'))) {
       throw unsafe('Workbooks with macros are not accepted.');
     }
-    if (lower.startsWith('xl/externallinks/')) throw unsafe('Workbooks with external links are not accepted.');
+    if (lower.startsWith('xl/externallinks/'))
+      throw unsafe('Workbooks with external links are not accepted.');
     if (lower.startsWith('xl/embeddings/') || lower.startsWith('xl/activex/')) {
       throw unsafe('Workbooks with embedded objects are not accepted.');
     }
@@ -114,21 +122,28 @@ export function assertSafeXlsxArchive(buffer: Buffer): void {
     throw unsafe('The workbook has a suspicious compression ratio.');
   }
   if (!names.has('[Content_Types].xml') || !names.has('xl/workbook.xml')) {
-    throw fileError(415, 'CONTENT_MISMATCH', 'The file is a ZIP archive but not an Excel workbook.');
+    throw fileError(
+      415,
+      'CONTENT_MISMATCH',
+      'The file is a ZIP archive but not an Excel workbook.',
+    );
   }
 }
 
 /** Header-row detection: first row (within the first 30) that is mostly short text cells. */
 export function locateHeaderRow(grid: readonly string[][], override: number | undefined): number {
   if (override !== undefined) {
-    if (override > grid.length) throw fileError(422, 'HEADER_NOT_FOUND', `The file has no row ${override}.`);
+    if (override > grid.length)
+      throw fileError(422, 'HEADER_NOT_FOUND', `The file has no row ${override}.`);
     return override - 1;
   }
   const limit = Math.min(grid.length, 30);
   for (let i = 0; i < limit; i += 1) {
     const cells = (grid[i] ?? []).map((value) => value.trim()).filter(Boolean);
     if (cells.length < 3) continue;
-    const textual = cells.filter((value) => /\p{L}/u.test(value) && !/^[\d\s.,-]+$/.test(value)).length;
+    const textual = cells.filter(
+      (value) => /\p{L}/u.test(value) && !/^[\d\s.,-]+$/.test(value),
+    ).length;
     if (textual / cells.length >= 0.6) return i;
   }
   throw fileError(

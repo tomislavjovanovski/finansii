@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createTransactionSchema,
   listTransactionsQuerySchema,
+  setCategorySchema,
   updateTransactionSchema,
   uuidSchema,
 } from '@finansii/shared';
@@ -24,7 +25,9 @@ export function transactionsRouter(ctx: AppContext): Router {
   });
 
   router.post('/', requireHousehold, async (req, res) => {
-    res.status(201).json(await service.create(caller(req), parse(createTransactionSchema, req.body)));
+    res
+      .status(201)
+      .json(await service.create(caller(req), parse(createTransactionSchema, req.body)));
   });
 
   router.get('/:id', requireHousehold, async (req, res) => {
@@ -39,6 +42,11 @@ export function transactionsRouter(ctx: AppContext): Router {
   router.delete('/:id', requireHousehold, async (req, res) => {
     await service.remove(caller(req), parse(uuidSchema, req.params['id']));
     res.status(204).end();
+  });
+
+  router.post('/:id/category', requireHousehold, async (req, res) => {
+    const input = parse(setCategorySchema, req.body);
+    res.json(await service.setCategory(caller(req), parse(uuidSchema, req.params['id']), input));
   });
 
   return router;

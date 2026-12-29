@@ -36,6 +36,8 @@ export const importMappingSchema = z
     counterparty: columnIndex.optional(),
     status: columnIndex.optional(),
     balance: columnIndex.optional(),
+    /** Category text supplied by the bank, if the file has one. */
+    bankCategory: columnIndex.optional(),
     dateFormat: dateFormatSchema.default('auto'),
     decimalSeparator: decimalSeparatorSchema.default('auto'),
   })
@@ -141,12 +143,7 @@ export interface ImportRowDto {
   reviewReason: 'REFERENCE_CONFLICT' | 'POSSIBLE_DUPLICATE' | 'PENDING_COMPLETION' | null;
   resolution: ImportResolution | null;
   outcome:
-    | 'IMPORTED'
-    | 'SKIPPED_DUPLICATE'
-    | 'SKIPPED_BY_USER'
-    | 'UPDATED_EXISTING'
-    | 'INVALID'
-    | null;
+    'IMPORTED' | 'SKIPPED_DUPLICATE' | 'SKIPPED_BY_USER' | 'UPDATED_EXISTING' | 'INVALID' | null;
   parsed: ImportParsedRowDto | null;
   errors: ImportRowErrorDto[];
   matchedTransactionId: string | null;

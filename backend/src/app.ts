@@ -9,11 +9,15 @@ import { sessionMiddleware } from './middleware/session';
 import { accountsRouter } from './modules/accounts/accounts.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { banksRouter } from './modules/banks/banks.routes';
+import { categoriesRouter } from './modules/categories/categories.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { householdsRouter } from './modules/households/households.routes';
 import { importsRouter } from './modules/imports/imports.routes';
 import { membersRouter } from './modules/members/members.routes';
+import { merchantsRouter } from './modules/merchants/merchants.routes';
+import { rulesRouter } from './modules/rules/rules.routes';
 import { transactionsRouter } from './modules/transactions/transactions.routes';
+import { transfersRouter } from './modules/transfers/transfers.routes';
 import { createErrorHandler, notFoundHandler } from './shared/errorHandler';
 import type { AppContext } from './types';
 
@@ -66,6 +70,10 @@ export function createApp(ctx: AppContext): Express {
   api.use('/accounts', accountsRouter(ctx));
   api.use('/transactions', transactionsRouter(ctx));
   api.use('/imports', importsRouter(ctx, limiters));
+  api.use('/categories', categoriesRouter(ctx));
+  api.use('/merchants', merchantsRouter(ctx));
+  api.use('/rules', rulesRouter(ctx));
+  api.use('/transfers', transfersRouter(ctx));
   api.use(notFoundHandler);
 
   app.use('/api/v1', api);

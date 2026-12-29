@@ -59,6 +59,11 @@ export const ModelName = {
   Bank: 'Bank',
   BankAccount: 'BankAccount',
   Transaction: 'Transaction',
+  Category: 'Category',
+  Merchant: 'Merchant',
+  MerchantAlias: 'MerchantAlias',
+  CategorizationRule: 'CategorizationRule',
+  TransferLink: 'TransferLink',
   ImportBatch: 'ImportBatch',
   ImportRow: 'ImportRow',
   AuditLog: 'AuditLog'
@@ -205,12 +210,101 @@ export const TransactionScalarFieldEnum = {
   fingerprintSeq: 'fingerprintSeq',
   source: 'source',
   notes: 'notes',
+  bankCategory: 'bankCategory',
+  categoryId: 'categoryId',
+  merchantId: 'merchantId',
+  categorySource: 'categorySource',
+  categorizationRuleId: 'categorizationRuleId',
+  categoryConfidence: 'categoryConfidence',
+  categoryExplanation: 'categoryExplanation',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
 } as const
 
 export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[keyof typeof TransactionScalarFieldEnum]
+
+
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  parentId: 'parentId',
+  name: 'name',
+  kind: 'kind',
+  isSystem: 'isSystem',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const MerchantScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  name: 'name',
+  normalizedName: 'normalizedName',
+  defaultCategoryId: 'defaultCategoryId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type MerchantScalarFieldEnum = (typeof MerchantScalarFieldEnum)[keyof typeof MerchantScalarFieldEnum]
+
+
+export const MerchantAliasScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  merchantId: 'merchantId',
+  alias: 'alias',
+  normalizedAlias: 'normalizedAlias',
+  createdAt: 'createdAt'
+} as const
+
+export type MerchantAliasScalarFieldEnum = (typeof MerchantAliasScalarFieldEnum)[keyof typeof MerchantAliasScalarFieldEnum]
+
+
+export const CategorizationRuleScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  name: 'name',
+  matchField: 'matchField',
+  matchType: 'matchType',
+  pattern: 'pattern',
+  normalizedPattern: 'normalizedPattern',
+  direction: 'direction',
+  categoryId: 'categoryId',
+  merchantId: 'merchantId',
+  priority: 'priority',
+  confidence: 'confidence',
+  isActive: 'isActive',
+  createdByMemberId: 'createdByMemberId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CategorizationRuleScalarFieldEnum = (typeof CategorizationRuleScalarFieldEnum)[keyof typeof CategorizationRuleScalarFieldEnum]
+
+
+export const TransferLinkScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  fromTransactionId: 'fromTransactionId',
+  toTransactionId: 'toTransactionId',
+  status: 'status',
+  confidence: 'confidence',
+  reason: 'reason',
+  fromPreviousType: 'fromPreviousType',
+  toPreviousType: 'toPreviousType',
+  createdByMemberId: 'createdByMemberId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TransferLinkScalarFieldEnum = (typeof TransferLinkScalarFieldEnum)[keyof typeof TransferLinkScalarFieldEnum]
 
 
 export const ImportBatchScalarFieldEnum = {

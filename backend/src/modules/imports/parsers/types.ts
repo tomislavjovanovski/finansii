@@ -1,9 +1,4 @@
-import type {
-  Currency,
-  ImportFormat,
-  ImportMapping,
-  ImportRowErrorDto,
-} from '@finansii/shared';
+import type { Currency, ImportFormat, ImportMapping, ImportRowErrorDto } from '@finansii/shared';
 import type { NormalizedImportTx } from '../domain/dedupe';
 
 /** A spreadsheet or CSV reduced to strings: the common input of every parser. */

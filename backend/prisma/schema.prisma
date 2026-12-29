@@ -79,6 +79,10 @@ model Household {
   transactions  Transaction[]
   importBatches ImportBatch[]
   importRows    ImportRow[]
+  categories    Category[]
+  merchants     Merchant[]
+  rules         CategorizationRule[]
+  transfers     TransferLink[]
 }
 
 model HouseholdMember {
@@ -226,47 +230,219 @@ enum ImportRowOutcome {
 /// Signed amount: positive = money in, negative = money out. Original bank data is never overwritten;
 /// the unmodified source cells live in ImportRow.raw.
 model Transaction {
-  id                  String               @id @default(uuid(7)) @db.Uuid
-  householdId         String               @db.Uuid
-  accountId           String               @db.Uuid
-  importBatchId       String?              @db.Uuid
-  type                TransactionType
-  status              TransactionStatus    @default(COMPLETED)
-  direction           TransactionDirection
-  amount              Decimal              @db.Decimal(19, 4)
+  id                   String               @id @default(uuid(7)) @db.Uuid
+  householdId          String               @db.Uuid
+  accountId            String               @db.Uuid
+  importBatchId        String?              @db.Uuid
+  type                 TransactionType
+  status               TransactionStatus    @default(COMPLETED)
+  direction            TransactionDirection
+  amount               Decimal              @db.Decimal(19, 4)
   /// Always equals the account currency (enforced by the import pipeline); no silent conversion.
-  currency            String               @db.Char(3)
-  transactionDate     DateTime             @db.Date
-  bookingDate         DateTime?            @db.Date
+  currency             String               @db.Char(3)
+  transactionDate      DateTime             @db.Date
+  bookingDate          DateTime?            @db.Date
   /// Display description (user-editable).
-  description         String               @db.VarChar(500)
+  description          String               @db.VarChar(500)
   /// Exactly as received from the bank (or entered manually); never edited.
-  originalDescription String               @db.VarChar(1000)
-  counterpartyName    String?              @db.VarChar(200)
+  originalDescription  String               @db.VarChar(1000)
+  counterpartyName     String?              @db.VarChar(200)
   /// Stable bank/provider transaction id, when the bank supplies one.
-  bankReference       String?              @db.VarChar(120)
+  bankReference        String?              @db.VarChar(120)
   /// Any other external reference (payment reference number etc.).
-  externalReference   String?              @db.VarChar(200)
-  balanceAfter        Decimal?             @db.Decimal(19, 4)
+  externalReference    String?              @db.VarChar(200)
+  balanceAfter         Decimal?             @db.Decimal(19, 4)
   /// SHA-256 over identifying fields (see docs/IMPORT_ENGINE.md); fingerprintSeq distinguishes identical rows.
-  fingerprint         String               @db.Char(64)
-  fingerprintSeq      Int                  @default(1)
-  source              TransactionSource
-  notes               String?              @db.VarChar(1000)
-  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
-  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
-  deletedAt           DateTime?            @db.Timestamptz(3)
+  fingerprint          String               @db.Char(64)
+  fingerprintSeq       Int                  @default(1)
+  source               TransactionSource
+  notes                String?              @db.VarChar(1000)
+  /// Category as classified by the bank (free text from the file), kept verbatim.
+  bankCategory         String?              @db.VarChar(100)
+  categoryId           String?              @db.Uuid
+  merchantId           String?              @db.Uuid
+  categorySource       CategorySource       @default(UNCATEGORIZED)
+  categorizationRuleId String?              @db.Uuid
+  /// 0-100. Automatic categories below the review threshold stay in the review queue.
+  categoryConfidence   Int?                 @db.SmallInt
+  /// Why the category was chosen (rule name, merchant default, bank category).
+  categoryExplanation  String?              @db.VarChar(200)
+  createdAt            DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime             @updatedAt @db.Timestamptz(3)
+  deletedAt            DateTime?            @db.Timestamptz(3)
 
-  household   Household    @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  household    Household           @relation(fields: [householdId], references: [id], onDelete: Restrict)
   /// Composite FK: the account must belong to the same household.
-  account     BankAccount  @relation(fields: [accountId, householdId], references: [id, householdId], onDelete: Restrict)
-  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
-  importRows  ImportRow[]
+  account      BankAccount         @relation(fields: [accountId, householdId], references: [id, householdId], onDelete: Restrict)
+  importBatch  ImportBatch?        @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  importRows   ImportRow[]
+  category     Category?           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  merchant     Merchant?           @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  rule         CategorizationRule? @relation(fields: [categorizationRuleId], references: [id], onDelete: SetNull)
+  transferFrom TransferLink[]      @relation("TransferFrom")
+  transferTo   TransferLink[]      @relation("TransferTo")
 
+  /// Target of composite foreign keys (transfer links must stay inside one household).
+  @@unique([id, householdId])
   @@index([householdId, transactionDate(sort: Desc), id])
   @@index([accountId, transactionDate(sort: Desc)])
   @@index([accountId, amount, transactionDate])
   @@index([importBatchId])
+  @@index([householdId, categoryId, transactionDate])
+  @@index([householdId, merchantId])
+}
+
+enum CategoryKind {
+  INCOME
+  EXPENSE
+  SAVINGS
+}
+
+enum CategorySource {
+  UNCATEGORIZED
+  BANK
+  RULE
+  MANUAL
+}
+
+enum RuleMatchField {
+  DESCRIPTION
+  MERCHANT
+  COUNTERPARTY
+  REFERENCE
+  ANY
+}
+
+enum RuleMatchType {
+  CONTAINS
+  EQUALS
+  STARTS_WITH
+}
+
+enum RuleDirection {
+  ANY
+  INFLOW
+  OUTFLOW
+}
+
+enum TransferStatus {
+  SUGGESTED
+  CONFIRMED
+  REJECTED
+}
+
+/// Two levels at most (parent -> child); enforced in the service.
+model Category {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  householdId String       @db.Uuid
+  parentId    String?      @db.Uuid
+  name        String       @db.VarChar(80)
+  kind        CategoryKind
+  /// Seeded default; still editable.
+  isSystem    Boolean      @default(false)
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime?    @db.Timestamptz(3)
+
+  household    Household            @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  parent       Category?            @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Category[]           @relation("CategoryTree")
+  transactions Transaction[]
+  merchants    Merchant[]
+  rules        CategorizationRule[]
+
+  @@unique([id, householdId])
+  @@index([householdId, parentId])
+}
+
+model Merchant {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  householdId       String    @db.Uuid
+  name              String    @db.VarChar(120)
+  /// Folded lowercase ASCII form used for matching and uniqueness.
+  normalizedName    String    @db.VarChar(120)
+  defaultCategoryId String?   @db.Uuid
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt         DateTime? @db.Timestamptz(3)
+
+  household       Household            @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  defaultCategory Category?            @relation(fields: [defaultCategoryId], references: [id], onDelete: Restrict)
+  aliases         MerchantAlias[]
+  transactions    Transaction[]
+  rules           CategorizationRule[]
+
+  @@unique([id, householdId])
+  @@index([householdId])
+}
+
+model MerchantAlias {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  householdId     String   @db.Uuid
+  merchantId      String   @db.Uuid
+  alias           String   @db.VarChar(120)
+  normalizedAlias String   @db.VarChar(120)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  merchant Merchant @relation(fields: [merchantId, householdId], references: [id, householdId], onDelete: Cascade)
+
+  @@unique([householdId, normalizedAlias])
+  @@index([merchantId])
+}
+
+/// One text condition plus an optional direction filter. Evaluated in ascending `priority` order.
+model CategorizationRule {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  householdId       String         @db.Uuid
+  name              String         @db.VarChar(100)
+  matchField        RuleMatchField
+  matchType         RuleMatchType
+  /// As entered by the user.
+  pattern           String         @db.VarChar(200)
+  /// Folded form used for matching.
+  normalizedPattern String         @db.VarChar(200)
+  direction         RuleDirection  @default(ANY)
+  categoryId        String         @db.Uuid
+  merchantId        String?        @db.Uuid
+  priority          Int            @default(100)
+  confidence        Int            @default(90) @db.SmallInt
+  isActive          Boolean        @default(true)
+  createdByMemberId String?        @db.Uuid
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime       @updatedAt @db.Timestamptz(3)
+
+  household    Household     @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  merchant     Merchant?     @relation(fields: [merchantId], references: [id], onDelete: SetNull)
+  transactions Transaction[]
+
+  @@index([householdId, isActive, priority])
+}
+
+/// Links the two sides of a transfer between the household's own accounts. Original transactions are
+/// never changed beyond their type; unlinking restores the previous types.
+model TransferLink {
+  id                String          @id @default(uuid(7)) @db.Uuid
+  householdId       String          @db.Uuid
+  /// The outflow (negative) side.
+  fromTransactionId String          @db.Uuid
+  /// The inflow (positive) side.
+  toTransactionId   String          @db.Uuid
+  status            TransferStatus
+  confidence        Int             @db.SmallInt
+  reason            String          @db.VarChar(200)
+  fromPreviousType  TransactionType
+  toPreviousType    TransactionType
+  createdByMemberId String?         @db.Uuid
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(3)
+
+  household Household   @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  from      Transaction @relation("TransferFrom", fields: [fromTransactionId, householdId], references: [id, householdId], onDelete: Restrict)
+  to        Transaction @relation("TransferTo", fields: [toTransactionId, householdId], references: [id, householdId], onDelete: Restrict)
+
+  @@index([householdId, status])
 }
 
 model ImportBatch {

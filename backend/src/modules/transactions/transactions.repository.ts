@@ -1,8 +1,21 @@
 import type { Prisma, PrismaClient } from '../../db';
 import { visibleAccountsWhere } from '../accounts/visibility';
 
-const include = { account: { select: { id: true, name: true } } } satisfies Prisma.TransactionInclude;
-export type TransactionRecord = Prisma.TransactionGetPayload<{ include: typeof include }>;
+const liveTransfer = {
+  status: { in: ['SUGGESTED', 'CONFIRMED'] },
+} satisfies Prisma.TransferLinkWhereInput;
+
+export const transactionInclude = {
+  account: { select: { id: true, name: true } },
+  category: { include: { parent: { select: { name: true } } } },
+  merchant: { select: { id: true, name: true } },
+  transferFrom: { where: liveTransfer, select: { id: true, status: true, toTransactionId: true } },
+  transferTo: { where: liveTransfer, select: { id: true, status: true, fromTransactionId: true } },
+} satisfies Prisma.TransactionInclude;
+const include = transactionInclude;
+export type TransactionRecord = Prisma.TransactionGetPayload<{
+  include: typeof transactionInclude;
+}>;
 
 /** Every method requires the household and the viewing member: other households and PRIVATE accounts of other members are unreachable. */
 export class TransactionsRepository {

@@ -28,7 +28,9 @@ const mapping = (overrides: Partial<ImportMapping> = {}): ImportMapping =>
 
 describe('suggestGenericMapping', () => {
   it('recognises English headers', () => {
-    expect(suggestGenericMapping(['Date', 'Description', 'Amount', 'Currency', 'Reference', 'Balance'])).toEqual({
+    expect(
+      suggestGenericMapping(['Date', 'Description', 'Amount', 'Currency', 'Reference', 'Balance']),
+    ).toEqual({
       date: 0,
       description: 1,
       amount: 2,
@@ -40,7 +42,11 @@ describe('suggestGenericMapping', () => {
 
   it('recognises Latin and Cyrillic Macedonian headers', () => {
     expect(suggestGenericMapping(['Датум', 'Опис', 'Износ', 'Валута']).date).toBe(0);
-    expect(suggestGenericMapping(['Datum', 'Opis', 'Iznos'])).toMatchObject({ date: 0, description: 1, amount: 2 });
+    expect(suggestGenericMapping(['Datum', 'Opis', 'Iznos'])).toMatchObject({
+      date: 0,
+      description: 1,
+      amount: 2,
+    });
   });
 
   it('prefers a debit/credit pair over a single amount column', () => {
@@ -49,7 +55,9 @@ describe('suggestGenericMapping', () => {
   });
 
   it('separates booking date from transaction date and never reuses a column', () => {
-    expect(suggestGenericMapping(['Booking date', 'Transaction date', 'Description', 'Amount'])).toMatchObject({
+    expect(
+      suggestGenericMapping(['Booking date', 'Transaction date', 'Description', 'Amount']),
+    ).toMatchObject({
       bookingDate: 0,
       date: 1,
     });
@@ -96,7 +104,10 @@ describe('generic parser: rows', () => {
 
   it('rejects zero amounts and amounts with too many decimals for the currency', () => {
     expect(parse([['01.01.2026', 'x', '0,00', '', '']])[0]?.errors[0]?.code).toBe('ZERO_AMOUNT');
-    expect(parse([['01.01.2026', 'x', '10,123', '', '']], mapping({ decimalSeparator: ',' }))[0]?.errors[0]?.code).toBe('TOO_MANY_DECIMALS');
+    expect(
+      parse([['01.01.2026', 'x', '10,123', '', '']], mapping({ decimalSeparator: ',' }))[0]
+        ?.errors[0]?.code,
+    ).toBe('TOO_MANY_DECIMALS');
   });
 
   it('infers the file-wide decimal separator, so "1,234" is never silently read as 1234', () => {
@@ -112,30 +123,46 @@ describe('generic parser: rows', () => {
   it('asks the user when separators are ambiguous', () => {
     const [row] = parse([['01.01.2026', 'a', '1,234', '', '']]);
     expect(row?.errors[0]?.code).toBe('AMBIGUOUS_AMOUNT');
-    const [resolved] = parse([['01.01.2026', 'a', '1,234', '', '']], mapping({ decimalSeparator: '.' }));
+    const [resolved] = parse(
+      [['01.01.2026', 'a', '1,234', '', '']],
+      mapping({ decimalSeparator: '.' }),
+    );
     expect(resolved?.tx?.amount).toBe('1234');
   });
 
   it('never converts currencies: a mismatching or unknown currency invalidates the row', () => {
     const m = mapping({ currency: 3 });
-    expect(parse([['01.01.2026', 'x', '5.00', 'EUR', '']], m)[0]?.errors[0]?.code).toBe('CURRENCY_MISMATCH');
-    expect(parse([['01.01.2026', 'x', '5.00', 'XXX', '']], m)[0]?.errors[0]?.code).toBe('UNSUPPORTED_CURRENCY');
+    expect(parse([['01.01.2026', 'x', '5.00', 'EUR', '']], m)[0]?.errors[0]?.code).toBe(
+      'CURRENCY_MISMATCH',
+    );
+    expect(parse([['01.01.2026', 'x', '5.00', 'XXX', '']], m)[0]?.errors[0]?.code).toBe(
+      'UNSUPPORTED_CURRENCY',
+    );
     expect(parse([['01.01.2026', 'x', '5.00', 'eur', '']], m, 'EUR')[0]?.tx?.currency).toBe('EUR');
   });
 
   it('handles separate debit and credit columns', () => {
-    const t = table(['Date', 'Desc', 'Debit', 'Credit'], [
-      ['01.01.2026', 'rent', '500,00', ''],
-      ['02.01.2026', 'salary', '', '1.500,00'],
-      ['03.01.2026', 'weird', '5,00', '5,00'],
-      ['04.01.2026', 'empty', '', ''],
-      ['05.01.2026', 'negative debit', '-20,00', ''],
-    ]);
+    const t = table(
+      ['Date', 'Desc', 'Debit', 'Credit'],
+      [
+        ['01.01.2026', 'rent', '500,00', ''],
+        ['02.01.2026', 'salary', '', '1.500,00'],
+        ['03.01.2026', 'weird', '5,00', '5,00'],
+        ['04.01.2026', 'empty', '', ''],
+        ['05.01.2026', 'negative debit', '-20,00', ''],
+      ],
+    );
     const rows = genericParser.parseRows(t, {
       accountCurrency: 'MKD',
       mapping: importMappingSchema.parse({ date: 0, description: 1, debit: 2, credit: 3 }),
     });
-    expect(rows.map((r) => r.tx?.amount ?? r.errors[0]?.code)).toEqual(['-500.00', '1500.00', 'AMBIGUOUS_SIGN', 'MISSING_AMOUNT', '-20.00']);
+    expect(rows.map((r) => r.tx?.amount ?? r.errors[0]?.code)).toEqual([
+      '-500.00',
+      '1500.00',
+      'AMBIGUOUS_SIGN',
+      'MISSING_AMOUNT',
+      '-20.00',
+    ]);
   });
 
   it('reads pending status words and keeps references', () => {
@@ -156,7 +183,10 @@ describe('parser registry and the NLB adapter', () => {
   it('lists the generic parser as validated and NLB as NOT validated', () => {
     const parsers = listParsers();
     expect(parsers.find((p) => p.key === 'generic')?.validated).toBe(true);
-    expect(parsers.find((p) => p.key === 'nlb-mk')).toMatchObject({ validated: false, bankCode: 'NLB_MK' });
+    expect(parsers.find((p) => p.key === 'nlb-mk')).toMatchObject({
+      validated: false,
+      bankCode: 'NLB_MK',
+    });
   });
 
   it('refuses to use an unvalidated parser to import real data', () => {
@@ -172,7 +202,11 @@ describe('end to end through the readers', () => {
       ['01.02.2026', 'SALARY', '60000', 'MKD', 'R2'],
     ]);
     const fromCsv = await readUploadedFile({ buffer: csv(rows), filename: 'a.csv', limits });
-    const fromXlsx = await readUploadedFile({ buffer: await xlsx(rows), filename: 'a.xlsx', limits });
+    const fromXlsx = await readUploadedFile({
+      buffer: await xlsx(rows),
+      filename: 'a.xlsx',
+      limits,
+    });
     expect(fromXlsx.table.rows).toEqual(fromCsv.table.rows);
     expect(fromXlsx.table.headers).toEqual(fromCsv.table.headers);
     expect(fromXlsx.table.sheetName).toBe('Statement');

@@ -21,9 +21,9 @@ test.describe('application shell', () => {
     await page.getByRole('button', { name: 'Open navigation' }).click();
     await page
       .getByRole('dialog')
-      .getByRole('link', { name: /Import Center/ })
+      .getByRole('link', { name: /Analytics/ })
       .click();
-    await expect(page.getByRole('heading', { name: 'Import Center' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Analytics' })).toBeVisible();
     await expect(page.getByText('This module is not built yet')).toBeVisible();
 
     // No horizontal overflow on a phone viewport

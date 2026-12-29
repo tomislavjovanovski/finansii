@@ -405,6 +405,11 @@ export const ModelName = {
   Bank: 'Bank',
   BankAccount: 'BankAccount',
   Transaction: 'Transaction',
+  Category: 'Category',
+  Merchant: 'Merchant',
+  MerchantAlias: 'MerchantAlias',
+  CategorizationRule: 'CategorizationRule',
+  TransferLink: 'TransferLink',
   ImportBatch: 'ImportBatch',
   ImportRow: 'ImportRow',
   AuditLog: 'AuditLog'
@@ -423,7 +428,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "household" | "householdMember" | "householdInvitation" | "bank" | "bankAccount" | "transaction" | "importBatch" | "importRow" | "auditLog"
+    modelProps: "user" | "session" | "household" | "householdMember" | "householdInvitation" | "bank" | "bankAccount" | "transaction" | "category" | "merchant" | "merchantAlias" | "categorizationRule" | "transferLink" | "importBatch" | "importRow" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1019,6 +1024,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Category: {
+      payload: Prisma.$CategoryPayload<ExtArgs>
+      fields: Prisma.CategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.CategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>
+        }
+        findMany: {
+          args: Prisma.CategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>[]
+        }
+        create: {
+          args: Prisma.CategoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>
+        }
+        createMany: {
+          args: Prisma.CategoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CategoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>[]
+        }
+        delete: {
+          args: Prisma.CategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>
+        }
+        update: {
+          args: Prisma.CategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.CategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.CategoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>
+        }
+        aggregate: {
+          args: Prisma.CategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCategory>
+        }
+        groupBy: {
+          args: Prisma.CategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    Merchant: {
+      payload: Prisma.$MerchantPayload<ExtArgs>
+      fields: Prisma.MerchantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MerchantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MerchantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>
+        }
+        findFirst: {
+          args: Prisma.MerchantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MerchantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>
+        }
+        findMany: {
+          args: Prisma.MerchantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>[]
+        }
+        create: {
+          args: Prisma.MerchantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>
+        }
+        createMany: {
+          args: Prisma.MerchantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MerchantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>[]
+        }
+        delete: {
+          args: Prisma.MerchantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>
+        }
+        update: {
+          args: Prisma.MerchantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>
+        }
+        deleteMany: {
+          args: Prisma.MerchantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MerchantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MerchantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>[]
+        }
+        upsert: {
+          args: Prisma.MerchantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantPayload>
+        }
+        aggregate: {
+          args: Prisma.MerchantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMerchant>
+        }
+        groupBy: {
+          args: Prisma.MerchantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MerchantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MerchantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MerchantCountAggregateOutputType> | number
+        }
+      }
+    }
+    MerchantAlias: {
+      payload: Prisma.$MerchantAliasPayload<ExtArgs>
+      fields: Prisma.MerchantAliasFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MerchantAliasFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MerchantAliasFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>
+        }
+        findFirst: {
+          args: Prisma.MerchantAliasFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MerchantAliasFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>
+        }
+        findMany: {
+          args: Prisma.MerchantAliasFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>[]
+        }
+        create: {
+          args: Prisma.MerchantAliasCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>
+        }
+        createMany: {
+          args: Prisma.MerchantAliasCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MerchantAliasCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>[]
+        }
+        delete: {
+          args: Prisma.MerchantAliasDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>
+        }
+        update: {
+          args: Prisma.MerchantAliasUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>
+        }
+        deleteMany: {
+          args: Prisma.MerchantAliasDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MerchantAliasUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MerchantAliasUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>[]
+        }
+        upsert: {
+          args: Prisma.MerchantAliasUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantAliasPayload>
+        }
+        aggregate: {
+          args: Prisma.MerchantAliasAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMerchantAlias>
+        }
+        groupBy: {
+          args: Prisma.MerchantAliasGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MerchantAliasGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MerchantAliasCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MerchantAliasCountAggregateOutputType> | number
+        }
+      }
+    }
+    CategorizationRule: {
+      payload: Prisma.$CategorizationRulePayload<ExtArgs>
+      fields: Prisma.CategorizationRuleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CategorizationRuleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CategorizationRuleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>
+        }
+        findFirst: {
+          args: Prisma.CategorizationRuleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CategorizationRuleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>
+        }
+        findMany: {
+          args: Prisma.CategorizationRuleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>[]
+        }
+        create: {
+          args: Prisma.CategorizationRuleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>
+        }
+        createMany: {
+          args: Prisma.CategorizationRuleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CategorizationRuleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>[]
+        }
+        delete: {
+          args: Prisma.CategorizationRuleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>
+        }
+        update: {
+          args: Prisma.CategorizationRuleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>
+        }
+        deleteMany: {
+          args: Prisma.CategorizationRuleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CategorizationRuleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CategorizationRuleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>[]
+        }
+        upsert: {
+          args: Prisma.CategorizationRuleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategorizationRulePayload>
+        }
+        aggregate: {
+          args: Prisma.CategorizationRuleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCategorizationRule>
+        }
+        groupBy: {
+          args: Prisma.CategorizationRuleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CategorizationRuleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CategorizationRuleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CategorizationRuleCountAggregateOutputType> | number
+        }
+      }
+    }
+    TransferLink: {
+      payload: Prisma.$TransferLinkPayload<ExtArgs>
+      fields: Prisma.TransferLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TransferLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TransferLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.TransferLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TransferLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>
+        }
+        findMany: {
+          args: Prisma.TransferLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>[]
+        }
+        create: {
+          args: Prisma.TransferLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>
+        }
+        createMany: {
+          args: Prisma.TransferLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TransferLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.TransferLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>
+        }
+        update: {
+          args: Prisma.TransferLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.TransferLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TransferLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TransferLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.TransferLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransferLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.TransferLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTransferLink>
+        }
+        groupBy: {
+          args: Prisma.TransferLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TransferLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TransferLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TransferLinkCountAggregateOutputType> | number
+        }
+      }
+    }
     ImportBatch: {
       payload: Prisma.$ImportBatchPayload<ExtArgs>
       fields: Prisma.ImportBatchFieldRefs
@@ -1405,12 +1780,101 @@ export const TransactionScalarFieldEnum = {
   fingerprintSeq: 'fingerprintSeq',
   source: 'source',
   notes: 'notes',
+  bankCategory: 'bankCategory',
+  categoryId: 'categoryId',
+  merchantId: 'merchantId',
+  categorySource: 'categorySource',
+  categorizationRuleId: 'categorizationRuleId',
+  categoryConfidence: 'categoryConfidence',
+  categoryExplanation: 'categoryExplanation',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
 } as const
 
 export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[keyof typeof TransactionScalarFieldEnum]
+
+
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  parentId: 'parentId',
+  name: 'name',
+  kind: 'kind',
+  isSystem: 'isSystem',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const MerchantScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  name: 'name',
+  normalizedName: 'normalizedName',
+  defaultCategoryId: 'defaultCategoryId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type MerchantScalarFieldEnum = (typeof MerchantScalarFieldEnum)[keyof typeof MerchantScalarFieldEnum]
+
+
+export const MerchantAliasScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  merchantId: 'merchantId',
+  alias: 'alias',
+  normalizedAlias: 'normalizedAlias',
+  createdAt: 'createdAt'
+} as const
+
+export type MerchantAliasScalarFieldEnum = (typeof MerchantAliasScalarFieldEnum)[keyof typeof MerchantAliasScalarFieldEnum]
+
+
+export const CategorizationRuleScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  name: 'name',
+  matchField: 'matchField',
+  matchType: 'matchType',
+  pattern: 'pattern',
+  normalizedPattern: 'normalizedPattern',
+  direction: 'direction',
+  categoryId: 'categoryId',
+  merchantId: 'merchantId',
+  priority: 'priority',
+  confidence: 'confidence',
+  isActive: 'isActive',
+  createdByMemberId: 'createdByMemberId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CategorizationRuleScalarFieldEnum = (typeof CategorizationRuleScalarFieldEnum)[keyof typeof CategorizationRuleScalarFieldEnum]
+
+
+export const TransferLinkScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  fromTransactionId: 'fromTransactionId',
+  toTransactionId: 'toTransactionId',
+  status: 'status',
+  confidence: 'confidence',
+  reason: 'reason',
+  fromPreviousType: 'fromPreviousType',
+  toPreviousType: 'toPreviousType',
+  createdByMemberId: 'createdByMemberId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TransferLinkScalarFieldEnum = (typeof TransferLinkScalarFieldEnum)[keyof typeof TransferLinkScalarFieldEnum]
 
 
 export const ImportBatchScalarFieldEnum = {
@@ -1701,6 +2165,90 @@ export type ListEnumTransactionSourceFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'CategorySource'
+ */
+export type EnumCategorySourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CategorySource'>
+    
+
+
+/**
+ * Reference to a field of type 'CategorySource[]'
+ */
+export type ListEnumCategorySourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CategorySource[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CategoryKind'
+ */
+export type EnumCategoryKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CategoryKind'>
+    
+
+
+/**
+ * Reference to a field of type 'CategoryKind[]'
+ */
+export type ListEnumCategoryKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CategoryKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RuleMatchField'
+ */
+export type EnumRuleMatchFieldFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RuleMatchField'>
+    
+
+
+/**
+ * Reference to a field of type 'RuleMatchField[]'
+ */
+export type ListEnumRuleMatchFieldFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RuleMatchField[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RuleMatchType'
+ */
+export type EnumRuleMatchTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RuleMatchType'>
+    
+
+
+/**
+ * Reference to a field of type 'RuleMatchType[]'
+ */
+export type ListEnumRuleMatchTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RuleMatchType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RuleDirection'
+ */
+export type EnumRuleDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RuleDirection'>
+    
+
+
+/**
+ * Reference to a field of type 'RuleDirection[]'
+ */
+export type ListEnumRuleDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RuleDirection[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TransferStatus'
+ */
+export type EnumTransferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TransferStatus[]'
+ */
+export type ListEnumTransferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'ImportBatchStatus'
  */
 export type EnumImportBatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ImportBatchStatus'>
@@ -1956,6 +2504,11 @@ export type GlobalOmitConfig = {
   bank?: Prisma.BankOmit
   bankAccount?: Prisma.BankAccountOmit
   transaction?: Prisma.TransactionOmit
+  category?: Prisma.CategoryOmit
+  merchant?: Prisma.MerchantOmit
+  merchantAlias?: Prisma.MerchantAliasOmit
+  categorizationRule?: Prisma.CategorizationRuleOmit
+  transferLink?: Prisma.TransferLinkOmit
   importBatch?: Prisma.ImportBatchOmit
   importRow?: Prisma.ImportRowOmit
   auditLog?: Prisma.AuditLogOmit

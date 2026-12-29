@@ -13,6 +13,11 @@ export const transactionStatusSchema = z.enum(TRANSACTION_STATUSES);
 export type TransactionDirection = 'INFLOW' | 'OUTFLOW';
 export type TransactionSource = 'MANUAL' | 'IMPORT';
 
+const booleanFlag = z
+  .enum(['true', 'false'])
+  .transform((value) => value === 'true')
+  .optional();
+
 export const listTransactionsQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(200).default(50),
@@ -27,6 +32,11 @@ export const listTransactionsQuerySchema = z.strictObject({
   q: z.string().trim().min(1).max(100).optional(),
   minAmount: decimalAmountSchema.optional(),
   maxAmount: decimalAmountSchema.optional(),
+  categoryId: uuidSchema.optional(),
+  merchantId: uuidSchema.optional(),
+  /** Transactions without a category, or categorized automatically with low confidence. */
+  needsReview: booleanFlag,
+  uncategorized: booleanFlag,
 });
 export type ListTransactionsQuery = z.infer<typeof listTransactionsQuerySchema>;
 
@@ -70,6 +80,20 @@ export interface TransactionDto {
   externalReference: string | null;
   source: TransactionSource;
   importBatchId: string | null;
+  category: { id: string; name: string; parentName: string | null } | null;
+  merchant: { id: string; name: string } | null;
+  categorySource: 'UNCATEGORIZED' | 'BANK' | 'RULE' | 'MANUAL';
+  /** 0-100; null when uncategorized. */
+  categoryConfidence: number | null;
+  /** Human-readable reason for the automatic category, e.g. the rule that matched. */
+  categoryExplanation: string | null;
+  bankCategory: string | null;
+  /** Set when this transaction is one side of an internal transfer. */
+  transfer: {
+    id: string;
+    status: 'SUGGESTED' | 'CONFIRMED';
+    counterpartTransactionId: string;
+  } | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;

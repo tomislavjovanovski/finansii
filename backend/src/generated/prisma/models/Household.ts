@@ -213,6 +213,10 @@ export type HouseholdWhereInput = {
   transactions?: Prisma.TransactionListRelationFilter
   importBatches?: Prisma.ImportBatchListRelationFilter
   importRows?: Prisma.ImportRowListRelationFilter
+  categories?: Prisma.CategoryListRelationFilter
+  merchants?: Prisma.MerchantListRelationFilter
+  rules?: Prisma.CategorizationRuleListRelationFilter
+  transfers?: Prisma.TransferLinkListRelationFilter
 }
 
 export type HouseholdOrderByWithRelationInput = {
@@ -231,6 +235,10 @@ export type HouseholdOrderByWithRelationInput = {
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
   importBatches?: Prisma.ImportBatchOrderByRelationAggregateInput
   importRows?: Prisma.ImportRowOrderByRelationAggregateInput
+  categories?: Prisma.CategoryOrderByRelationAggregateInput
+  merchants?: Prisma.MerchantOrderByRelationAggregateInput
+  rules?: Prisma.CategorizationRuleOrderByRelationAggregateInput
+  transfers?: Prisma.TransferLinkOrderByRelationAggregateInput
 }
 
 export type HouseholdWhereUniqueInput = Prisma.AtLeast<{
@@ -252,6 +260,10 @@ export type HouseholdWhereUniqueInput = Prisma.AtLeast<{
   transactions?: Prisma.TransactionListRelationFilter
   importBatches?: Prisma.ImportBatchListRelationFilter
   importRows?: Prisma.ImportRowListRelationFilter
+  categories?: Prisma.CategoryListRelationFilter
+  merchants?: Prisma.MerchantListRelationFilter
+  rules?: Prisma.CategorizationRuleListRelationFilter
+  transfers?: Prisma.TransferLinkListRelationFilter
 }, "id">
 
 export type HouseholdOrderByWithAggregationInput = {
@@ -298,6 +310,10 @@ export type HouseholdCreateInput = {
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUncheckedCreateInput = {
@@ -316,6 +332,10 @@ export type HouseholdUncheckedCreateInput = {
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUpdateInput = {
@@ -334,6 +354,10 @@ export type HouseholdUpdateInput = {
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdUncheckedUpdateInput = {
@@ -352,6 +376,10 @@ export type HouseholdUncheckedUpdateInput = {
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdCreateManyInput = {
@@ -502,6 +530,62 @@ export type HouseholdUpdateOneRequiredWithoutTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.HouseholdUpdateToOneWithWhereWithoutTransactionsInput, Prisma.HouseholdUpdateWithoutTransactionsInput>, Prisma.HouseholdUncheckedUpdateWithoutTransactionsInput>
 }
 
+export type HouseholdCreateNestedOneWithoutCategoriesInput = {
+  create?: Prisma.XOR<Prisma.HouseholdCreateWithoutCategoriesInput, Prisma.HouseholdUncheckedCreateWithoutCategoriesInput>
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutCategoriesInput
+  connect?: Prisma.HouseholdWhereUniqueInput
+}
+
+export type HouseholdUpdateOneRequiredWithoutCategoriesNestedInput = {
+  create?: Prisma.XOR<Prisma.HouseholdCreateWithoutCategoriesInput, Prisma.HouseholdUncheckedCreateWithoutCategoriesInput>
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutCategoriesInput
+  upsert?: Prisma.HouseholdUpsertWithoutCategoriesInput
+  connect?: Prisma.HouseholdWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HouseholdUpdateToOneWithWhereWithoutCategoriesInput, Prisma.HouseholdUpdateWithoutCategoriesInput>, Prisma.HouseholdUncheckedUpdateWithoutCategoriesInput>
+}
+
+export type HouseholdCreateNestedOneWithoutMerchantsInput = {
+  create?: Prisma.XOR<Prisma.HouseholdCreateWithoutMerchantsInput, Prisma.HouseholdUncheckedCreateWithoutMerchantsInput>
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutMerchantsInput
+  connect?: Prisma.HouseholdWhereUniqueInput
+}
+
+export type HouseholdUpdateOneRequiredWithoutMerchantsNestedInput = {
+  create?: Prisma.XOR<Prisma.HouseholdCreateWithoutMerchantsInput, Prisma.HouseholdUncheckedCreateWithoutMerchantsInput>
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutMerchantsInput
+  upsert?: Prisma.HouseholdUpsertWithoutMerchantsInput
+  connect?: Prisma.HouseholdWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HouseholdUpdateToOneWithWhereWithoutMerchantsInput, Prisma.HouseholdUpdateWithoutMerchantsInput>, Prisma.HouseholdUncheckedUpdateWithoutMerchantsInput>
+}
+
+export type HouseholdCreateNestedOneWithoutRulesInput = {
+  create?: Prisma.XOR<Prisma.HouseholdCreateWithoutRulesInput, Prisma.HouseholdUncheckedCreateWithoutRulesInput>
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutRulesInput
+  connect?: Prisma.HouseholdWhereUniqueInput
+}
+
+export type HouseholdUpdateOneRequiredWithoutRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.HouseholdCreateWithoutRulesInput, Prisma.HouseholdUncheckedCreateWithoutRulesInput>
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutRulesInput
+  upsert?: Prisma.HouseholdUpsertWithoutRulesInput
+  connect?: Prisma.HouseholdWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HouseholdUpdateToOneWithWhereWithoutRulesInput, Prisma.HouseholdUpdateWithoutRulesInput>, Prisma.HouseholdUncheckedUpdateWithoutRulesInput>
+}
+
+export type HouseholdCreateNestedOneWithoutTransfersInput = {
+  create?: Prisma.XOR<Prisma.HouseholdCreateWithoutTransfersInput, Prisma.HouseholdUncheckedCreateWithoutTransfersInput>
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutTransfersInput
+  connect?: Prisma.HouseholdWhereUniqueInput
+}
+
+export type HouseholdUpdateOneRequiredWithoutTransfersNestedInput = {
+  create?: Prisma.XOR<Prisma.HouseholdCreateWithoutTransfersInput, Prisma.HouseholdUncheckedCreateWithoutTransfersInput>
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutTransfersInput
+  upsert?: Prisma.HouseholdUpsertWithoutTransfersInput
+  connect?: Prisma.HouseholdWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HouseholdUpdateToOneWithWhereWithoutTransfersInput, Prisma.HouseholdUpdateWithoutTransfersInput>, Prisma.HouseholdUncheckedUpdateWithoutTransfersInput>
+}
+
 export type HouseholdCreateNestedOneWithoutImportBatchesInput = {
   create?: Prisma.XOR<Prisma.HouseholdCreateWithoutImportBatchesInput, Prisma.HouseholdUncheckedCreateWithoutImportBatchesInput>
   connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutImportBatchesInput
@@ -545,6 +629,10 @@ export type HouseholdCreateWithoutSessionsInput = {
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUncheckedCreateWithoutSessionsInput = {
@@ -562,6 +650,10 @@ export type HouseholdUncheckedCreateWithoutSessionsInput = {
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdCreateOrConnectWithoutSessionsInput = {
@@ -595,6 +687,10 @@ export type HouseholdUpdateWithoutSessionsInput = {
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdUncheckedUpdateWithoutSessionsInput = {
@@ -612,6 +708,10 @@ export type HouseholdUncheckedUpdateWithoutSessionsInput = {
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdCreateWithoutMembersInput = {
@@ -629,6 +729,10 @@ export type HouseholdCreateWithoutMembersInput = {
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUncheckedCreateWithoutMembersInput = {
@@ -646,6 +750,10 @@ export type HouseholdUncheckedCreateWithoutMembersInput = {
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdCreateOrConnectWithoutMembersInput = {
@@ -679,6 +787,10 @@ export type HouseholdUpdateWithoutMembersInput = {
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdUncheckedUpdateWithoutMembersInput = {
@@ -696,6 +808,10 @@ export type HouseholdUncheckedUpdateWithoutMembersInput = {
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdCreateWithoutInvitationsInput = {
@@ -713,6 +829,10 @@ export type HouseholdCreateWithoutInvitationsInput = {
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUncheckedCreateWithoutInvitationsInput = {
@@ -730,6 +850,10 @@ export type HouseholdUncheckedCreateWithoutInvitationsInput = {
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdCreateOrConnectWithoutInvitationsInput = {
@@ -763,6 +887,10 @@ export type HouseholdUpdateWithoutInvitationsInput = {
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdUncheckedUpdateWithoutInvitationsInput = {
@@ -780,6 +908,10 @@ export type HouseholdUncheckedUpdateWithoutInvitationsInput = {
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdCreateWithoutAccountsInput = {
@@ -797,6 +929,10 @@ export type HouseholdCreateWithoutAccountsInput = {
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUncheckedCreateWithoutAccountsInput = {
@@ -814,6 +950,10 @@ export type HouseholdUncheckedCreateWithoutAccountsInput = {
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdCreateOrConnectWithoutAccountsInput = {
@@ -847,6 +987,10 @@ export type HouseholdUpdateWithoutAccountsInput = {
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdUncheckedUpdateWithoutAccountsInput = {
@@ -864,6 +1008,10 @@ export type HouseholdUncheckedUpdateWithoutAccountsInput = {
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdCreateWithoutTransactionsInput = {
@@ -881,6 +1029,10 @@ export type HouseholdCreateWithoutTransactionsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput
   importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUncheckedCreateWithoutTransactionsInput = {
@@ -898,6 +1050,10 @@ export type HouseholdUncheckedCreateWithoutTransactionsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput
   importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdCreateOrConnectWithoutTransactionsInput = {
@@ -931,6 +1087,10 @@ export type HouseholdUpdateWithoutTransactionsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdUncheckedUpdateWithoutTransactionsInput = {
@@ -948,6 +1108,410 @@ export type HouseholdUncheckedUpdateWithoutTransactionsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
+}
+
+export type HouseholdCreateWithoutCategoriesInput = {
+  id?: string
+  name: string
+  baseCurrency?: string
+  countryCode?: string
+  isDemo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput
+  invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput
+  accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
+  importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
+}
+
+export type HouseholdUncheckedCreateWithoutCategoriesInput = {
+  id?: string
+  name: string
+  baseCurrency?: string
+  countryCode?: string
+  isDemo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput
+  invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput
+  accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
+  importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
+}
+
+export type HouseholdCreateOrConnectWithoutCategoriesInput = {
+  where: Prisma.HouseholdWhereUniqueInput
+  create: Prisma.XOR<Prisma.HouseholdCreateWithoutCategoriesInput, Prisma.HouseholdUncheckedCreateWithoutCategoriesInput>
+}
+
+export type HouseholdUpsertWithoutCategoriesInput = {
+  update: Prisma.XOR<Prisma.HouseholdUpdateWithoutCategoriesInput, Prisma.HouseholdUncheckedUpdateWithoutCategoriesInput>
+  create: Prisma.XOR<Prisma.HouseholdCreateWithoutCategoriesInput, Prisma.HouseholdUncheckedCreateWithoutCategoriesInput>
+  where?: Prisma.HouseholdWhereInput
+}
+
+export type HouseholdUpdateToOneWithWhereWithoutCategoriesInput = {
+  where?: Prisma.HouseholdWhereInput
+  data: Prisma.XOR<Prisma.HouseholdUpdateWithoutCategoriesInput, Prisma.HouseholdUncheckedUpdateWithoutCategoriesInput>
+}
+
+export type HouseholdUpdateWithoutCategoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput
+  invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput
+  accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
+  importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
+}
+
+export type HouseholdUncheckedUpdateWithoutCategoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput
+  invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput
+  accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
+  importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
+}
+
+export type HouseholdCreateWithoutMerchantsInput = {
+  id?: string
+  name: string
+  baseCurrency?: string
+  countryCode?: string
+  isDemo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput
+  invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput
+  accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
+  importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
+}
+
+export type HouseholdUncheckedCreateWithoutMerchantsInput = {
+  id?: string
+  name: string
+  baseCurrency?: string
+  countryCode?: string
+  isDemo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput
+  invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput
+  accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
+  importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
+}
+
+export type HouseholdCreateOrConnectWithoutMerchantsInput = {
+  where: Prisma.HouseholdWhereUniqueInput
+  create: Prisma.XOR<Prisma.HouseholdCreateWithoutMerchantsInput, Prisma.HouseholdUncheckedCreateWithoutMerchantsInput>
+}
+
+export type HouseholdUpsertWithoutMerchantsInput = {
+  update: Prisma.XOR<Prisma.HouseholdUpdateWithoutMerchantsInput, Prisma.HouseholdUncheckedUpdateWithoutMerchantsInput>
+  create: Prisma.XOR<Prisma.HouseholdCreateWithoutMerchantsInput, Prisma.HouseholdUncheckedCreateWithoutMerchantsInput>
+  where?: Prisma.HouseholdWhereInput
+}
+
+export type HouseholdUpdateToOneWithWhereWithoutMerchantsInput = {
+  where?: Prisma.HouseholdWhereInput
+  data: Prisma.XOR<Prisma.HouseholdUpdateWithoutMerchantsInput, Prisma.HouseholdUncheckedUpdateWithoutMerchantsInput>
+}
+
+export type HouseholdUpdateWithoutMerchantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput
+  invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput
+  accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
+  importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
+}
+
+export type HouseholdUncheckedUpdateWithoutMerchantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput
+  invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput
+  accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
+  importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
+}
+
+export type HouseholdCreateWithoutRulesInput = {
+  id?: string
+  name: string
+  baseCurrency?: string
+  countryCode?: string
+  isDemo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput
+  invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput
+  accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
+  importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
+}
+
+export type HouseholdUncheckedCreateWithoutRulesInput = {
+  id?: string
+  name: string
+  baseCurrency?: string
+  countryCode?: string
+  isDemo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput
+  invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput
+  accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
+  importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
+}
+
+export type HouseholdCreateOrConnectWithoutRulesInput = {
+  where: Prisma.HouseholdWhereUniqueInput
+  create: Prisma.XOR<Prisma.HouseholdCreateWithoutRulesInput, Prisma.HouseholdUncheckedCreateWithoutRulesInput>
+}
+
+export type HouseholdUpsertWithoutRulesInput = {
+  update: Prisma.XOR<Prisma.HouseholdUpdateWithoutRulesInput, Prisma.HouseholdUncheckedUpdateWithoutRulesInput>
+  create: Prisma.XOR<Prisma.HouseholdCreateWithoutRulesInput, Prisma.HouseholdUncheckedCreateWithoutRulesInput>
+  where?: Prisma.HouseholdWhereInput
+}
+
+export type HouseholdUpdateToOneWithWhereWithoutRulesInput = {
+  where?: Prisma.HouseholdWhereInput
+  data: Prisma.XOR<Prisma.HouseholdUpdateWithoutRulesInput, Prisma.HouseholdUncheckedUpdateWithoutRulesInput>
+}
+
+export type HouseholdUpdateWithoutRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput
+  invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput
+  accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
+  importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
+}
+
+export type HouseholdUncheckedUpdateWithoutRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput
+  invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput
+  accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
+  importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
+}
+
+export type HouseholdCreateWithoutTransfersInput = {
+  id?: string
+  name: string
+  baseCurrency?: string
+  countryCode?: string
+  isDemo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput
+  invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput
+  accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
+  importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
+  importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+}
+
+export type HouseholdUncheckedCreateWithoutTransfersInput = {
+  id?: string
+  name: string
+  baseCurrency?: string
+  countryCode?: string
+  isDemo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput
+  invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput
+  accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
+  importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
+  importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+}
+
+export type HouseholdCreateOrConnectWithoutTransfersInput = {
+  where: Prisma.HouseholdWhereUniqueInput
+  create: Prisma.XOR<Prisma.HouseholdCreateWithoutTransfersInput, Prisma.HouseholdUncheckedCreateWithoutTransfersInput>
+}
+
+export type HouseholdUpsertWithoutTransfersInput = {
+  update: Prisma.XOR<Prisma.HouseholdUpdateWithoutTransfersInput, Prisma.HouseholdUncheckedUpdateWithoutTransfersInput>
+  create: Prisma.XOR<Prisma.HouseholdCreateWithoutTransfersInput, Prisma.HouseholdUncheckedCreateWithoutTransfersInput>
+  where?: Prisma.HouseholdWhereInput
+}
+
+export type HouseholdUpdateToOneWithWhereWithoutTransfersInput = {
+  where?: Prisma.HouseholdWhereInput
+  data: Prisma.XOR<Prisma.HouseholdUpdateWithoutTransfersInput, Prisma.HouseholdUncheckedUpdateWithoutTransfersInput>
+}
+
+export type HouseholdUpdateWithoutTransfersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput
+  invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput
+  accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
+  importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
+  importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+}
+
+export type HouseholdUncheckedUpdateWithoutTransfersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput
+  invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput
+  accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
+  importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
+  importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdCreateWithoutImportBatchesInput = {
@@ -965,6 +1529,10 @@ export type HouseholdCreateWithoutImportBatchesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUncheckedCreateWithoutImportBatchesInput = {
@@ -982,6 +1550,10 @@ export type HouseholdUncheckedCreateWithoutImportBatchesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
   importRows?: Prisma.ImportRowUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdCreateOrConnectWithoutImportBatchesInput = {
@@ -1015,6 +1587,10 @@ export type HouseholdUpdateWithoutImportBatchesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdUncheckedUpdateWithoutImportBatchesInput = {
@@ -1032,6 +1608,10 @@ export type HouseholdUncheckedUpdateWithoutImportBatchesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
   importRows?: Prisma.ImportRowUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdCreateWithoutImportRowsInput = {
@@ -1049,6 +1629,10 @@ export type HouseholdCreateWithoutImportRowsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdUncheckedCreateWithoutImportRowsInput = {
@@ -1066,6 +1650,10 @@ export type HouseholdUncheckedCreateWithoutImportRowsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput
   importBatches?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutHouseholdInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput
+  merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput
+  rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput
+  transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput
 }
 
 export type HouseholdCreateOrConnectWithoutImportRowsInput = {
@@ -1099,6 +1687,10 @@ export type HouseholdUpdateWithoutImportRowsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput
 }
 
 export type HouseholdUncheckedUpdateWithoutImportRowsInput = {
@@ -1116,6 +1708,10 @@ export type HouseholdUncheckedUpdateWithoutImportRowsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput
   importBatches?: Prisma.ImportBatchUncheckedUpdateManyWithoutHouseholdNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput
+  merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput
+  rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput
+  transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput
 }
 
 
@@ -1131,6 +1727,10 @@ export type HouseholdCountOutputType = {
   transactions: number
   importBatches: number
   importRows: number
+  categories: number
+  merchants: number
+  rules: number
+  transfers: number
 }
 
 export type HouseholdCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1141,6 +1741,10 @@ export type HouseholdCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   transactions?: boolean | HouseholdCountOutputTypeCountTransactionsArgs
   importBatches?: boolean | HouseholdCountOutputTypeCountImportBatchesArgs
   importRows?: boolean | HouseholdCountOutputTypeCountImportRowsArgs
+  categories?: boolean | HouseholdCountOutputTypeCountCategoriesArgs
+  merchants?: boolean | HouseholdCountOutputTypeCountMerchantsArgs
+  rules?: boolean | HouseholdCountOutputTypeCountRulesArgs
+  transfers?: boolean | HouseholdCountOutputTypeCountTransfersArgs
 }
 
 /**
@@ -1202,6 +1806,34 @@ export type HouseholdCountOutputTypeCountImportRowsArgs<ExtArgs extends runtime.
   where?: Prisma.ImportRowWhereInput
 }
 
+/**
+ * HouseholdCountOutputType without action
+ */
+export type HouseholdCountOutputTypeCountCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CategoryWhereInput
+}
+
+/**
+ * HouseholdCountOutputType without action
+ */
+export type HouseholdCountOutputTypeCountMerchantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MerchantWhereInput
+}
+
+/**
+ * HouseholdCountOutputType without action
+ */
+export type HouseholdCountOutputTypeCountRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CategorizationRuleWhereInput
+}
+
+/**
+ * HouseholdCountOutputType without action
+ */
+export type HouseholdCountOutputTypeCountTransfersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TransferLinkWhereInput
+}
+
 
 export type HouseholdSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1219,6 +1851,10 @@ export type HouseholdSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   transactions?: boolean | Prisma.Household$transactionsArgs<ExtArgs>
   importBatches?: boolean | Prisma.Household$importBatchesArgs<ExtArgs>
   importRows?: boolean | Prisma.Household$importRowsArgs<ExtArgs>
+  categories?: boolean | Prisma.Household$categoriesArgs<ExtArgs>
+  merchants?: boolean | Prisma.Household$merchantsArgs<ExtArgs>
+  rules?: boolean | Prisma.Household$rulesArgs<ExtArgs>
+  transfers?: boolean | Prisma.Household$transfersArgs<ExtArgs>
   _count?: boolean | Prisma.HouseholdCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["household"]>
 
@@ -1264,6 +1900,10 @@ export type HouseholdInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   transactions?: boolean | Prisma.Household$transactionsArgs<ExtArgs>
   importBatches?: boolean | Prisma.Household$importBatchesArgs<ExtArgs>
   importRows?: boolean | Prisma.Household$importRowsArgs<ExtArgs>
+  categories?: boolean | Prisma.Household$categoriesArgs<ExtArgs>
+  merchants?: boolean | Prisma.Household$merchantsArgs<ExtArgs>
+  rules?: boolean | Prisma.Household$rulesArgs<ExtArgs>
+  transfers?: boolean | Prisma.Household$transfersArgs<ExtArgs>
   _count?: boolean | Prisma.HouseholdCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type HouseholdIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1279,6 +1919,10 @@ export type $HouseholdPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
     importBatches: Prisma.$ImportBatchPayload<ExtArgs>[]
     importRows: Prisma.$ImportRowPayload<ExtArgs>[]
+    categories: Prisma.$CategoryPayload<ExtArgs>[]
+    merchants: Prisma.$MerchantPayload<ExtArgs>[]
+    rules: Prisma.$CategorizationRulePayload<ExtArgs>[]
+    transfers: Prisma.$TransferLinkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1690,6 +2334,10 @@ export interface Prisma__HouseholdClient<T, Null = never, ExtArgs extends runtim
   transactions<T extends Prisma.Household$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Household$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   importBatches<T extends Prisma.Household$importBatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Household$importBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   importRows<T extends Prisma.Household$importRowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Household$importRowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportRowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  categories<T extends Prisma.Household$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Household$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  merchants<T extends Prisma.Household$merchantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Household$merchantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MerchantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rules<T extends Prisma.Household$rulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Household$rulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  transfers<T extends Prisma.Household$transfersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Household$transfersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransferLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2285,6 +2933,102 @@ export type Household$importRowsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ImportRowScalarFieldEnum | Prisma.ImportRowScalarFieldEnum[]
+}
+
+/**
+ * Household.categories
+ */
+export type Household$categoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Category
+   */
+  select?: Prisma.CategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Category
+   */
+  omit?: Prisma.CategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CategoryInclude<ExtArgs> | null
+  where?: Prisma.CategoryWhereInput
+  orderBy?: Prisma.CategoryOrderByWithRelationInput | Prisma.CategoryOrderByWithRelationInput[]
+  cursor?: Prisma.CategoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CategoryScalarFieldEnum | Prisma.CategoryScalarFieldEnum[]
+}
+
+/**
+ * Household.merchants
+ */
+export type Household$merchantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Merchant
+   */
+  select?: Prisma.MerchantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Merchant
+   */
+  omit?: Prisma.MerchantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MerchantInclude<ExtArgs> | null
+  where?: Prisma.MerchantWhereInput
+  orderBy?: Prisma.MerchantOrderByWithRelationInput | Prisma.MerchantOrderByWithRelationInput[]
+  cursor?: Prisma.MerchantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MerchantScalarFieldEnum | Prisma.MerchantScalarFieldEnum[]
+}
+
+/**
+ * Household.rules
+ */
+export type Household$rulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CategorizationRule
+   */
+  select?: Prisma.CategorizationRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CategorizationRule
+   */
+  omit?: Prisma.CategorizationRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CategorizationRuleInclude<ExtArgs> | null
+  where?: Prisma.CategorizationRuleWhereInput
+  orderBy?: Prisma.CategorizationRuleOrderByWithRelationInput | Prisma.CategorizationRuleOrderByWithRelationInput[]
+  cursor?: Prisma.CategorizationRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CategorizationRuleScalarFieldEnum | Prisma.CategorizationRuleScalarFieldEnum[]
+}
+
+/**
+ * Household.transfers
+ */
+export type Household$transfersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TransferLink
+   */
+  select?: Prisma.TransferLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TransferLink
+   */
+  omit?: Prisma.TransferLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransferLinkInclude<ExtArgs> | null
+  where?: Prisma.TransferLinkWhereInput
+  orderBy?: Prisma.TransferLinkOrderByWithRelationInput | Prisma.TransferLinkOrderByWithRelationInput[]
+  cursor?: Prisma.TransferLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TransferLinkScalarFieldEnum | Prisma.TransferLinkScalarFieldEnum[]
 }
 
 /**

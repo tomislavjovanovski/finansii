@@ -24,6 +24,7 @@ function tx(overrides: Partial<NormalizedImportTx> = {}): NormalizedImportTx {
     bankReference: null,
     externalReference: null,
     counterpartyName: null,
+    bankCategory: null,
     status: 'COMPLETED',
     balanceAfterMinor: null,
     ...overrides,
@@ -48,7 +49,9 @@ function existingOf(source: NormalizedImportTx, extra: Partial<ExistingTx> = {})
 
 function indexOf(...items: ExistingTx[]): ExistingIndex {
   return {
-    byReference: new Map(items.filter((e) => e.bankReference).map((e) => [e.bankReference as string, e])),
+    byReference: new Map(
+      items.filter((e) => e.bankReference).map((e) => [e.bankReference as string, e]),
+    ),
     byFingerprint: new Map(items.map((e) => [fingerprintKey(e.fingerprint, e.fingerprintSeq), e])),
     candidates: items,
   };
@@ -91,18 +94,28 @@ describe('classifyRows: bank reference (highest priority)', () => {
   it('treats an identical existing reference as a certain duplicate', () => {
     const stored = existingOf(ref(), { id: 'e1' });
     const [row] = classify([ref()], indexOf(stored));
-    expect(row).toMatchObject({ decision: 'DUPLICATE', note: 'EXACT_REFERENCE', matchedTransactionId: 'e1' });
+    expect(row).toMatchObject({
+      decision: 'DUPLICATE',
+      note: 'EXACT_REFERENCE',
+      matchedTransactionId: 'e1',
+    });
   });
 
   it('matches by reference even if the description text changed', () => {
     const stored = existingOf(ref({ description: 'LIDL SKOPJE 12' }), { id: 'e1' });
-    expect(classify([ref({ description: 'Lidl Skopje' })], indexOf(stored))[0]?.decision).toBe('DUPLICATE');
+    expect(classify([ref({ description: 'Lidl Skopje' })], indexOf(stored))[0]?.decision).toBe(
+      'DUPLICATE',
+    );
   });
 
   it('sends a same-reference row with a different amount to review instead of dropping it', () => {
     const stored = existingOf(ref(), { id: 'e1' });
     const [row] = classify([ref({ amount: '-130.00' })], indexOf(stored));
-    expect(row).toMatchObject({ decision: 'NEEDS_REVIEW', reviewReason: 'REFERENCE_CONFLICT', matchedTransactionId: 'e1' });
+    expect(row).toMatchObject({
+      decision: 'NEEDS_REVIEW',
+      reviewReason: 'REFERENCE_CONFLICT',
+      matchedTransactionId: 'e1',
+    });
   });
 
   it('flags a repeated reference inside one file as a duplicate row', () => {
@@ -113,7 +126,10 @@ describe('classifyRows: bank reference (highest priority)', () => {
 
   it('reports a re-imported transaction the user deleted, without resurrecting it', () => {
     const stored = existingOf(ref(), { id: 'e1', deleted: true });
-    expect(classify([ref()], indexOf(stored))[0]).toMatchObject({ decision: 'DUPLICATE', note: 'PREVIOUSLY_DELETED' });
+    expect(classify([ref()], indexOf(stored))[0]).toMatchObject({
+      decision: 'DUPLICATE',
+      note: 'PREVIOUSLY_DELETED',
+    });
   });
 
   it('asks for review when an earlier export without references reappears with one', () => {
@@ -132,7 +148,10 @@ describe('classifyRows: bank reference (highest priority)', () => {
 describe('classifyRows: fingerprint fallback and overlapping exports', () => {
   it('marks an exact (fingerprint, occurrence) match as a duplicate', () => {
     const stored = existingOf(tx(), { id: 'e1' });
-    expect(classify([tx()], indexOf(stored))[0]).toMatchObject({ decision: 'DUPLICATE', note: 'EXACT_FINGERPRINT' });
+    expect(classify([tx()], indexOf(stored))[0]).toMatchObject({
+      decision: 'DUPLICATE',
+      note: 'EXACT_FINGERPRINT',
+    });
   });
 
   it('re-importing the same overlapping rows yields no new rows', () => {
@@ -148,8 +167,14 @@ describe('classifyRows: fingerprint fallback and overlapping exports', () => {
   });
 
   it('skips both when both were already imported', () => {
-    const stored = indexOf(existingOf(tx(), { id: 'e1' }), existingOf(tx(), { id: 'e2', fingerprintSeq: 2 }));
-    expect(classify([tx(), tx()], stored).map((r) => r.decision)).toEqual(['DUPLICATE', 'DUPLICATE']);
+    const stored = indexOf(
+      existingOf(tx(), { id: 'e1' }),
+      existingOf(tx(), { id: 'e2', fingerprintSeq: 2 }),
+    );
+    expect(classify([tx(), tx()], stored).map((r) => r.decision)).toEqual([
+      'DUPLICATE',
+      'DUPLICATE',
+    ]);
   });
 
   it('is not fooled by cosmetic differences in the description', () => {
@@ -167,25 +192,55 @@ describe('classifyRows: refunds and reversals are never duplicates', () => {
 
   it('imports a reversal (opposite sign) on a later date', () => {
     const stored = indexOf(existingOf(tx({ amount: '-125.50' })));
-    expect(classify([tx({ amount: '125.50', transactionDate: '2026-01-17', description: 'STORNO LIDL SKOPJE' })], stored)[0]?.decision).toBe('NEW');
+    expect(
+      classify(
+        [
+          tx({
+            amount: '125.50',
+            transactionDate: '2026-01-17',
+            description: 'STORNO LIDL SKOPJE',
+          }),
+        ],
+        stored,
+      )[0]?.decision,
+    ).toBe('NEW');
   });
 });
 
 describe('classifyRows: pending transactions that completed', () => {
-  const pending = existingOf(tx({ status: 'PENDING', description: 'LIDL SKOPJE CARD' }), { id: 'p1' });
+  const pending = existingOf(tx({ status: 'PENDING', description: 'LIDL SKOPJE CARD' }), {
+    id: 'p1',
+  });
 
   it('asks whether the completed row replaces the pending one', () => {
-    const [row] = classify([tx({ transactionDate: '2026-01-17', description: 'LIDL SKOPJE' })], indexOf(pending));
-    expect(row).toMatchObject({ decision: 'NEEDS_REVIEW', reviewReason: 'PENDING_COMPLETION', matchedTransactionId: 'p1' });
+    const [row] = classify(
+      [tx({ transactionDate: '2026-01-17', description: 'LIDL SKOPJE' })],
+      indexOf(pending),
+    );
+    expect(row).toMatchObject({
+      decision: 'NEEDS_REVIEW',
+      reviewReason: 'PENDING_COMPLETION',
+      matchedTransactionId: 'p1',
+    });
   });
 
   it('does not link when outside the date window or when the text is unrelated', () => {
-    expect(classify([tx({ transactionDate: '2026-02-20', description: 'LIDL SKOPJE' })], indexOf(pending))[0]?.decision).toBe('NEW');
-    expect(classify([tx({ description: 'SALARY JANUARY' })], indexOf(pending))[0]?.decision).toBe('NEW');
+    expect(
+      classify(
+        [tx({ transactionDate: '2026-02-20', description: 'LIDL SKOPJE' })],
+        indexOf(pending),
+      )[0]?.decision,
+    ).toBe('NEW');
+    expect(classify([tx({ description: 'SALARY JANUARY' })], indexOf(pending))[0]?.decision).toBe(
+      'NEW',
+    );
   });
 
   it('does not treat a pending incoming row as a completion', () => {
-    const [row] = classify([tx({ status: 'PENDING', description: 'LIDL SKOPJE', transactionDate: '2026-01-16' })], indexOf(pending));
+    const [row] = classify(
+      [tx({ status: 'PENDING', description: 'LIDL SKOPJE', transactionDate: '2026-01-16' })],
+      indexOf(pending),
+    );
     expect(row?.decision).toBe('NEW');
   });
 
@@ -194,15 +249,24 @@ describe('classifyRows: pending transactions that completed', () => {
       tx({ transactionDate: '2026-01-16', description: 'LIDL SKOPJE' }),
       tx({ transactionDate: '2026-01-17', description: 'LIDL SKOPJE CARD' }),
     ];
-    expect(classify(rows, indexOf(pending)).map((r) => r.decision)).toEqual(['NEEDS_REVIEW', 'NEW']);
+    expect(classify(rows, indexOf(pending)).map((r) => r.decision)).toEqual([
+      'NEEDS_REVIEW',
+      'NEW',
+    ]);
   });
 });
 
 describe('classifyRows: probable duplicates', () => {
   it('flags same date, amount and a similar description with a different fingerprint', () => {
-    const stored = indexOf(existingOf(tx({ description: 'LIDL SKOPJE', counterpartyName: 'Lidl DOOEL' }), { id: 'e1' }));
+    const stored = indexOf(
+      existingOf(tx({ description: 'LIDL SKOPJE', counterpartyName: 'Lidl DOOEL' }), { id: 'e1' }),
+    );
     const [row] = classify([tx({ description: 'LIDL SKOPJE 0042' })], stored);
-    expect(row).toMatchObject({ decision: 'NEEDS_REVIEW', reviewReason: 'POSSIBLE_DUPLICATE', matchedTransactionId: 'e1' });
+    expect(row).toMatchObject({
+      decision: 'NEEDS_REVIEW',
+      reviewReason: 'POSSIBLE_DUPLICATE',
+      matchedTransactionId: 'e1',
+    });
   });
 
   it('does not flag a different merchant with the same amount on the same day', () => {
@@ -212,7 +276,10 @@ describe('classifyRows: probable duplicates', () => {
 
   it('does not flag a different day', () => {
     const stored = indexOf(existingOf(tx({ description: 'LIDL SKOPJE' })));
-    expect(classify([tx({ description: 'LIDL SKOPJE 7', transactionDate: '2026-01-16' })], stored)[0]?.decision).toBe('NEW');
+    expect(
+      classify([tx({ description: 'LIDL SKOPJE 7', transactionDate: '2026-01-16' })], stored)[0]
+        ?.decision,
+    ).toBe('NEW');
   });
 });
 

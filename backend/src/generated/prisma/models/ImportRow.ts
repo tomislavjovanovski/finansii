@@ -727,14 +727,6 @@ export type ImportRowUncheckedUpdateManyWithoutBatchNestedInput = {
   deleteMany?: Prisma.ImportRowScalarWhereInput | Prisma.ImportRowScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type EnumImportRowDecisionFieldUpdateOperationsInput = {
   set?: $Enums.ImportRowDecision
 }

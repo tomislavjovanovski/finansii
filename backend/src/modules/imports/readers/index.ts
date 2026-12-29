@@ -60,8 +60,14 @@ export async function readUploadedFile(input: ReadFileInput): Promise<ReadFileRe
 
   const headerIndex = locateHeaderRow(grid, input.headerRow);
   const rawHeaders = grid[headerIndex] ?? [];
-  const width = Math.max(rawHeaders.length, ...grid.slice(headerIndex + 1).map((row) => row.length));
-  const headers = Array.from({ length: width }, (_, i) => rawHeaders[i]?.trim() || `Column ${i + 1}`);
+  const width = Math.max(
+    rawHeaders.length,
+    ...grid.slice(headerIndex + 1).map((row) => row.length),
+  );
+  const headers = Array.from(
+    { length: width },
+    (_, i) => rawHeaders[i]?.trim() || `Column ${i + 1}`,
+  );
 
   const rows: string[][] = [];
   const rowNumbers: number[] = [];
@@ -71,7 +77,8 @@ export async function readUploadedFile(input: ReadFileInput): Promise<ReadFileRe
     rowNumbers.push(headerIndex + 2 + offset);
   });
 
-  if (rows.length === 0) throw fileError(422, 'NO_DATA', 'No transaction rows were found below the header row.');
+  if (rows.length === 0)
+    throw fileError(422, 'NO_DATA', 'No transaction rows were found below the header row.');
   if (rows.length > limits.maxRows) {
     throw fileError(
       422,

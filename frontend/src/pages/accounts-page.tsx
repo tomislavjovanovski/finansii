@@ -63,7 +63,7 @@ export function AccountsPage() {
           onChange={(event) => setShowArchived(event.target.checked)}
         />
         <label htmlFor="show-archived" className="text-sm">
-          Show archived accounts
+          Show inactive accounts
         </label>
       </div>
 
@@ -138,7 +138,7 @@ function AccountCard({ account }: { account: AccountDto }) {
                 ) : (
                   <Archive aria-hidden="true" />
                 )}
-                {account.isArchived ? 'Restore' : 'Archive'}
+                {account.isArchived ? 'Reactivate' : 'Make inactive'}
               </DropdownMenuItem>
               <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmOpen(true)}>
                 <Trash2 aria-hidden="true" /> Delete
@@ -164,7 +164,7 @@ function AccountCard({ account }: { account: AccountDto }) {
             <Users className="size-3" aria-hidden="true" /> Shared
           </Badge>
         )}
-        {account.isArchived && <Badge variant="outline">Archived</Badge>}
+        {account.isArchived && <Badge variant="outline">Inactive</Badge>}
         {account.isDemo && <DemoBadge />}
         <span className="ml-auto text-xs text-muted-foreground">Owner: {account.ownerName}</span>
       </div>

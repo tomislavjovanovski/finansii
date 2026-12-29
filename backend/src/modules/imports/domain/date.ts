@@ -18,7 +18,10 @@ function build(year: number, month: number, day: number): DateParseResult {
   return { ok: true, value: `${pad(year, 4)}-${pad(month)}-${pad(day)}` };
 }
 
-const PATTERNS: Record<Exclude<DateFormat, 'auto'>, { regex: RegExp; order: 'ymd' | 'dmy' | 'mdy' }> = {
+const PATTERNS: Record<
+  Exclude<DateFormat, 'auto'>,
+  { regex: RegExp; order: 'ymd' | 'dmy' | 'mdy' }
+> = {
   'yyyy-MM-dd': { regex: /^(\d{4})-(\d{1,2})-(\d{1,2})$/, order: 'ymd' },
   'dd.MM.yyyy': { regex: /^(\d{1,2})\.(\d{1,2})\.(\d{4})\.?$/, order: 'dmy' },
   'dd/MM/yyyy': { regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, order: 'dmy' },
@@ -43,7 +46,10 @@ function parseWith(text: string, format: Exclude<DateFormat, 'auto'>): DateParse
 export function parseDateText(raw: string, format: DateFormat = 'auto'): DateParseResult {
   let text = raw.trim();
   if (!text) return { ok: false };
-  text = text.replace(/[T\s]+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:\s*(?:Z|[+-]\d{2}:?\d{2}))?$/i, '');
+  text = text.replace(
+    /[T\s]+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:\s*(?:Z|[+-]\d{2}:?\d{2}))?$/i,
+    '',
+  );
   if (format !== 'auto') return parseWith(text, format);
   for (const candidate of ['yyyy-MM-dd', 'dd.MM.yyyy', 'dd/MM/yyyy', 'dd-MM-yyyy'] as const) {
     const result = parseWith(text, candidate);

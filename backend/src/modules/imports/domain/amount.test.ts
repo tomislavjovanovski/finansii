@@ -49,12 +49,24 @@ describe('parseAmountText', () => {
     expect(ok('1250', ',')).toBe('1250');
   });
 
-  it.each(['', 'abc', '1e5', '1.2E3', '--5', '(5', '5)', '1,2,3', '1.2.3', '12,', ',5', '1..2', '12 34 5x', '1-2'])(
-    'rejects malformed %j',
-    (raw) => {
-      expect(ok(raw)).toMatch(/INVALID_AMOUNT|AMBIGUOUS_AMOUNT/);
-    },
-  );
+  it.each([
+    '',
+    'abc',
+    '1e5',
+    '1.2E3',
+    '--5',
+    '(5',
+    '5)',
+    '1,2,3',
+    '1.2.3',
+    '12,',
+    ',5',
+    '1..2',
+    '12 34 5x',
+    '1-2',
+  ])('rejects malformed %j', (raw) => {
+    expect(ok(raw)).toMatch(/INVALID_AMOUNT|AMBIGUOUS_AMOUNT/);
+  });
 
   it('rejects mixed or misplaced signs', () => {
     expect(ok('-(5)')).toBe('INVALID_AMOUNT');

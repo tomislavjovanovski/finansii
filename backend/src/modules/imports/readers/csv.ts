@@ -12,10 +12,18 @@ export interface DecodedText {
 /** UTF-8 (with or without BOM), UTF-16 LE/BE with BOM, otherwise Windows-1251 as a last resort. */
 export function decodeText(buffer: Buffer): DecodedText {
   if (buffer.length >= 2 && buffer[0] === 0xff && buffer[1] === 0xfe) {
-    return { text: new TextDecoder('utf-16le').decode(buffer.subarray(2)), encoding: 'utf-16le', warning: null };
+    return {
+      text: new TextDecoder('utf-16le').decode(buffer.subarray(2)),
+      encoding: 'utf-16le',
+      warning: null,
+    };
   }
   if (buffer.length >= 2 && buffer[0] === 0xfe && buffer[1] === 0xff) {
-    return { text: new TextDecoder('utf-16be').decode(buffer.subarray(2)), encoding: 'utf-16be', warning: null };
+    return {
+      text: new TextDecoder('utf-16be').decode(buffer.subarray(2)),
+      encoding: 'utf-16be',
+      warning: null,
+    };
   }
   try {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
@@ -42,15 +50,21 @@ function countOutsideQuotes(line: string, delimiter: string): number {
 }
 
 export function detectDelimiter(text: string): string {
-  const lines = text.split(/\r\n|\n|\r/).filter((line) => line.trim() !== '').slice(0, 25);
+  const lines = text
+    .split(/\r\n|\n|\r/)
+    .filter((line) => line.trim() !== '')
+    .slice(0, 25);
   let best: { delimiter: string; score: number } = { delimiter: ',', score: 0 };
   for (const delimiter of DELIMITERS) {
-    const counts = lines.map((line) => countOutsideQuotes(line, delimiter)).filter((count) => count > 0);
+    const counts = lines
+      .map((line) => countOutsideQuotes(line, delimiter))
+      .filter((count) => count > 0);
     if (counts.length === 0) continue;
     // Prefer the delimiter that appears on most lines with the most common column count.
     const frequency = new Map<number, number>();
     for (const count of counts) frequency.set(count, (frequency.get(count) ?? 0) + 1);
-    const [commonCount = 0, commonLines = 0] = [...frequency.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
+    const [commonCount = 0, commonLines = 0] =
+      [...frequency.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
     const score = commonLines * 1000 + commonCount;
     if (score > best.score) best = { delimiter, score };
   }
@@ -65,7 +79,10 @@ export interface CsvGrid {
 }
 
 export function readCsv(buffer: Buffer): CsvGrid {
-  const hasUtf16Bom = buffer.length >= 2 && (buffer[0] === 0xff || buffer[0] === 0xfe) && (buffer[1] === 0xfe || buffer[1] === 0xff);
+  const hasUtf16Bom =
+    buffer.length >= 2 &&
+    (buffer[0] === 0xff || buffer[0] === 0xfe) &&
+    (buffer[1] === 0xfe || buffer[1] === 0xff);
   // UTF-16 text legitimately contains NUL bytes; anything else with a NUL is binary.
   if (!hasUtf16Bom && buffer.includes(0)) {
     throw fileError(415, 'CONTENT_MISMATCH', 'The file is named .csv but contains binary data.');
@@ -80,7 +97,7 @@ export function readCsv(buffer: Buffer): CsvGrid {
       relax_quotes: true,
       skip_empty_lines: false,
       bom: true,
-    }) as string[][];
+    });
   } catch (cause) {
     const line = (cause as { lines?: number }).lines;
     throw fileError(

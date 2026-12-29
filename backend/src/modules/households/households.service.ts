@@ -7,6 +7,7 @@ import type {
 import type { AuthMembership, AppContext } from '../../types';
 import { ForbiddenError } from '../../shared/errors';
 import { writeAudit } from '../audit/audit';
+import { seedDefaultCategories } from '../categories/categories.service';
 import { can } from './policy';
 
 export class HouseholdService {
@@ -26,6 +27,7 @@ export class HouseholdService {
       const member = await tx.householdMember.create({
         data: { householdId: household.id, userId, role: 'OWNER' },
       });
+      await seedDefaultCategories(tx, household.id);
       await tx.session.update({
         where: { id: sessionId },
         data: { activeHouseholdId: household.id },

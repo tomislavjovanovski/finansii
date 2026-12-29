@@ -14,7 +14,8 @@ export type HouseholdAction =
   | 'accounts:read'
   | 'accounts:create'
   | 'imports:manage'
-  | 'transactions:write';
+  | 'transactions:write'
+  | 'categorization:manage';
 
 const PERMISSIONS: Record<HouseholdAction, readonly HouseholdRole[]> = {
   'household:read': ['OWNER', 'ADMIN', 'MEMBER', 'VIEWER'],
@@ -26,6 +27,7 @@ const PERMISSIONS: Record<HouseholdAction, readonly HouseholdRole[]> = {
   'accounts:create': ['OWNER', 'ADMIN', 'MEMBER'],
   'imports:manage': ['OWNER', 'ADMIN', 'MEMBER'],
   'transactions:write': ['OWNER', 'ADMIN', 'MEMBER'],
+  'categorization:manage': ['OWNER', 'ADMIN', 'MEMBER'],
 };
 
 export function can(role: HouseholdRole, action: HouseholdAction): boolean {

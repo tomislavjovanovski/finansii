@@ -1,6 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { STANDARD_HEADERS, csv, xlsx, statementRows, type Cell } from './helpers/fixtures';
-import { TestClient, createTestApp, firstBankId, resetDatabase, signUp, type TestApp } from './helpers/testApp';
+import { csv, xlsx, statementRows, type Cell } from './helpers/fixtures';
+import {
+  TestClient,
+  createTestApp,
+  firstBankId,
+  resetDatabase,
+  signUp,
+  type TestApp,
+} from './helpers/testApp';
 
 let t: TestApp;
 let bankId: string;
@@ -26,13 +33,13 @@ async function setup(options: { currency?: string; visibility?: string; name?: s
   return { owner, accountId: account.body.id as string };
 }
 
-const row = (date: string, description: string, amount: string, reference = '', currency = 'MKD'): Cell[] => [
-  date,
-  description,
-  amount,
-  currency,
-  reference,
-];
+const row = (
+  date: string,
+  description: string,
+  amount: string,
+  reference = '',
+  currency = 'MKD',
+): Cell[] => [date, description, amount, currency, reference];
 const file = (rows: Cell[][]) => csv(statementRows(rows));
 
 async function importFile(owner: Owner, accountId: string, buffer: Buffer, name = 'statement.csv') {
@@ -45,7 +52,8 @@ async function commit(owner: Owner, batchId: string, body: Record<string, unknow
   return owner.client.post(`/imports/${batchId}/commit`, body);
 }
 
-const transactionCount = (accountId: string) => t.prisma.transaction.count({ where: { accountId } });
+const transactionCount = (accountId: string) =>
+  t.prisma.transaction.count({ where: { accountId } });
 
 describe('import workflow: upload, preview, commit', () => {
   it('previews a CSV without creating any transaction, then imports it on confirmation', async () => {
@@ -75,7 +83,15 @@ describe('import workflow: upload, preview, commit', () => {
       periodFrom: '2026-01-31',
       periodTo: '2026-02-02',
       fileAlreadyImported: false,
-      mapping: { date: 0, description: 1, amount: 2, currency: 3, reference: 4, dateFormat: 'auto', decimalSeparator: 'auto' },
+      mapping: {
+        date: 0,
+        description: 1,
+        amount: 2,
+        currency: 3,
+        reference: 4,
+        dateFormat: 'auto',
+        decimalSeparator: 'auto',
+      },
     });
     expect(preview.fileHash).toMatch(/^[0-9a-f]{64}$/);
     expect(await transactionCount(accountId)).toBe(0);
@@ -86,19 +102,34 @@ describe('import workflow: upload, preview, commit', () => {
     expect(rows.body.data[0]).toMatchObject({
       rowIndex: 2,
       decision: 'NEW',
-      parsed: { transactionDate: '2026-01-31', description: 'LIDL SKOPJE', amount: '-1250.50', currency: 'MKD', type: 'EXPENSE', status: 'COMPLETED', bankReference: 'R1' },
+      parsed: {
+        transactionDate: '2026-01-31',
+        description: 'LIDL SKOPJE',
+        amount: '-1250.50',
+        currency: 'MKD',
+        type: 'EXPENSE',
+        status: 'COMPLETED',
+        bankReference: 'R1',
+      },
       raw: ['31.01.2026', 'LIDL SKOPJE', '-1.250,50', 'MKD', 'R1'],
     });
     expect(rows.body.data[1].parsed).toMatchObject({ amount: '60000.00', type: 'INCOME' });
 
     const done = await commit(owner, preview.id);
     expect(done.status).toBe(200);
-    expect(done.body).toMatchObject({ status: 'COMMITTED', rowsImported: 3, rowsSkippedDuplicate: 0, rowsInvalid: 0 });
+    expect(done.body).toMatchObject({
+      status: 'COMMITTED',
+      rowsImported: 3,
+      rowsSkippedDuplicate: 0,
+      rowsInvalid: 0,
+    });
     expect(done.body.committedAt).toBeTruthy();
 
     const list = await owner.client.get('/transactions?sort=date&dir=asc');
     expect(list.body.total).toBe(3);
-    expect(list.body.data.map((tx: any) => [tx.transactionDate, tx.amount.amount, tx.type, tx.source])).toEqual([
+    expect(
+      list.body.data.map((tx: any) => [tx.transactionDate, tx.amount.amount, tx.type, tx.source]),
+    ).toEqual([
       ['2026-01-31', '-1250.50', 'EXPENSE', 'IMPORT'],
       ['2026-02-01', '60000.00', 'INCOME', 'IMPORT'],
       ['2026-02-02', '-320.00', 'EXPENSE', 'IMPORT'],
@@ -122,12 +153,17 @@ describe('import workflow: upload, preview, commit', () => {
     const { owner, accountId } = await setup();
     const buffer = await xlsx(
       statementRows([
-        [new Date(Date.UTC(2026, 0, 31)) as never, 'LIDL SKOPJE', -1250.5 as never, 'MKD', 'R1'],
-        [new Date(Date.UTC(2026, 1, 1)) as never, 'SALARY', 60000 as never, 'MKD', 'R2'],
+        [new Date(Date.UTC(2026, 0, 31)) as never, 'LIDL SKOPJE', -1250.5, 'MKD', 'R1'],
+        [new Date(Date.UTC(2026, 1, 1)) as never, 'SALARY', 60000, 'MKD', 'R2'],
       ]),
     );
     const preview = await importFile(owner, accountId, buffer, 'statement.xlsx');
-    expect(preview).toMatchObject({ fileFormat: 'xlsx', sheetName: 'Statement', rowsValid: 2, rowsInvalid: 0 });
+    expect(preview).toMatchObject({
+      fileFormat: 'xlsx',
+      sheetName: 'Statement',
+      rowsValid: 2,
+      rowsInvalid: 0,
+    });
     await commit(owner, preview.id);
     const list = await owner.client.get('/transactions?sort=date&dir=asc');
     expect(list.body.data.map((tx: any) => [tx.transactionDate, tx.amount.amount])).toEqual([
@@ -155,7 +191,14 @@ describe('import workflow: upload, preview, commit', () => {
 
     const invalid = await owner.client.get(`/imports/${preview.id}/rows?decision=INVALID`);
     const codes = invalid.body.data.map((r: any) => r.errors[0].code);
-    expect(codes).toEqual(['INVALID_DATE', 'MISSING_DESCRIPTION', 'INVALID_AMOUNT', 'ZERO_AMOUNT', 'TOO_MANY_DECIMALS', 'CURRENCY_MISMATCH']);
+    expect(codes).toEqual([
+      'INVALID_DATE',
+      'MISSING_DESCRIPTION',
+      'INVALID_AMOUNT',
+      'ZERO_AMOUNT',
+      'TOO_MANY_DECIMALS',
+      'CURRENCY_MISMATCH',
+    ]);
     expect(invalid.body.data[0].errors[0].message).toMatch(/not a recognised date/);
     expect(invalid.body.data[0].raw[1]).toBe('BAD DATE');
 
@@ -174,18 +217,42 @@ describe('import workflow: upload, preview, commit', () => {
       ['01.02.2026', 'SALARY', '100,00'],
     ]);
     const preview = await importFile(owner, accountId, buffer);
-    expect(preview).toMatchObject({ mapping: null, headers: ['A', 'B', 'C'], rowsValid: 0, rowsDetected: 2 });
+    expect(preview).toMatchObject({
+      mapping: null,
+      headers: ['A', 'B', 'C'],
+      rowsValid: 0,
+      rowsDetected: 2,
+    });
     expect((await commit(owner, preview.id)).body.code).toBe('MAPPING_REQUIRED');
 
-    const bad = await owner.client.patch(`/imports/${preview.id}/mapping`, { date: 0, description: 1, amount: 9 });
+    const bad = await owner.client.patch(`/imports/${preview.id}/mapping`, {
+      date: 0,
+      description: 1,
+      amount: 9,
+    });
     expect(bad.status).toBe(400);
-    expect((await owner.client.patch(`/imports/${preview.id}/mapping`, { date: 0, description: 1 })).status).toBe(400);
+    expect(
+      (await owner.client.patch(`/imports/${preview.id}/mapping`, { date: 0, description: 1 }))
+        .status,
+    ).toBe(400);
 
-    const mapped = await owner.client.patch(`/imports/${preview.id}/mapping`, { date: 0, description: 1, amount: 2, decimalSeparator: ',' });
+    const mapped = await owner.client.patch(`/imports/${preview.id}/mapping`, {
+      date: 0,
+      description: 1,
+      amount: 2,
+      decimalSeparator: ',',
+    });
     expect(mapped.status).toBe(200);
-    expect(mapped.body).toMatchObject({ rowsValid: 2, rowsInvalid: 0, mapping: { amount: 2, decimalSeparator: ',' } });
+    expect(mapped.body).toMatchObject({
+      rowsValid: 2,
+      rowsInvalid: 0,
+      mapping: { amount: 2, decimalSeparator: ',' },
+    });
     const rows = await owner.client.get(`/imports/${preview.id}/rows`);
-    expect(rows.body.data.map((r: any) => r.raw)).toEqual([['31.01.2026', 'LIDL', '-5,00'], ['01.02.2026', 'SALARY', '100,00']]);
+    expect(rows.body.data.map((r: any) => r.raw)).toEqual([
+      ['31.01.2026', 'LIDL', '-5,00'],
+      ['01.02.2026', 'SALARY', '100,00'],
+    ]);
     expect((await commit(owner, preview.id)).body.rowsImported).toBe(2);
   });
 
@@ -208,16 +275,43 @@ describe('import workflow: upload, preview, commit', () => {
 
   it('keeps currencies apart: nothing is converted, each account holds its own currency', async () => {
     const { owner, accountId: mkd } = await setup();
-    const eur = (await owner.client.post('/accounts', { name: 'EUR account', type: 'SAVINGS', bankId, currency: 'EUR' })).body.id as string;
-    await commit(owner, (await importFile(owner, mkd, file([row('31.01.2026', 'A', '-100,00')]))).id);
-    await commit(owner, (await importFile(owner, eur, file([row('31.01.2026', 'A', '-100,00', '', 'EUR')]), 'eur.csv')).id);
+    const eur = (
+      await owner.client.post('/accounts', {
+        name: 'EUR account',
+        type: 'SAVINGS',
+        bankId,
+        currency: 'EUR',
+      })
+    ).body.id as string;
+    await commit(
+      owner,
+      (await importFile(owner, mkd, file([row('31.01.2026', 'A', '-100,00')]))).id,
+    );
+    await commit(
+      owner,
+      (
+        await importFile(
+          owner,
+          eur,
+          file([row('31.01.2026', 'A', '-100,00', '', 'EUR')]),
+          'eur.csv',
+        )
+      ).id,
+    );
 
     const all = await owner.client.get('/transactions');
-    expect(all.body.data.map((tx: any) => `${tx.amount.amount} ${tx.amount.currency}`).sort()).toEqual(['-100.00 EUR', '-100.00 MKD']);
+    expect(
+      all.body.data.map((tx: any) => `${tx.amount.amount} ${tx.amount.currency}`).sort(),
+    ).toEqual(['-100.00 EUR', '-100.00 MKD']);
     expect((await owner.client.get('/transactions?currency=EUR')).body.total).toBe(1);
 
     // an EUR file into the MKD account is refused row by row
-    const mismatch = await importFile(owner, mkd, file([row('01.02.2026', 'B', '-1,00', '', 'EUR')]), 'wrong.csv');
+    const mismatch = await importFile(
+      owner,
+      mkd,
+      file([row('01.02.2026', 'B', '-1,00', '', 'EUR')]),
+      'wrong.csv',
+    );
     expect(mismatch).toMatchObject({ rowsValid: 0, rowsInvalid: 1 });
   });
 
@@ -235,9 +329,20 @@ describe('import workflow: upload, preview, commit', () => {
     const { owner, accountId } = await setup();
     const preview = await importFile(owner, accountId, file([row('31.01.2026', 'A', '-1,00')]));
     await commit(owner, preview.id);
-    expect((await commit(owner, preview.id)).body).toMatchObject({ status: 'COMMITTED', rowsImported: 1 });
+    expect((await commit(owner, preview.id)).body).toMatchObject({
+      status: 'COMMITTED',
+      rowsImported: 1,
+    });
     expect((await owner.client.delete(`/imports/${preview.id}`)).status).toBe(409);
-    expect((await owner.client.patch(`/imports/${preview.id}/mapping`, { date: 0, description: 1, amount: 2 })).status).toBe(409);
+    expect(
+      (
+        await owner.client.patch(`/imports/${preview.id}/mapping`, {
+          date: 0,
+          description: 1,
+          amount: 2,
+        })
+      ).status,
+    ).toBe(409);
     expect(await transactionCount(accountId)).toBe(1);
   });
 });
@@ -245,14 +350,29 @@ describe('import workflow: upload, preview, commit', () => {
 describe('import history', () => {
   it('records every batch with its counts, newest first, and filters by account', async () => {
     const { owner, accountId } = await setup();
-    const second = (await owner.client.post('/accounts', { name: 'Second', type: 'CASH', bankId, currency: 'MKD' })).body.id as string;
-    const first = await importFile(owner, accountId, file([row('31.01.2026', 'A', '-1,00', 'R1'), row('bad', 'B', '-1,00')]), 'first.csv');
+    const second = (
+      await owner.client.post('/accounts', {
+        name: 'Second',
+        type: 'CASH',
+        bankId,
+        currency: 'MKD',
+      })
+    ).body.id as string;
+    const first = await importFile(
+      owner,
+      accountId,
+      file([row('31.01.2026', 'A', '-1,00', 'R1'), row('bad', 'B', '-1,00')]),
+      'first.csv',
+    );
     await commit(owner, first.id);
     await importFile(owner, second, file([row('01.02.2026', 'C', '-2,00')]), 'second.csv'); // left as preview
 
     const history = await owner.client.get('/imports');
     expect(history.body.total).toBe(2);
-    expect(history.body.data.map((b: any) => [b.originalFilename, b.status])).toEqual([['second.csv', 'PREVIEW'], ['first.csv', 'COMMITTED']]);
+    expect(history.body.data.map((b: any) => [b.originalFilename, b.status])).toEqual([
+      ['second.csv', 'PREVIEW'],
+      ['first.csv', 'COMMITTED'],
+    ]);
     expect(history.body.data[1]).toMatchObject({
       accountName: 'Main account',
       rowsDetected: 2,
@@ -262,7 +382,9 @@ describe('import history', () => {
       fileHash: first.fileHash,
     });
     expect((await owner.client.get(`/imports?accountId=${second}`)).body.total).toBe(1);
-    expect((await owner.client.get('/imports?pageSize=1&page=2')).body.data[0].originalFilename).toBe('first.csv');
+    expect(
+      (await owner.client.get('/imports?pageSize=1&page=2')).body.data[0].originalFilename,
+    ).toBe('first.csv');
   });
 
   it('exposes available parsers, with NLB clearly marked as not validated', async () => {
@@ -297,7 +419,13 @@ describe('file validation through the API', () => {
       await client.login(owner.email);
       const tooBig = await client.upload(accountId, 'big.csv', Buffer.alloc(4096, 97));
       expect(tooBig.status).toBe(413);
-      const manyRows = await client.upload(accountId, 'rows.csv', csv(statementRows(Array.from({ length: 11 }, (_, i) => row('01.01.2026', `r${i}`, '-1,00')))));
+      const manyRows = await client.upload(
+        accountId,
+        'rows.csv',
+        csv(
+          statementRows(Array.from({ length: 11 }, (_, i) => row('01.01.2026', `r${i}`, '-1,00'))),
+        ),
+      );
       expect(manyRows.status).toBe(422);
       expect(manyRows.body.code).toBe('TOO_MANY_ROWS');
     } finally {
@@ -331,24 +459,35 @@ describe('file validation through the API', () => {
     expect(JSON.stringify(bad.body)).not.toContain(secret);
     const logs = await t.prisma.auditLog.findMany();
     expect(JSON.stringify(logs)).not.toContain(secret);
-    expect(logs.map((l) => l.action)).toEqual(expect.arrayContaining(['imports.uploaded', 'imports.committed']));
+    expect(logs.map((l) => l.action)).toEqual(
+      expect.arrayContaining(['imports.uploaded', 'imports.committed']),
+    );
   });
 
-  it('rejects importing into inactive accounts, other members\' accounts, and as a viewer', async () => {
+  it("rejects importing into inactive accounts, other members' accounts, and as a viewer", async () => {
     const { owner, accountId } = await setup();
     await owner.client.patch(`/accounts/${accountId}`, { isArchived: true });
-    const res = await owner.client.upload(accountId, 'a.csv', file([row('31.01.2026', 'A', '-1,00')]));
+    const res = await owner.client.upload(
+      accountId,
+      'a.csv',
+      file([row('31.01.2026', 'A', '-1,00')]),
+    );
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('ACCOUNT_INACTIVE');
     await owner.client.patch(`/accounts/${accountId}`, { isArchived: false });
 
-    const invited = await owner.client.post('/members/invitations', { email: 'viewer@example.test', role: 'VIEWER' });
+    const invited = await owner.client.post('/members/invitations', {
+      email: 'viewer@example.test',
+      role: 'VIEWER',
+    });
     const viewer = await signUp(t.app, { email: 'viewer@example.test' });
-    await viewer.client.post('/members/invitations/accept', { inviteToken: invited.body.inviteToken });
-    expect((await viewer.client.upload(accountId, 'a.csv', file([row('31.01.2026', 'A', '-1,00')]))).status).toBe(403);
+    await viewer.client.post('/members/invitations/accept', {
+      inviteToken: invited.body.inviteToken,
+    });
+    expect(
+      (await viewer.client.upload(accountId, 'a.csv', file([row('31.01.2026', 'A', '-1,00')])))
+        .status,
+    ).toBe(403);
     expect((await viewer.client.get('/imports')).status).toBe(200);
   });
 });
-
-// Re-exported so the duplicate suite below can share the helpers.
-export { STANDARD_HEADERS };

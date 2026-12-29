@@ -11,7 +11,9 @@ import {
 
 export type Db = PrismaClient | Prisma.TransactionClient;
 
-const batchInclude = { account: { select: { id: true, name: true, currency: true } } } satisfies Prisma.ImportBatchInclude;
+const batchInclude = {
+  account: { select: { id: true, name: true, currency: true } },
+} satisfies Prisma.ImportBatchInclude;
 export type BatchRecord = Prisma.ImportBatchGetPayload<{ include: typeof batchInclude }>;
 
 const isoDate = (date: Date): string => date.toISOString().slice(0, 10);
@@ -32,7 +34,9 @@ export async function loadExistingIndex(
   const empty: ExistingIndex = { byReference: new Map(), byFingerprint: new Map(), candidates: [] };
   if (txs.length === 0) return empty;
 
-  const references = [...new Set(txs.map((tx) => tx.bankReference).filter((v): v is string => !!v))];
+  const references = [
+    ...new Set(txs.map((tx) => tx.bankReference).filter((v): v is string => !!v)),
+  ];
   const dates = txs.map((tx) => tx.transactionDate).sort();
   const amounts = [...new Set(txs.map((tx) => tx.amount))];
 
@@ -96,7 +100,8 @@ export async function loadExistingIndex(
   ]);
 
   const byReference = new Map<string, ExistingTx>();
-  for (const row of byRef) if (row.bankReference) byReference.set(row.bankReference, toExisting(row));
+  for (const row of byRef)
+    if (row.bankReference) byReference.set(row.bankReference, toExisting(row));
 
   return { byReference, byFingerprint: new Map(), candidates: candidates.map(toExisting) };
 }
@@ -158,7 +163,11 @@ export class ImportsRepository {
 
   findBatch(householdId: string, viewerMemberId: string, id: string, db: Db = this.prisma) {
     return db.importBatch.findFirst({
-      where: { id, householdId, account: { is: visibleAccountsWhere(householdId, viewerMemberId) } },
+      where: {
+        id,
+        householdId,
+        account: { is: visibleAccountsWhere(householdId, viewerMemberId) },
+      },
       include: batchInclude,
     });
   }
@@ -189,7 +198,12 @@ export class ImportsRepository {
   }
 
   /** True when this exact file content was already committed into the account (by another batch). */
-  async fileWasCommitted(householdId: string, accountId: string, fileHash: string, exceptBatchId: string) {
+  async fileWasCommitted(
+    householdId: string,
+    accountId: string,
+    fileHash: string,
+    exceptBatchId: string,
+  ) {
     const count = await this.prisma.importBatch.count({
       where: {
         householdId,
@@ -215,7 +229,11 @@ export class ImportsRepository {
     skip: number,
     take: number,
   ) {
-    const where: Prisma.ImportRowWhereInput = { batchId, householdId, ...(decision ? { decision } : {}) };
+    const where: Prisma.ImportRowWhereInput = {
+      batchId,
+      householdId,
+      ...(decision ? { decision } : {}),
+    };
     return Promise.all([
       this.prisma.importRow.findMany({ where, orderBy: { rowIndex: 'asc' }, skip, take }),
       this.prisma.importRow.count({ where }),
