@@ -18,7 +18,9 @@ export function PlaceholderPage() {
       <PageHeader
         title={title}
         actions={
-          item?.phase ? <Badge variant="secondary">{t('placeholder.planned', { phase: item.phase })}</Badge> : undefined
+          item?.phase ? (
+            <Badge variant="secondary">{t('placeholder.planned', { phase: item.phase })}</Badge>
+          ) : undefined
         }
       />
       <EmptyState

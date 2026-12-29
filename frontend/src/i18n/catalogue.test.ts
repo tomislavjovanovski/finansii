@@ -40,7 +40,9 @@ describe('message catalogue', () => {
     expect(untranslated.map((e) => e.key)).toEqual([]);
     const latinWords = entries.filter((e) => {
       const stripped = e.mk.replace(/\{[^{}]*(\{[^{}]*\}[^{}]*)*\}/g, '');
-      return /\b[A-Za-z]{4,}\b/.test(stripped) && !/FINANSII|CSV|XLSX|IBAN|English|NLB|Excel/.test(e.mk);
+      return (
+        /\b[A-Za-z]{4,}\b/.test(stripped) && !/FINANSII|CSV|XLSX|IBAN|English|NLB|Excel/.test(e.mk)
+      );
     });
     expect(latinWords.map((e) => `${e.key}: ${e.mk}`)).toEqual([]);
   });

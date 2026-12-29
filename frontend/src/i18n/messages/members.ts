@@ -26,7 +26,8 @@ export const members = defineMessages({
     'members.invite.trigger': 'Invite member',
     'members.invite.title': 'Invite a household member',
     'members.invite.createdTitle': 'Invitation created',
-    'members.invite.description': 'They join with the role you choose. The invitation expires in 7 days.',
+    'members.invite.description':
+      'They join with the role you choose. The invitation expires in 7 days.',
     'members.invite.createdDescription':
       'Email delivery is not available yet. Share this link with the invited person yourself.',
     'members.invite.warning': 'This link is shown only once. It works only for {email}.',
@@ -43,7 +44,8 @@ export const members = defineMessages({
       'Луѓе што го делат ова домаќинство. Улогите одредуваат кој може да ги менува поставките, сметките и членовите.',
     'members.loadError': 'Членовите не можеа да се вчитаат.',
     'members.empty.title': 'Нема членови',
-    'members.empty.description': 'Ова не би требало да се случува: домаќинството секогаш има сопственик.',
+    'members.empty.description':
+      'Ова не би требало да се случува: домаќинството секогаш има сопственик.',
     'members.list': 'Членови',
     'members.you': '(Вие)',
     'members.joined': '{email} · Придружување: {date}',
@@ -54,7 +56,8 @@ export const members = defineMessages({
     'members.remove': 'Отстрани',
     'members.role.VIEWER': 'Гледач (само читање)',
     'members.pending.title': 'Покани на чекање',
-    'members.pending.description': 'Врските за покана можат да се отповикаат додека не се искористат.',
+    'members.pending.description':
+      'Врските за покана можат да се отповикаат додека не се искористат.',
     'members.pending.loadError': 'Поканите не можеа да се вчитаат.',
     'members.pending.empty': 'Нема покани на чекање',
     'members.pending.expires': '{role} · истекува на {date}',

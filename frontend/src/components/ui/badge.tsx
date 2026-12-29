@@ -32,11 +32,7 @@ export function Badge({
 export function DemoBadge({ className }: { className?: string }) {
   const { t } = useI18n();
   return (
-    <Badge
-      variant="demo"
-      className={className}
-      title={t('common.demoDataTitle')}
-    >
+    <Badge variant="demo" className={className} title={t('common.demoDataTitle')}>
       {t('common.demoData')}
     </Badge>
   );

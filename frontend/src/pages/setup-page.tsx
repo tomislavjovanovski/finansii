@@ -143,9 +143,7 @@ export function SetupPage() {
       <Card className="gap-3 bg-muted/40 p-4 shadow-none">
         <CardHeader>
           <CardTitle>{t('auth.setup.haveInvitation')}</CardTitle>
-          <CardDescription>
-            {t('auth.setup.haveInvitationHint')}
-          </CardDescription>
+          <CardDescription>{t('auth.setup.haveInvitationHint')}</CardDescription>
         </CardHeader>
         <form
           noValidate

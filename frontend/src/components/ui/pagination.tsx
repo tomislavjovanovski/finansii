@@ -19,7 +19,10 @@ export function Pagination({
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const noun = label ?? t('common.pagination.results');
   return (
-    <nav aria-label={t('common.pagination.label')} className="flex flex-wrap items-center justify-between gap-2 pt-2">
+    <nav
+      aria-label={t('common.pagination.label')}
+      className="flex flex-wrap items-center justify-between gap-2 pt-2"
+    >
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {total === 0
           ? t('common.pagination.none', { label: noun })

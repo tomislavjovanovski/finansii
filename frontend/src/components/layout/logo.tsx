@@ -18,9 +18,7 @@ export function Logo({
       <div className="flex flex-col leading-none">
         <span className="text-base font-bold tracking-[0.14em]">FINANSII</span>
         {showTagline && (
-          <span className="mt-1 text-[0.65rem] text-muted-foreground">
-            {t('common.tagline')}
-          </span>
+          <span className="mt-1 text-[0.65rem] text-muted-foreground">{t('common.tagline')}</span>
         )}
       </div>
     </div>

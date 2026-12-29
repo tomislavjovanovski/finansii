@@ -81,7 +81,11 @@ export function LoadingRows({ rows = 3 }: { rows?: number }) {
 export function FullPageSpinner() {
   const { t } = useI18n();
   return (
-    <div role="status" aria-label={t('common.loading')} className="flex min-h-dvh items-center justify-center">
+    <div
+      role="status"
+      aria-label={t('common.loading')}
+      className="flex min-h-dvh items-center justify-center"
+    >
       <Loader2 className="size-6 animate-spin text-muted-foreground" aria-hidden="true" />
     </div>
   );

@@ -44,9 +44,7 @@ export function RegisterPage() {
     <AuthShell
       title={t('auth.register.title')}
       description={
-        inviteToken
-          ? t('auth.register.descriptionInvited')
-          : t('auth.register.descriptionDefault')
+        inviteToken ? t('auth.register.descriptionInvited') : t('auth.register.descriptionDefault')
       }
       footer={
         <>

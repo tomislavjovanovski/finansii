@@ -23,7 +23,8 @@ export const imports = defineMessages({
     'imports.new.account.label': 'Bank account',
     'imports.new.account.placeholder': 'Select an account…',
     'imports.new.file.label': 'Statement file',
-    'imports.new.file.hint': 'Maximum 10 MB. Excel files with macros or external links are rejected.',
+    'imports.new.file.hint':
+      'Maximum 10 MB. Excel files with macros or external links are rejected.',
     'imports.new.submit': 'Upload and preview',
     'imports.formats.title': 'Supported formats',
     'imports.formats.description': 'Bank-specific readers are added independently.',

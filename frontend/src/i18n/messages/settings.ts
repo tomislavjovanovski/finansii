@@ -52,8 +52,7 @@ export const settings = defineMessages({
     'settings.household.name': 'Име на домаќинството',
     'settings.household.renamed': 'Домаќинството е преименувано.',
     'settings.password.title': 'Промена на лозинка',
-    'settings.password.description':
-      'Со промена на лозинката се одјавувате од сите други сесии.',
+    'settings.password.description': 'Со промена на лозинката се одјавувате од сите други сесии.',
     'settings.password.current': 'Моментална лозинка',
     'settings.password.new': 'Нова лозинка',
     'settings.password.changed': 'Лозинката е променета. Другите уреди се одјавени.',

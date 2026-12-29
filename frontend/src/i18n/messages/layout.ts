@@ -75,7 +75,8 @@ export const layout = defineMessages({
     'nav.item.settings': 'Поставки',
     'nav.description.personal':
       'Вашите сопствени сметки, трошоци и трендови во еден личен преглед.',
-    'nav.description.family': 'Обединети финансии на целото домаќинство, без внатрешните трансфери.',
+    'nav.description.family':
+      'Обединети финансии на целото домаќинство, без внатрешните трансфери.',
     'nav.description.transactions':
       'Единствена листа на приходи, расходи, трансфери и повраќаји од сите сметки.',
     'nav.description.imports':
