@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MoneyError,
+  impliedRate,
   absMinor,
   isValidAmountFor,
   minorToDecimal,
@@ -75,5 +76,24 @@ describe('percentOf', () => {
 
   it('exceeds 100% when the numerator is larger', () => {
     expect(percentOf(150n, 100n, 1)).toBe('150.0');
+  });
+});
+
+describe('impliedRate', () => {
+  it('derives the exchange rate from two amounts with integer arithmetic only', () => {
+    expect(impliedRate(17_600_000n, 'MKD', 320_000n, 'USD')).toBe('55.0000');
+    // 167000.00 MKD for 3000.00 USD
+    expect(impliedRate(16_700_000n, 'MKD', 300_000n, 'USD')).toBe('55.6667');
+    expect(impliedRate(16_700_000n, 'MKD', 300_000n, 'USD', 2)).toBe('55.67');
+  });
+
+  it('respects currencies with different minor-unit sizes', () => {
+    // 1000 JPY (exponent 0) bought with 6.50 EUR (exponent 2) -> 153.8462 JPY per EUR
+    expect(impliedRate(1000n, 'JPY', 650n, 'EUR')).toBe('153.8462');
+  });
+
+  it('is undefined for a zero denominator and handles signs', () => {
+    expect(impliedRate(100n, 'MKD', 0n, 'USD')).toBeNull();
+    expect(impliedRate(5_500n, 'MKD', -100n, 'USD')).toBe('-55.0000');
   });
 });

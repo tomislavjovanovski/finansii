@@ -11,6 +11,8 @@ Legend: ✅ done & verified · 🟡 done, partially verified or with a stated li
 | 1. Import engine (CSV, XLSX, **XLS**), preview, duplicate detection, history | ✅ | NLB parser verified against **one** real export (payment-account turnover report, `.xls`); other NLB reports are not covered. See [IMPORT_ENGINE.md](IMPORT_ENGINE.md). |
 | 2. Categorization and transfers | 🟡 | Deterministic engine, built-in keyword pack, merchants, rules, manual corrections, transfer detection, and the Categories & Merchants UI are working and verified on real data. UI tests and the docs pass are still open. |
 | 3. Dashboard and analytics | 🟡 | Personal Finance, Family Overview and Dashboard share one engine: [ANALYTICS.md](ANALYTICS.md). Unit, API-isolation and E2E coverage added. Comparison, drill-down, export and trace are not built. |
+| 2b. Learning, tags, foreign income | ✅ | Review groups with one-click mapping that learns a tag; tags per category; cross-currency conversions (suggest, confirm, rate) with converted money counted as labelled income; foreign-income tracker. Verified on synthetic data end to end (E2E run in a browser) and by API tests. |
+| 2c. Declared monthly foreign income | ✅ | Declare once, per-month corrections, replaced by real transactions, payments marked as converted, tracker. Migration `20261230110000_foreign_income` (3 tables, CHECKs, a currency trigger). Covered by 8 schedule unit tests and 13 API tests, plus a browser run. |
 | 4. Savings goals | ⏳ | Not started. |
 | Macedonian UI (default) + English | 🟡 | Infrastructure, layout, auth, settings, accounts, dashboard, transactions, categorization and analytics are translated. **Import Center, the members page and the invite dialog are still English.** |
 

@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { stripLeadingCityText } from './labels';
+import { learnKeyword } from './labels';
 import { useI18n } from '@/i18n/provider';
 import { ApiError } from '@/lib/api';
 import { CategorySelect } from './category-select';
@@ -22,7 +22,7 @@ import { useCategories, useSetCategory } from './queries';
 
 /** A sensible starting keyword for "same kind of transactions": the merchant/counterparty text without city or numbers. */
 function suggestPattern(tx: TransactionDto): string {
-  return stripLeadingCityText(tx.counterpartyName ?? tx.description).slice(0, 40);
+  return learnKeyword(tx.counterpartyName ?? tx.description).slice(0, 40);
 }
 
 /**
@@ -60,7 +60,7 @@ export function SetCategoryDialog({ tx, trigger }: { tx: TransactionDto; trigger
           ? {
               createRule: {
                 pattern: pattern.trim(),
-                matchField: 'DESCRIPTION' as const,
+                matchField: 'ANY' as const,
                 matchType: 'CONTAINS' as const,
                 priority: 100,
                 applyToExisting,
@@ -159,7 +159,7 @@ export function SetCategoryDialog({ tx, trigger }: { tx: TransactionDto; trigger
                     </Field>
                     <RulePreview
                       pattern={pattern}
-                      matchField="DESCRIPTION"
+                      matchField="ANY"
                       matchType="CONTAINS"
                       direction="ANY"
                     />

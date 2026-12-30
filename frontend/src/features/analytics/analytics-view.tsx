@@ -12,7 +12,8 @@ import { useActiveMembership } from '@/features/auth/queries';
 import { useI18n } from '@/i18n/provider';
 import { formatAmount } from '@/lib/format';
 import { PERIOD_PRESETS, rangeFor, todayIso, type PeriodPreset } from '@/lib/periods';
-import { useOverview } from './queries';
+import { ForeignIncomeCard } from './foreign-income-card';
+import { useForeignIncome, useOverview } from './queries';
 import { CategoryBreakdown, KpiRow, MerchantList, TrendChart } from './widgets';
 
 /** Report controls + the figures for one scope. Personal Finance and Family Overview are this view. */
@@ -36,6 +37,11 @@ export function AnalyticsView({ scope }: { scope: AnalyticsScope }) {
     accountId: accountId || undefined,
   });
   const data = query.data;
+  const foreign = useForeignIncome({
+    scope,
+    from: validRange ? range.from : rangeFor('thisMonth').from,
+    to: validRange ? range.to : rangeFor('thisMonth').to,
+  });
 
   const scopedAccounts = (accounts.data ?? []).filter((account) =>
     scope === 'personal'
@@ -163,6 +169,13 @@ export function AnalyticsView({ scope }: { scope: AnalyticsScope }) {
             </div>
           </div>
 
+          {foreign.data && (
+            <ForeignIncomeCard
+              sources={foreign.data.sources}
+              canManage={membership?.role !== 'VIEWER'}
+            />
+          )}
+
           <MerchantList data={data} />
 
           <section aria-label={t('analytics.notes.label')} className="flex flex-col gap-2">
@@ -177,6 +190,25 @@ export function AnalyticsView({ scope }: { scope: AnalyticsScope }) {
                 </Link>
               </Alert>
             )}
+            {data.conversionsIn.map((entry) => (
+              <Alert key={`in-${entry.currency}`} variant="info">
+                {t('analytics.notes.convertedIn', {
+                  amount: formatAmount(entry.amount, data.currency),
+                  other: formatAmount(entry.otherAmount, entry.currency),
+                  currency: entry.currency,
+                  rate: entry.rate ?? '—',
+                })}
+              </Alert>
+            ))}
+            {data.conversionsOut.map((entry) => (
+              <Alert key={`out-${entry.currency}`} variant="info">
+                {t('analytics.notes.convertedOut', {
+                  amount: formatAmount(entry.amount, data.currency),
+                  other: formatAmount(entry.otherAmount, entry.currency),
+                  currency: entry.currency,
+                })}
+              </Alert>
+            ))}
             {data.transfersExcluded.count > 0 && (
               <Alert variant="info">
                 {t('analytics.notes.transfers', {

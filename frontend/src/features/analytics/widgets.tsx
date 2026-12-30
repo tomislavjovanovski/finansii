@@ -56,7 +56,16 @@ export function KpiRow({ data }: { data: AnalyticsOverviewDto }) {
       aria-label={t('analytics.kpi.label')}
       className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
     >
-      <Kpi label={t('analytics.kpi.income')} value={money(summary.income)} tone="positive" />
+      <Kpi
+        label={t('analytics.kpi.income')}
+        value={money(summary.income)}
+        tone="positive"
+        note={
+          summary.incomeConverted !== '0.00' && !/^-?0(\.0+)?$/.test(summary.incomeConverted)
+            ? t('analytics.kpi.includesConverted', { amount: money(summary.incomeConverted) })
+            : undefined
+        }
+      />
       <Kpi label={t('analytics.kpi.expenses')} value={money(summary.expenses)} />
       <Kpi
         label={t('analytics.kpi.net')}

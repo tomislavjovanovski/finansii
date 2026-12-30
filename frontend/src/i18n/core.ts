@@ -4,6 +4,7 @@ import { accounts } from './messages/accounts';
 import { analytics } from './messages/analytics';
 import { auth } from './messages/auth';
 import { categorization } from './messages/categorization';
+import { foreignIncome } from './messages/foreignIncome';
 import { common } from './messages/common';
 import { dashboard } from './messages/dashboard';
 import { imports } from './messages/imports';
@@ -25,6 +26,7 @@ const sources = [
   imports,
   categorization,
   analytics,
+  foreignIncome,
 ] as const;
 
 type KeysOf<T> = T extends { en: infer E } ? keyof E : never;

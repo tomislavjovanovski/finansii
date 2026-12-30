@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { currencySchema, decimalAmountSchema, isoDateSchema, uuidSchema } from './common';
 import type { MoneyDto } from './common';
+import type { ForeignConversionDto } from './foreignIncome';
 
 export const TRANSACTION_TYPES = ['INCOME', 'EXPENSE', 'TRANSFER', 'REFUND', 'REVERSAL'] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
@@ -89,6 +90,8 @@ export interface TransactionDto {
   categoryExplanation: string | null;
   bankCategory: string | null;
   /** Set when this transaction is one side of an internal transfer. */
+  /** Set when this payment was marked as converted foreign income. */
+  foreignConversion: ForeignConversionDto | null;
   transfer: {
     id: string;
     status: 'SUGGESTED' | 'CONFIRMED';

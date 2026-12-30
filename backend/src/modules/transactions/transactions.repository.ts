@@ -11,6 +11,14 @@ export const transactionInclude = {
   merchant: { select: { id: true, name: true } },
   transferFrom: { where: liveTransfer, select: { id: true, status: true, toTransactionId: true } },
   transferTo: { where: liveTransfer, select: { id: true, status: true, fromTransactionId: true } },
+  foreignConversion: {
+    select: {
+      foreignAmount: true,
+      source: {
+        select: { id: true, name: true, currency: true, visibility: true, ownerMemberId: true },
+      },
+    },
+  },
 } satisfies Prisma.TransactionInclude;
 const include = transactionInclude;
 export type TransactionRecord = Prisma.TransactionGetPayload<{

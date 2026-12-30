@@ -84,6 +84,12 @@ export class TestClient {
       .set('X-CSRF-Token', this.csrf)
       .send(body as object);
   }
+  put(path: string, body?: unknown) {
+    return this.agent
+      .put(`${API}${path}`)
+      .set('X-CSRF-Token', this.csrf)
+      .send(body as object);
+  }
   patch(path: string, body?: unknown) {
     return this.agent
       .patch(`${API}${path}`)

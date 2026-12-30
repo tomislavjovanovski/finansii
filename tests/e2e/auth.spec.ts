@@ -84,7 +84,10 @@ test.describe('registration, login and household creation', () => {
       session: Object.keys(sessionStorage),
     }));
     expect(storage.session).toEqual([]);
-    expect(storage.local.every((key) => key === 'finansii-theme')).toBe(true);
+    // Only harmless display preferences (theme, language) may live in web storage; never a token.
+    expect(storage.local.every((key) => ['finansii-theme', 'finansii-lang'].includes(key))).toBe(
+      true,
+    );
   });
 
   test('anonymous visitors are redirected to login for every module route', async ({ page }) => {

@@ -63,27 +63,30 @@ model Session {
 }
 
 model Household {
-  id               String                @id @default(uuid(7)) @db.Uuid
-  name             String                @db.VarChar(80)
-  baseCurrency     String                @default("MKD") @db.Char(3)
-  countryCode      String                @default("MK") @db.Char(2)
-  isDemo           Boolean               @default(false)
-  createdAt        DateTime              @default(now()) @db.Timestamptz(3)
-  updatedAt        DateTime              @updatedAt @db.Timestamptz(3)
-  deletedAt        DateTime?             @db.Timestamptz(3)
+  id                   String                @id @default(uuid(7)) @db.Uuid
+  name                 String                @db.VarChar(80)
+  baseCurrency         String                @default("MKD") @db.Char(3)
+  countryCode          String                @default("MK") @db.Char(2)
+  isDemo               Boolean               @default(false)
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3)
+  deletedAt            DateTime?             @db.Timestamptz(3)
   /// Set once existing transactions have been run through the categorization rules for the first time.
-  categorizedAt    DateTime?             @db.Timestamptz(3)
-  invitations      HouseholdInvitation[]
-  accounts         BankAccount[]
-  sessions         Session[]
-  transactions     Transaction[]
-  importBatches    ImportBatch[]
-  importRows       ImportRow[]
-  categories       Category[]
-  merchants        Merchant[]
-  rules            CategorizationRule[]
-  transfers        TransferLink[]
-  householdMembers HouseholdMember[]
+  categorizedAt        DateTime?             @db.Timestamptz(3)
+  invitations          HouseholdInvitation[]
+  accounts             BankAccount[]
+  sessions             Session[]
+  transactions         Transaction[]
+  importBatches        ImportBatch[]
+  importRows           ImportRow[]
+  categories           Category[]
+  merchants            Merchant[]
+  rules                CategorizationRule[]
+  transfers            TransferLink[]
+  foreignIncomeSources ForeignIncomeSource[]
+  foreignIncomeMonths  ForeignIncomeMonth[]
+  foreignConversions   ForeignConversion[]
+  householdMembers     HouseholdMember[]
 }
 
 model HouseholdMember {
@@ -93,10 +96,11 @@ model HouseholdMember {
   role        HouseholdRole
   joinedAt    DateTime      @default(now()) @db.Timestamptz(3)
 
-  household   Household             @relation(fields: [householdId], references: [id], onDelete: Restrict)
-  user        User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
-  accounts    BankAccount[]
-  invitesSent HouseholdInvitation[]
+  household            Household             @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  accounts             BankAccount[]
+  invitesSent          HouseholdInvitation[]
+  foreignIncomeSources ForeignIncomeSource[]
 
   @@unique([householdId, userId])
   /// Target of composite foreign keys that guarantee a child row belongs to the same household.
@@ -272,16 +276,17 @@ model Transaction {
   updatedAt            DateTime             @updatedAt @db.Timestamptz(3)
   deletedAt            DateTime?            @db.Timestamptz(3)
 
-  household    Household           @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  household         Household           @relation(fields: [householdId], references: [id], onDelete: Restrict)
   /// Composite FK: the account must belong to the same household.
-  account      BankAccount         @relation(fields: [accountId, householdId], references: [id, householdId], onDelete: Restrict)
-  importBatch  ImportBatch?        @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
-  importRows   ImportRow[]
-  category     Category?           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  merchant     Merchant?           @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  rule         CategorizationRule? @relation(fields: [categorizationRuleId], references: [id], onDelete: SetNull)
-  transferFrom TransferLink[]      @relation("TransferFrom")
-  transferTo   TransferLink[]      @relation("TransferTo")
+  account           BankAccount         @relation(fields: [accountId, householdId], references: [id, householdId], onDelete: Restrict)
+  importBatch       ImportBatch?        @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  importRows        ImportRow[]
+  category          Category?           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  merchant          Merchant?           @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  rule              CategorizationRule? @relation(fields: [categorizationRuleId], references: [id], onDelete: SetNull)
+  transferFrom      TransferLink[]      @relation("TransferFrom")
+  transferTo        TransferLink[]      @relation("TransferTo")
+  foreignConversion ForeignConversion?
 
   /// Target of composite foreign keys (transfer links must stay inside one household).
   @@unique([id, householdId])
@@ -423,6 +428,71 @@ model CategorizationRule {
 
 /// Links the two sides of a transfer between the household's own accounts. Original transactions are
 /// never changed beyond their type; unlinking restores the previous types.
+/// Income received regularly in another currency (e.g. a salary paid abroad), declared once.
+model ForeignIncomeSource {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  householdId   String            @db.Uuid
+  ownerMemberId String            @db.Uuid
+  name          String            @db.VarChar(80)
+  currency      String            @db.Char(3)
+  amount        Decimal           @db.Decimal(19, 4)
+  /// 1-31; 29-31 mean "the last day" in shorter months.
+  dayOfMonth    Int               @db.SmallInt
+  /// First day of the first month it counts, and (optionally) of the last.
+  startMonth    DateTime          @db.Date
+  endMonth      DateTime?         @db.Date
+  visibility    AccountVisibility @default(SHARED)
+  isActive      Boolean           @default(true)
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
+  deletedAt     DateTime?         @db.Timestamptz(3)
+
+  household   Household            @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  owner       HouseholdMember      @relation(fields: [ownerMemberId, householdId], references: [id, householdId], onDelete: Restrict)
+  months      ForeignIncomeMonth[]
+  conversions ForeignConversion[]
+
+  @@unique([id, householdId])
+  @@index([householdId, ownerMemberId])
+}
+
+/// A month whose amount differs from the declared one (0 = nothing arrived).
+model ForeignIncomeMonth {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  householdId String   @db.Uuid
+  sourceId    String   @db.Uuid
+  /// First day of the month.
+  month       DateTime @db.Date
+  amount      Decimal  @db.Decimal(19, 4)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  household Household           @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  source    ForeignIncomeSource @relation(fields: [sourceId, householdId], references: [id, householdId], onDelete: Cascade)
+
+  @@unique([sourceId, month])
+}
+
+/// A payment in the local currency that came from converting part of a foreign income.
+model ForeignConversion {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  householdId       String   @db.Uuid
+  transactionId     String   @db.Uuid
+  sourceId          String   @db.Uuid
+  /// In the source's currency.
+  foreignAmount     Decimal  @db.Decimal(19, 4)
+  createdByMemberId String?  @db.Uuid
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  household   Household           @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  transaction Transaction         @relation(fields: [transactionId, householdId], references: [id, householdId], onDelete: Cascade)
+  source      ForeignIncomeSource @relation(fields: [sourceId, householdId], references: [id, householdId], onDelete: Cascade)
+
+  @@unique([transactionId])
+  @@unique([transactionId, householdId])
+  @@index([householdId, sourceId])
+}
+
 model TransferLink {
   id                String          @id @default(uuid(7)) @db.Uuid
   householdId       String          @db.Uuid

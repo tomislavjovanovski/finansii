@@ -12,6 +12,7 @@ import { authRouter } from './modules/auth/auth.routes';
 import { banksRouter } from './modules/banks/banks.routes';
 import { categoriesRouter } from './modules/categories/categories.routes';
 import { categorizationRouter } from './modules/categorization/categorization.routes';
+import { foreignIncomeRouter } from './modules/foreign-income/foreign-income.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { householdsRouter } from './modules/households/households.routes';
 import { importsRouter } from './modules/imports/imports.routes';
@@ -78,6 +79,7 @@ export function createApp(ctx: AppContext): Express {
   api.use('/categorization', categorizationRouter(ctx));
   api.use('/transfers', transfersRouter(ctx));
   api.use('/analytics', analyticsRouter(ctx));
+  api.use('/foreign-income', foreignIncomeRouter(ctx));
   api.use(notFoundHandler);
 
   app.use('/api/v1', api);

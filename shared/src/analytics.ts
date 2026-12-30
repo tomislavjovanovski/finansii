@@ -34,9 +34,26 @@ export type AnalyticsQuery = z.infer<typeof analyticsQuerySchema>;
 /** Decimal string in the response currency, e.g. "12345.50". Expenses are positive numbers. */
 export type DecimalString = string;
 
+/** Money that moved between two of your accounts in different currencies, e.g. USD -> MKD. */
+export interface ConversionTotalDto {
+  /** The currency on the other side of the conversion. */
+  currency: Currency;
+  /** Amount in the currency of this view. */
+  amount: DecimalString;
+  /** Amount in the other currency. */
+  otherAmount: DecimalString;
+  /** Units of the receiving currency per 1 unit of the sending currency, from your own transactions. */
+  rate: string | null;
+  count: number;
+}
+
 export interface AnalyticsSummaryDto {
   /** Income, net of reversals/refunds booked against income. */
   income: DecimalString;
+  /** The part of `income` that arrived by converting another currency (e.g. USD -> MKD). */
+  incomeConverted: DecimalString;
+  /** The part of `income` that comes from declared foreign income rather than imported transactions. */
+  incomeDeclared: DecimalString;
   /** Spending as a positive number, net of refunds. */
   expenses: DecimalString;
   /** income - expenses. Cash flow of the period: it is NOT a bank balance. */
@@ -83,6 +100,10 @@ export interface AnalyticsOverviewDto {
   currencies: Currency[];
   granularity: 'day' | 'month';
   summary: AnalyticsSummaryDto;
+  /** Money received here from converting another currency; already included in `summary.income`. */
+  conversionsIn: ConversionTotalDto[];
+  /** Money converted away from this currency into another; neither income nor expense. */
+  conversionsOut: ConversionTotalDto[];
   /** Own-account transfers left out of income and expenses (gross outflow, positive). */
   transfersExcluded: { count: number; amount: DecimalString };
   /** Spending that still has no category. */
@@ -92,4 +113,39 @@ export interface AnalyticsOverviewDto {
   trend: AnalyticsTrendPointDto[];
   /** Cancelled and pending items are not counted; pending is reported so nothing is hidden. */
   pendingCount: number;
+}
+
+/** How much of income received in a foreign currency was converted, and how much of that has been spent. */
+export interface ForeignIncomeDto {
+  currency: Currency;
+  /** Income received in this currency during the period. */
+  received: DecimalString;
+  /** Converted into another currency during the period. */
+  convertedOut: DecimalString;
+  /** convertedOut / received as a percentage; null when nothing was received. */
+  convertedShare: string | null;
+  /** received - convertedOut: what the period's flow left in this currency (not a balance). */
+  remaining: DecimalString;
+  conversions: {
+    currency: Currency;
+    /** What the conversions paid out in this (foreign) currency. */
+    foreignAmount: DecimalString;
+    /** What arrived in the local currency. */
+    localAmount: DecimalString;
+    rate: string | null;
+    count: number;
+  }[];
+  /** Spending in the local currency during the period, and what it is worth in the foreign currency. */
+  spent: {
+    currency: Currency;
+    amount: DecimalString;
+    foreignEquivalent: DecimalString | null;
+  } | null;
+}
+
+export interface ForeignIncomeResponseDto {
+  scope: AnalyticsScope;
+  from: string;
+  to: string;
+  sources: ForeignIncomeDto[];
 }

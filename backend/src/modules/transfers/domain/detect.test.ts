@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectTransfers, type TransferCandidate } from './detect';
+import { detectConversions, detectTransfers, type TransferCandidate } from './detect';
 
 let seq = 0;
 const tx = (overrides: Partial<TransferCandidate> & { amount: string }): TransferCandidate => {
@@ -113,5 +113,66 @@ describe('detectTransfers', () => {
   it('ignores a lone leg', () => {
     expect(detectTransfers([tx({ amount: '-100.00' })])).toEqual({ transfers: [], ambiguous: 0 });
     expect(detectTransfers([])).toEqual({ transfers: [], ambiguous: 0 });
+  });
+});
+
+describe('detectConversions', () => {
+  const HINT = 'Електронско уплата на ТРС во друга валута';
+  const usd = (amount: string, date: string, description = 'Currency exchange') =>
+    tx({ accountId: 'usd', currency: 'USD', transactionDate: date, description, amount });
+  const mkd = (amount: string, date: string, description = HINT) =>
+    tx({ accountId: 'mkd', currency: 'MKD', transactionDate: date, description, amount });
+
+  it('pairs a conversion in another currency but never confirms it', () => {
+    const out = usd('-100000', '2026-03-05');
+    const inc = mkd('5500000', '2026-03-05');
+    const result = detectConversions([out, inc]);
+    expect(result.conversions).toHaveLength(1);
+    expect(result.conversions[0]).toMatchObject({ fromId: out.id, toId: inc.id, auto: false });
+    expect(result.conversions[0]?.reason).toContain('USD → MKD');
+  });
+
+  it('needs exchange wording on at least one side', () => {
+    const result = detectConversions([
+      usd('-100000', '2026-03-05', 'Payment'),
+      mkd('5500000', '2026-03-05', 'Deposit'),
+    ]);
+    expect(result.conversions).toEqual([]);
+  });
+
+  it('pairs several conversions on one day in order of size', () => {
+    const small = usd('-100000', '2026-03-05');
+    const big = usd('-300000', '2026-03-05');
+    const smallIn = mkd('5500000', '2026-03-05');
+    const bigIn = mkd('16800000', '2026-03-05');
+    const result = detectConversions([big, smallIn, small, bigIn]);
+    const pairs = new Map(result.conversions.map((c) => [c.fromId, c.toId]));
+    expect(pairs.get(small.id)).toBe(smallIn.id);
+    expect(pairs.get(big.id)).toBe(bigIn.id);
+  });
+
+  it('refuses to guess when the counts differ, and counts the ambiguity', () => {
+    const result = detectConversions([
+      usd('-100000', '2026-03-05'),
+      usd('-200000', '2026-03-05'),
+      mkd('5500000', '2026-03-05'),
+    ]);
+    expect(result.conversions).toEqual([]);
+    expect(result.ambiguous).toBeGreaterThan(0);
+  });
+
+  it('finds a unique counterpart a day or two away, and ignores the same currency or account', () => {
+    const out = usd('-100000', '2026-03-05');
+    const inc = mkd('5500000', '2026-03-07');
+    expect(detectConversions([out, inc]).conversions).toHaveLength(1);
+    expect(detectConversions([out, mkd('5500000', '2026-03-10')]).conversions).toEqual([]);
+    const sameCurrency = tx({
+      accountId: 'other',
+      currency: 'USD',
+      description: HINT,
+      amount: '5500000',
+      transactionDate: '2026-03-05',
+    });
+    expect(detectConversions([out, sameCurrency]).conversions).toEqual([]);
   });
 });

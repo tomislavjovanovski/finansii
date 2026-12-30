@@ -69,7 +69,7 @@ describe('transfer detection', () => {
     );
 
     const result = await detect(owner.client);
-    expect(result.body).toEqual({ confirmed: 1, suggested: 0, ambiguous: 0 });
+    expect(result.body).toEqual({ confirmed: 1, suggested: 0, conversions: 0, ambiguous: 0 });
     expect(await typeOf(owner.client, out.body.id)).toBe('TRANSFER');
     expect(await typeOf(owner.client, inn.body.id)).toBe('TRANSFER');
 
@@ -91,7 +91,7 @@ describe('transfer detection', () => {
     const out = await addTx(owner.client, a, '2026-03-01', 'Payment 77', '-1200.00');
     const inn = await addTx(owner.client, b, '2026-03-02', 'Deposit 88', '1200.00');
     const result = await detect(owner.client);
-    expect(result.body).toEqual({ confirmed: 0, suggested: 1, ambiguous: 0 });
+    expect(result.body).toEqual({ confirmed: 0, suggested: 1, conversions: 0, ambiguous: 0 });
     expect(await typeOf(owner.client, out.body.id)).toBe('EXPENSE');
     expect(await typeOf(owner.client, inn.body.id)).toBe('INCOME');
 
@@ -126,7 +126,7 @@ describe('transfer detection', () => {
     await addTx(owner.client, b, '2026-03-20', 'Too late', '100.00');
     await addTx(owner.client, a, '2026-03-01', 'Same account', '100.00');
     const result = await detect(owner.client);
-    expect(result.body).toEqual({ confirmed: 0, suggested: 0, ambiguous: 0 });
+    expect(result.body).toEqual({ confirmed: 0, suggested: 0, conversions: 0, ambiguous: 0 });
   });
 
   it('is idempotent and does not re-suggest a rejected pair', async () => {
@@ -137,7 +137,7 @@ describe('transfer detection', () => {
     await addTx(owner.client, b, '2026-03-02', 'Deposit', '300.00');
     await detect(owner.client);
     const again = await detect(owner.client);
-    expect(again.body).toEqual({ confirmed: 0, suggested: 0, ambiguous: 0 });
+    expect(again.body).toEqual({ confirmed: 0, suggested: 0, conversions: 0, ambiguous: 0 });
 
     const suggestion = (await owner.client.get('/transfers')).body.data[0];
     expect((await owner.client.delete(`/transfers/${suggestion.id}`)).status).toBe(204);
@@ -277,6 +277,7 @@ describe('transfer permissions and isolation', () => {
     expect((await detect(intruder.client)).body).toEqual({
       confirmed: 0,
       suggested: 0,
+      conversions: 0,
       ambiguous: 0,
     });
   });
@@ -289,11 +290,17 @@ describe('transfer permissions and isolation', () => {
     await addTx(memberUser.client, priv, '2026-03-01', 'Transfer', '-90.00');
     await addTx(owner.client, shared, '2026-03-01', 'Transfer', '90.00');
 
-    expect((await detect(owner.client)).body).toEqual({ confirmed: 0, suggested: 0, ambiguous: 0 });
+    expect((await detect(owner.client)).body).toEqual({
+      confirmed: 0,
+      suggested: 0,
+      conversions: 0,
+      ambiguous: 0,
+    });
     // A plain member may not modify the owner's shared account, so nothing is linked for them either.
     expect((await detect(memberUser.client)).body).toEqual({
       confirmed: 0,
       suggested: 0,
+      conversions: 0,
       ambiguous: 0,
     });
     expect((await owner.client.get('/transfers')).body.total).toBe(0);

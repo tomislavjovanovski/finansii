@@ -37,7 +37,7 @@ describe('message catalogue', () => {
       (e) =>
         !/[\u0400-\u04FF]/.test(e.mk) &&
         // Brand names, file formats and the language's own name are legitimately Latin.
-        !/^[\s\w.,/()·:&%{}#„“”-]*$/.test(e.mk),
+        !/^[\s\w.,/()·:&%{}#„“”=-]*$/.test(e.mk),
     );
     expect(untranslated.map((e) => e.key)).toEqual([]);
     const latinWords = entries.filter((e) => {

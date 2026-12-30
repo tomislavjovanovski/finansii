@@ -115,7 +115,7 @@ Legend: roles — **O**wner, **A**dmin, **M**ember, **V**iewer. "own" = own acco
 `GET/POST /categories`, `PATCH/DELETE /categories/:id` · `GET/POST /merchants`, `PATCH/DELETE /merchants/:id`, `POST /merchants/:id/aliases` · `GET/POST /rules`, `PATCH/DELETE /rules/:id`, `POST /rules/preview` (dry-run: which transactions would match), `POST /rules/apply` (re-run, never overrides manual).
 
 ### Analytics
-**Implemented:** `GET /analytics/overview?scope=personal|family&from&to[&currency][&accountId]` — summary, categories, merchants and trend in one response; definitions and privacy rules in [ANALYTICS.md](ANALYTICS.md). The rows below are the still-planned endpoints.
+**Implemented:** `GET|POST /foreign-income/sources`, `PATCH|DELETE /foreign-income/sources/:id`, `PUT|DELETE /foreign-income/sources/:id/months/:YYYY-MM`, `POST /foreign-income/conversions`, `DELETE /foreign-income/conversions/:transactionId` (declared monthly foreign income; see [ANALYTICS.md](ANALYTICS.md)); `GET /analytics/foreign-income?scope&from&to` (conversions of foreign income, see [ANALYTICS.md](ANALYTICS.md)); `GET /categorization/groups`, `POST /categorization/groups/apply {key, categoryId}` (map similar transactions at once and learn a tag), `POST /rules/:id/apply`; `GET /analytics/overview?scope=personal|family&from&to[&currency][&accountId]` — summary, categories, merchants and trend in one response; definitions and privacy rules in [ANALYTICS.md](ANALYTICS.md). The rows below are the still-planned endpoints.
 
 | Method | Path |
 |---|---|

@@ -50,6 +50,37 @@ export const categorization = defineMessages({
     'catname.Uncategorized': 'Uncategorized',
     'catname.Other Expenses': 'Other Expenses',
 
+    // ---- tags and learning ----
+    'tags.label': 'Tags of {name}',
+    'tags.add': 'Add a tag to {name}',
+    'tags.addShort': 'tag',
+    'tags.placeholder': 'keyword…',
+    'tags.save': 'Add',
+    'tags.tooShort': 'A tag needs at least 3 letters or digits.',
+    'tags.added':
+      '{count, plural, one {Tag added. # transaction was categorized.} other {Tag added. # transactions were categorized.}}',
+    'tags.remove': 'Remove tag {tag}',
+    'tags.ownTitle':
+      '{count, plural, one {Your tag — handles # transaction} other {Your tag — handles # transactions}}',
+    'tags.builtinTitle': 'Built-in keyword (cannot be removed)',
+    'tags.more': '+{count} more',
+    'tags.less': 'show less',
+    'review.title': 'Map similar transactions at once',
+    'review.description':
+      'Transactions that look alike are grouped. Pick a category once: the app files the whole group and remembers the keyword as a tag, so future transactions like these categorize themselves.',
+    'review.count': '{count, plural, one {# transaction} other {# transactions}}',
+    'review.suggested':
+      'Usually {name} ({count, plural, one {# similar one} other {# similar ones}})',
+    'review.choose': 'Choose a category…',
+    'review.chooseFor': 'Category for {name}',
+    'review.apply': 'Map and learn',
+    'review.done':
+      'Learned “{key}” → {category}. {count, plural, one {# transaction was categorized} other {# transactions were categorized}}; future ones will be too.',
+    'review.more': '{count} more groups not shown. Map the ones above first.',
+    'review.error': 'Could not load the groups.',
+    'txcat.inline.choose': 'Choose category…',
+    'txcat.inline.learns': 'Learns “{keyword}”',
+
     // ---- categories ----
     'categories.select.topLevel': 'Other (no group)',
     'cat.page.description':
@@ -217,12 +248,12 @@ export const categorization = defineMessages({
     'setcat.lockNote': 'Your choice ({name}) is locked: automatic rules will never change it.',
 
     // ---- transactions page ----
-    'txview.label': 'Transaction views',
-    'txview.all': 'All',
+    'txview.attention': 'Needs your attention',
+    'txview.mapGroups': 'Map similar transactions',
     'txview.review': 'Needs review',
-    'txview.transfers': 'Transfers',
+    'txview.transfers': 'Transfers between your accounts',
     'txview.reviewHint':
-      'Transactions without a category, or categorized automatically with low confidence. Fix one and, if you like, turn it into a rule.',
+      'Transactions without a category, or categorized automatically with low confidence. Map a whole group in “Map similar transactions” above, or fix them one by one in the list.',
     'txcat.filter.category': 'Category',
     'txcat.filter.allCategories': 'All categories',
     'txcat.table.category': 'Category',
@@ -245,7 +276,10 @@ export const categorization = defineMessages({
     'transfers.status.CONFIRMED': 'Confirmed',
     'transfers.detect': 'Find transfers',
     'transfers.detected':
-      'Linked {confirmed}, suggested {suggested}; {ambiguous} unclear match(es) left for you.',
+      'Linked {confirmed}, suggested {suggested} (of which {conversions} currency conversions); {ambiguous} unclear match(es) left for you.',
+    'transfers.conversion': 'Currency conversion: 1 {from} = {rate} {to}',
+    'transfers.detectedNone':
+      'Nothing new found. Anything the app already spotted is listed below.',
     'transfers.confidence': 'Confidence {value}%',
     'transfers.from': 'From',
     'transfers.to': 'To',
@@ -305,6 +339,35 @@ export const categorization = defineMessages({
     'catname.Other': 'Друго',
     'catname.Uncategorized': 'Некатегоризирано',
     'catname.Other Expenses': 'Останати расходи',
+
+    'tags.label': 'Ознаки на {name}',
+    'tags.add': 'Додај ознака на {name}',
+    'tags.addShort': 'ознака',
+    'tags.placeholder': 'клучен збор…',
+    'tags.save': 'Додај',
+    'tags.tooShort': 'Ознаката бара најмалку 3 букви или цифри.',
+    'tags.added':
+      '{count, plural, one {Ознаката е додадена. # трансакција е категоризирана.} other {Ознаката е додадена. # трансакции се категоризирани.}}',
+    'tags.remove': 'Отстрани ја ознаката {tag}',
+    'tags.ownTitle':
+      '{count, plural, one {Ваша ознака — опфаќа # трансакција} other {Ваша ознака — опфаќа # трансакции}}',
+    'tags.builtinTitle': 'Вграден клучен збор (не може да се отстрани)',
+    'tags.more': '+уште {count}',
+    'tags.less': 'прикажи помалку',
+    'review.title': 'Мапирајте слични трансакции одеднаш',
+    'review.description':
+      'Трансакциите што личат се групирани. Изберете категорија еднаш: апликацијата ја распоредува целата група и го запаметува клучниот збор како ознака, па идните слични трансакции се категоризираат сами.',
+    'review.count': '{count, plural, one {# трансакција} other {# трансакции}}',
+    'review.suggested': 'Обично {name} ({count, plural, one {# слична} other {# слични}})',
+    'review.choose': 'Изберете категорија…',
+    'review.chooseFor': 'Категорија за {name}',
+    'review.apply': 'Мапирај и запомни',
+    'review.done':
+      'Научено „{key}“ → {category}. {count, plural, one {# трансакција е категоризирана} other {# трансакции се категоризирани}}; ќе се категоризираат и идните.',
+    'review.more': 'Уште {count} групи не се прикажани. Прво мапирајте ги горните.',
+    'review.error': 'Групите не можеа да се вчитаат.',
+    'txcat.inline.choose': 'Изберете категорија…',
+    'txcat.inline.learns': 'Запомнува „{keyword}“',
 
     'categories.select.topLevel': 'Останато (без група)',
     'cat.page.description':
@@ -470,12 +533,12 @@ export const categorization = defineMessages({
     'setcat.lockNote':
       'Вашиот избор ({name}) е заклучен: автоматските правила никогаш нема да го променат.',
 
-    'txview.label': 'Прикази на трансакции',
-    'txview.all': 'Сите',
+    'txview.attention': 'Бара Ваше внимание',
+    'txview.mapGroups': 'Мапирај слични трансакции',
     'txview.review': 'За преглед',
-    'txview.transfers': 'Трансфери',
+    'txview.transfers': 'Трансфери меѓу Вашите сметки',
     'txview.reviewHint':
-      'Трансакции без категорија или автоматски категоризирани со ниска сигурност. Поправете една и, ако сакате, претворете ја во правило.',
+      'Трансакции без категорија или автоматски категоризирани со ниска сигурност. Мапирајте цела група во „Мапирај слични трансакции“ погоре или поправајте ги една по една во листата.',
     'txcat.filter.category': 'Категорија',
     'txcat.filter.allCategories': 'Сите категории',
     'txcat.table.category': 'Категорија',
@@ -497,7 +560,10 @@ export const categorization = defineMessages({
     'transfers.status.CONFIRMED': 'Потврден',
     'transfers.detect': 'Најди трансфери',
     'transfers.detected':
-      'Поврзани {confirmed}, предложени {suggested}; {ambiguous} нејасни совпаѓања се оставени за Вас.',
+      'Поврзани {confirmed}, предложени {suggested} (од кои {conversions} претворања на валути); {ambiguous} нејасни совпаѓања се оставени за Вас.',
+    'transfers.conversion': 'Претворање на валута: 1 {from} = {rate} {to}',
+    'transfers.detectedNone':
+      'Нема ништо ново. Она што апликацијата веќе го забележала е наброено подолу.',
     'transfers.confidence': 'Сигурност {value}%',
     'transfers.from': 'Од',
     'transfers.to': 'До',

@@ -9,6 +9,9 @@ import { percentOf } from '@finansii/shared';
  * - income    = INCOME amounts, minus REVERSALs of income (negative reversals).
  * - expenses  = -(EXPENSE amounts), minus REFUNDs and positive REVERSALs, so a refund lowers spending.
  * - TRANSFER  is never income or expense. It is reported as `transfersExcluded` for transparency.
+ * - CONVERSION (a transfer to/from another currency): the receiving side counts as income, labelled as converted,
+ *   because that money really arrived in this currency; the sending side is neither income nor expense.
+ *   Currencies are never summed, so the original income and the converted money are never double counted.
  * - saved     = net transfers on SAVINGS accounts (inflows minus outflows).
  * - net       = income - expenses (cash flow, not a bank balance).
  * - savingsRate = saved / income, undefined (null) when there is no income.
@@ -27,6 +30,10 @@ export interface AnalyticsTx {
   categoryId: string | null;
   merchantId: string | null;
   accountType: string;
+  /** Set on a TRANSFER leg whose counterpart is in another currency. `amountMinor` is that leg's own amount. */
+  conversion?: { currency: string; amountMinor: bigint } | undefined;
+  /** True for income declared once (not a real transaction). It counts as income and is reported separately. */
+  declared?: boolean | undefined;
 }
 
 export interface CategoryTotal {
@@ -41,8 +48,22 @@ export interface MerchantTotal {
   count: number;
 }
 
+export interface ConversionTotal {
+  /** The other currency. */
+  currency: string;
+  /** In this view's currency. */
+  amount: bigint;
+  /** In the other currency (minor units of that currency). */
+  otherAmount: bigint;
+  count: number;
+}
+
 export interface Overview {
   income: bigint;
+  incomeConverted: bigint;
+  incomeDeclared: bigint;
+  conversionsIn: ConversionTotal[];
+  conversionsOut: ConversionTotal[];
   expenses: bigint;
   net: bigint;
   saved: bigint;
@@ -129,6 +150,10 @@ export function computeOverview(
   const bucketKey = (date: string) => (granularity === 'day' ? date : date.slice(0, 7));
 
   let income = 0n;
+  let incomeConverted = 0n;
+  let incomeDeclared = 0n;
+  const conversionsIn = new Map<string, ConversionTotal>();
+  const conversionsOut = new Map<string, ConversionTotal>();
   let expenses = 0n;
   let saved = 0n;
   let counted = 0;
@@ -145,6 +170,35 @@ export function computeOverview(
       continue;
     }
 
+    const noteConversion = (inbound: boolean): void => {
+      if (!tx.conversion) return;
+      const side = inbound ? conversionsIn : conversionsOut;
+      const total = side.get(tx.conversion.currency) ?? {
+        currency: tx.conversion.currency,
+        amount: 0n,
+        otherAmount: 0n,
+        count: 0,
+      };
+      total.amount += inbound ? tx.amountMinor : -tx.amountMinor;
+      total.otherAmount +=
+        tx.conversion.amountMinor < 0n ? -tx.conversion.amountMinor : tx.conversion.amountMinor;
+      total.count += 1;
+      side.set(tx.conversion.currency, total);
+    };
+
+    if (tx.type === 'TRANSFER' && tx.conversion) {
+      const inbound = tx.amountMinor > 0n;
+      noteConversion(inbound);
+      if (inbound) {
+        counted += 1;
+        income += tx.amountMinor;
+        incomeConverted += tx.amountMinor;
+        const bucket = buckets.get(bucketKey(tx.date));
+        if (bucket) bucket.income += tx.amountMinor;
+      }
+      continue;
+    }
+
     if (tx.type === 'TRANSFER') {
       if (tx.amountMinor < 0n) {
         transfers.count += 1;
@@ -157,6 +211,12 @@ export function computeOverview(
     const effect = effectOf(tx);
     counted += 1;
     income += effect.income;
+    if (tx.declared) incomeDeclared += effect.income;
+    // A payment the person marked as converted foreign income is ordinary income, labelled as converted.
+    if (tx.conversion && tx.type === 'INCOME' && tx.amountMinor > 0n) {
+      noteConversion(true);
+      incomeConverted += tx.amountMinor;
+    }
     expenses += effect.expense;
     const bucket = buckets.get(bucketKey(tx.date));
     if (bucket) {
@@ -200,8 +260,14 @@ export function computeOverview(
     .sort(byAmountThenKey((entry) => entry.merchantId))
     .slice(0, options.merchantLimit ?? 10);
 
+  const byCurrency = (a: ConversionTotal, b: ConversionTotal) =>
+    a.currency.localeCompare(b.currency);
   return {
     income,
+    incomeConverted,
+    incomeDeclared,
+    conversionsIn: [...conversionsIn.values()].sort(byCurrency),
+    conversionsOut: [...conversionsOut.values()].sort(byCurrency),
     expenses,
     net: income - expenses,
     saved,

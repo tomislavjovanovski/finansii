@@ -12,7 +12,7 @@ import { normalizeText } from '../../shared/text';
 import type { AppContext, AuthMembership } from '../../types';
 import { writeAudit } from '../audit/audit';
 import { can } from '../households/policy';
-import { createRuleRecord, toRuleDto } from '../rules/rules.service';
+import { toRuleDto, upsertTagRule } from '../rules/rules.service';
 import { visibleTransactionsWhere } from '../transactions/visibility';
 import { applyCategorization } from './categorization.service';
 import { REVIEW_THRESHOLD } from './domain/engine';
@@ -169,46 +169,10 @@ export class ReviewGroupsService {
       throw new ValidationError([{ path: 'categoryId', message: 'Category not found.' }]);
 
     const outcome = await this.ctx.prisma.$transaction(async (tx) => {
-      const existing = await tx.categorizationRule.findFirst({
-        where: {
-          householdId: household.id,
-          matchField: 'ANY',
-          matchType: 'CONTAINS',
-          direction: 'ANY',
-          normalizedPattern: pattern,
-        },
-        include: {
-          category: { include: { parent: { select: { name: true } } } },
-          merchant: { select: { id: true, name: true } },
-        },
+      const rule = await upsertTagRule(tx, household.id, memberId, {
+        keyword: input.key,
+        categoryId: input.categoryId,
       });
-      let rule;
-      if (existing) {
-        await tx.categorizationRule.updateMany({
-          where: { id: existing.id, householdId: household.id },
-          data: { categoryId: input.categoryId, isActive: true },
-        });
-        rule = await tx.categorizationRule.findFirstOrThrow({
-          where: { id: existing.id },
-          include: {
-            category: { include: { parent: { select: { name: true } } } },
-            merchant: { select: { id: true, name: true } },
-          },
-        });
-      } else {
-        rule = await createRuleRecord(tx, household.id, memberId, {
-          name: input.key,
-          matchField: 'ANY',
-          matchType: 'CONTAINS',
-          pattern: input.key,
-          direction: 'ANY',
-          categoryId: input.categoryId,
-          merchantId: null,
-          priority: 100,
-          confidence: 90,
-          isActive: true,
-        });
-      }
       const result = await applyCategorization(tx, household.id, {
         scope: 'automatic',
         where: visibleTransactionsWhere(household.id, memberId),

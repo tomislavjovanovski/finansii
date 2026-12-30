@@ -270,6 +270,10 @@ export interface TransferLegDto {
 
 export interface TransferDto {
   id: string;
+  /** True when the two legs are in different currencies (a conversion). */
+  isConversion: boolean;
+  /** Units of the receiving currency per 1 unit of the sending currency; only for conversions. */
+  rate: string | null;
   status: Exclude<TransferStatus, 'REJECTED'>;
   confidence: number;
   reason: string;
@@ -280,5 +284,7 @@ export interface TransferDto {
 export interface DetectTransfersResultDto {
   confirmed: number;
   suggested: number;
+  /** Of `suggested`, how many are conversions between currencies. */
+  conversions: number;
   ambiguous: number;
 }

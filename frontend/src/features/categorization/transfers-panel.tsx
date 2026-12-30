@@ -54,6 +54,15 @@ function TransferCard({ link, canWrite }: { link: TransferDto; canWrite: boolean
           {t('transfers.confidence', { value: link.confidence })} · {link.reason}
         </span>
       </div>
+      {link.isConversion && link.rate && (
+        <p className="text-xs text-muted-foreground">
+          {t('transfers.conversion', {
+            from: link.from.amount.currency,
+            to: link.to.amount.currency,
+            rate: link.rate,
+          })}
+        </p>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Leg leg={link.from} label={t('transfers.from')} />
         <ArrowRight
@@ -138,11 +147,14 @@ export function TransfersPanel({ canWrite }: { canWrite: boolean }) {
                 detect.mutate(undefined, {
                   onSuccess: (result) =>
                     setMessage(
-                      t('transfers.detected', {
-                        confirmed: result.confirmed,
-                        suggested: result.suggested,
-                        ambiguous: result.ambiguous,
-                      }),
+                      result.confirmed + result.suggested + result.ambiguous === 0
+                        ? t('transfers.detectedNone')
+                        : t('transfers.detected', {
+                            confirmed: result.confirmed,
+                            suggested: result.suggested,
+                            conversions: result.conversions,
+                            ambiguous: result.ambiguous,
+                          }),
                     ),
                   onError: (err) =>
                     setMessage(err instanceof ApiError ? err.message : t('common.error.generic')),

@@ -102,3 +102,31 @@ export function isValidAmountFor(amount: string, currency: Currency): boolean {
     return false;
   }
 }
+
+/**
+ * Exchange rate implied by two amounts: how many units of `numerator`'s currency one unit of `denominator`'s
+ * currency bought, e.g. 176000.00 MKD for 3200.00 USD -> "55.0000". Integer arithmetic only, rounded
+ * half-to-even; null when the denominator is zero. The rate is derived from the user's own transactions,
+ * never from an external source.
+ */
+export function impliedRate(
+  numerator: MinorUnits,
+  numeratorCurrency: Currency,
+  denominator: MinorUnits,
+  denominatorCurrency: Currency,
+  digits = 4,
+): string | null {
+  if (denominator === 0n) return null;
+  const scale = 10n ** BigInt(digits);
+  const top = numerator * 10n ** BigInt(exponentOf(denominatorCurrency)) * scale;
+  const bottom = denominator * 10n ** BigInt(exponentOf(numeratorCurrency));
+  const negative = top < 0n !== bottom < 0n;
+  const t = top < 0n ? -top : top;
+  const b = bottom < 0n ? -bottom : bottom;
+  let quotient = t / b;
+  const twice = (t % b) * 2n;
+  if (twice > b || (twice === b && quotient % 2n === 1n)) quotient += 1n;
+  const text = quotient.toString().padStart(digits + 1, '0');
+  const rendered = digits > 0 ? `${text.slice(0, -digits)}.${text.slice(-digits)}` : text;
+  return negative && quotient !== 0n ? `-${rendered}` : rendered;
+}

@@ -19,5 +19,16 @@ export function analyticsRouter(ctx: AppContext): Router {
     );
   });
 
+  router.get('/foreign-income', requireHousehold, async (req, res) => {
+    const { auth, membership } = householdOf(req);
+    const { scope, from, to } = parse(analyticsQuerySchema, req.query);
+    res.json(
+      await service.foreignIncome(
+        { userId: auth.user.id, membership, ip: req.ip },
+        { scope, from, to },
+      ),
+    );
+  });
+
   return router;
 }

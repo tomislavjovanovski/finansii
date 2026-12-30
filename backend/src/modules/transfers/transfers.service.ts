@@ -1,5 +1,6 @@
 import {
   CURRENCY_EXPONENTS,
+  impliedRate,
   parseDecimalToMinor,
   type Currency,
   type DetectTransfersResultDto,
@@ -16,7 +17,7 @@ import { writeAudit } from '../audit/audit';
 import { can, canModifyAccount } from '../households/policy';
 import type { Db } from '../imports/imports.repository';
 import { visibleTransactionsWhere } from '../transactions/visibility';
-import { detectTransfers, type TransferCandidate } from './domain/detect';
+import { detectConversions, detectTransfers, type TransferCandidate } from './domain/detect';
 
 interface Caller {
   userId: string;
@@ -58,8 +59,21 @@ function legDto(leg: Leg) {
 }
 
 function toDto(link: LinkRecord): TransferDto {
+  const fromCurrency = link.from.currency as Currency;
+  const toCurrency = link.to.currency as Currency;
+  const isConversion = fromCurrency !== toCurrency;
+  const exponent = (currency: Currency) => CURRENCY_EXPONENTS[currency];
   return {
     id: link.id,
+    isConversion,
+    rate: isConversion
+      ? impliedRate(
+          parseDecimalToMinor(link.to.amount.toFixed(exponent(toCurrency)), toCurrency),
+          toCurrency,
+          -parseDecimalToMinor(link.from.amount.toFixed(exponent(fromCurrency)), fromCurrency),
+          fromCurrency,
+        )
+      : null,
     status: link.status as 'SUGGESTED' | 'CONFIRMED',
     confidence: link.confidence,
     reason: link.reason,
@@ -153,6 +167,13 @@ export async function detectAndStoreTransfers(
   }));
 
   const outcome = detectTransfers(candidates);
+  // Conversions between currencies use whatever the same-currency pass did not pair.
+  const paired = new Set(outcome.transfers.flatMap((found) => [found.fromId, found.toId]));
+  const conversionOutcome = detectConversions(candidates.filter((c) => !paired.has(c.id)));
+  const found = [
+    ...outcome.transfers.map((entry) => ({ ...entry, conversion: false })),
+    ...conversionOutcome.conversions.map((entry) => ({ ...entry, conversion: true })),
+  ];
   const rejected = await db.transferLink.findMany({
     where: { householdId: scope.householdId, status: 'REJECTED' },
     select: { fromTransactionId: true, toTransactionId: true },
@@ -161,32 +182,39 @@ export async function detectAndStoreTransfers(
 
   let confirmed = 0;
   let suggested = 0;
-  for (const found of outcome.transfers) {
-    if (rejectedKeys.has(`${found.fromId}:${found.toId}`)) continue;
-    const from = byId.get(found.fromId);
-    const to = byId.get(found.toId);
+  let conversions = 0;
+  for (const entry of found) {
+    if (rejectedKeys.has(`${entry.fromId}:${entry.toId}`)) continue;
+    const from = byId.get(entry.fromId);
+    const to = byId.get(entry.toId);
     if (!from || !to) continue;
     await db.transferLink.create({
       data: {
         householdId: scope.householdId,
         fromTransactionId: from.id,
         toTransactionId: to.id,
-        status: found.auto ? 'CONFIRMED' : 'SUGGESTED',
-        confidence: found.score,
-        reason: found.reason,
+        status: entry.auto ? 'CONFIRMED' : 'SUGGESTED',
+        confidence: entry.score,
+        reason: entry.reason,
         fromPreviousType: from.type,
         toPreviousType: to.type,
         createdByMemberId,
       },
     });
-    if (found.auto) {
+    if (entry.auto) {
       await applyTransferType(db, scope.householdId, [from.id, to.id]);
       confirmed += 1;
     } else {
       suggested += 1;
+      if (entry.conversion) conversions += 1;
     }
   }
-  return { confirmed, suggested, ambiguous: outcome.ambiguous };
+  return {
+    confirmed,
+    suggested,
+    conversions,
+    ambiguous: outcome.ambiguous + conversionOutcome.ambiguous,
+  };
 }
 
 export class TransfersService {

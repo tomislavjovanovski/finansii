@@ -23,7 +23,7 @@ import {
 import { REVIEW_THRESHOLD, categorize } from '../categorization/domain/engine';
 import { can, canModifyAccount } from '../households/policy';
 import { computeFingerprint } from '../imports/domain/fingerprint';
-import { createRuleRecord, toRuleDto } from '../rules/rules.service';
+import { createRuleRecord, toRuleDto, upsertTagRule } from '../rules/rules.service';
 import { releaseTransfersOf } from '../transfers/transfers.service';
 import { visibleTransactionsWhere } from './visibility';
 import { TransactionsRepository, type TransactionRecord } from './transactions.repository';
@@ -54,7 +54,25 @@ function transferOf(tx: TransactionRecord): TransactionDto['transfer'] {
   return null;
 }
 
-export function toTransactionDto(tx: TransactionRecord): TransactionDto {
+/** A conversion's source is shown only to members who may see that source (private income stays private). */
+function foreignConversionOf(
+  tx: TransactionRecord,
+  viewerMemberId: string,
+): TransactionDto['foreignConversion'] {
+  const link = tx.foreignConversion;
+  if (!link) return null;
+  const { source } = link;
+  if (source.visibility === 'PRIVATE' && source.ownerMemberId !== viewerMemberId) return null;
+  const currency = source.currency as Currency;
+  return {
+    sourceId: source.id,
+    sourceName: source.name,
+    currency,
+    amount: link.foreignAmount.toFixed(CURRENCY_EXPONENTS[currency]),
+  };
+}
+
+export function toTransactionDto(tx: TransactionRecord, viewerMemberId: string): TransactionDto {
   const currency = tx.currency as Currency;
   const iso = (date: Date | null) => date?.toISOString().slice(0, 10) ?? null;
   return {
@@ -82,6 +100,7 @@ export function toTransactionDto(tx: TransactionRecord): TransactionDto {
     categoryConfidence: tx.categoryConfidence,
     categoryExplanation: tx.categoryExplanation,
     bankCategory: tx.bankCategory,
+    foreignConversion: foreignConversionOf(tx, viewerMemberId),
     transfer: transferOf(tx),
     notes: tx.notes,
     createdAt: tx.createdAt.toISOString(),
@@ -190,14 +209,19 @@ export class TransactionsService {
       (query.page - 1) * query.pageSize,
       query.pageSize,
     );
-    return { data: data.map(toTransactionDto), page: query.page, pageSize: query.pageSize, total };
+    return {
+      data: data.map((row) => toTransactionDto(row, memberId)),
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+    };
   }
 
   async get(caller: Caller, id: string): Promise<TransactionDto> {
     const { household, memberId } = caller.membership;
     const tx = await this.repo.findVisible(household.id, memberId, id);
     if (!tx) throw new NotFoundError('Transaction not found.');
-    return toTransactionDto(tx);
+    return toTransactionDto(tx, memberId);
   }
 
   async create(caller: Caller, input: CreateTransactionInput): Promise<TransactionDto> {
@@ -271,7 +295,7 @@ export class TransactionsService {
       notes: input.notes ?? null,
     });
     await this.audit(caller, 'transactions.created', tx.id, { type, currency });
-    return toTransactionDto(tx);
+    return toTransactionDto(tx, memberId);
   }
 
   async update(caller: Caller, id: string, input: UpdateTransactionInput): Promise<TransactionDto> {
@@ -352,18 +376,26 @@ export class TransactionsService {
 
       if (!input.createRule || !input.categoryId) return { rule: null, applied: 0 };
       const category = await tx.category.findFirstOrThrow({ where: { id: input.categoryId } });
-      const rule = await createRuleRecord(tx, household.id, memberId, {
-        name: input.createRule.name ?? `${input.createRule.pattern} → ${category.name}`,
-        matchField: input.createRule.matchField,
-        matchType: input.createRule.matchType,
-        pattern: input.createRule.pattern,
-        direction: 'ANY',
-        categoryId: input.categoryId,
-        merchantId: null,
-        priority: input.createRule.priority,
-        confidence: 90,
-        isActive: true,
-      });
+      const rule =
+        input.createRule.matchField === 'ANY' &&
+        input.createRule.matchType === 'CONTAINS' &&
+        !input.createRule.name
+          ? await upsertTagRule(tx, household.id, memberId, {
+              keyword: input.createRule.pattern,
+              categoryId: input.categoryId,
+            })
+          : await createRuleRecord(tx, household.id, memberId, {
+              name: input.createRule.name ?? `${input.createRule.pattern} → ${category.name}`,
+              matchField: input.createRule.matchField,
+              matchType: input.createRule.matchType,
+              pattern: input.createRule.pattern,
+              direction: 'ANY',
+              categoryId: input.categoryId,
+              merchantId: null,
+              priority: input.createRule.priority,
+              confidence: 90,
+              isActive: true,
+            });
       const applied = input.createRule.applyToExisting
         ? await applyCategorization(tx, household.id, {
             scope: 'automatic',

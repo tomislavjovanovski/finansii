@@ -1,4 +1,6 @@
 import type {
+  ApplyGroupInput,
+  ApplyGroupResultDto,
   ApplyRulesResultDto,
   BuiltinRuleDto,
   CategoryDto,
@@ -10,6 +12,7 @@ import type {
   MerchantSuggestionDto,
   Paginated,
   PreviewRuleInput,
+  ReviewGroupDto,
   RuleDto,
   RulePreviewDto,
   SetCategoryInput,
@@ -211,6 +214,42 @@ export function useSetCategory() {
   return useMutation({
     mutationFn: ({ id, ...input }: SetCategoryInput & { id: string }) =>
       api<SetCategoryResultDto>(`/transactions/${id}/category`, { method: 'POST', body: input }),
+    onSuccess: refresh,
+  });
+}
+
+// ---- review groups --------------------------------------------------------------------------------
+
+export function useReviewGroups(enabled = true) {
+  const householdId = useHouseholdId();
+  return useQuery({
+    queryKey: ['categorization', householdId, 'groups'],
+    queryFn: async () => (await api<{ data: ReviewGroupDto[] }>('/categorization/groups')).data,
+    enabled,
+  });
+}
+
+/** Maps a whole group to a category and teaches a rule, so similar transactions follow. */
+export function useApplyGroup() {
+  const refresh = useRefreshAll();
+  const queryClient = useQueryClient();
+  const householdId = useHouseholdId();
+  return useMutation({
+    mutationFn: (input: ApplyGroupInput) =>
+      api<ApplyGroupResultDto>('/categorization/groups/apply', { method: 'POST', body: input }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['categorization', householdId] });
+      await refresh();
+    },
+  });
+}
+
+/** Applies one rule to the existing transactions it now wins. */
+export function useApplyRule() {
+  const refresh = useRefreshAll();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api<ApplyRulesResultDto>(`/rules/${id}/apply`, { method: 'POST', body: {} }),
     onSuccess: refresh,
   });
 }

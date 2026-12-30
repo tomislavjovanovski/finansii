@@ -109,6 +109,57 @@ export async function createRuleRecord(
   });
 }
 
+/**
+ * A "tag" is a rule that matches its keyword anywhere in the text (description, counterparty, reference).
+ * One tag per keyword: mapping the same keyword again re-points the existing rule instead of duplicating it.
+ */
+export async function upsertTagRule(
+  db: Db,
+  householdId: string,
+  memberId: string,
+  input: { keyword: string; categoryId: string; name?: string | undefined },
+): Promise<RuleRecord> {
+  assertPattern(input.keyword);
+  const normalizedPattern = normalizeText(input.keyword);
+  const existing = await db.categorizationRule.findFirst({
+    where: {
+      householdId,
+      matchField: 'ANY',
+      matchType: 'CONTAINS',
+      direction: 'ANY',
+      normalizedPattern,
+    },
+    select: { id: true },
+  });
+  if (existing) {
+    const category = await db.category.findFirst({
+      where: { id: input.categoryId, householdId, deletedAt: null },
+    });
+    if (!category)
+      throw new ValidationError([{ path: 'categoryId', message: 'Category not found.' }]);
+    await db.categorizationRule.updateMany({
+      where: { id: existing.id, householdId },
+      data: { categoryId: input.categoryId, isActive: true },
+    });
+    return db.categorizationRule.findFirstOrThrow({
+      where: { id: existing.id },
+      include: ruleInclude,
+    });
+  }
+  return createRuleRecord(db, householdId, memberId, {
+    name: input.name ?? input.keyword,
+    matchField: 'ANY',
+    matchType: 'CONTAINS',
+    pattern: input.keyword,
+    direction: 'ANY',
+    categoryId: input.categoryId,
+    merchantId: null,
+    priority: 100,
+    confidence: 90,
+    isActive: true,
+  });
+}
+
 export class RulesService {
   constructor(private readonly ctx: AppContext) {}
 

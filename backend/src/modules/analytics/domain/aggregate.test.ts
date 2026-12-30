@@ -164,3 +164,42 @@ describe('computeOverview', () => {
     expect(computeOverview([...items].reverse(), range)).toEqual(computeOverview(items, range));
   });
 });
+
+describe('conversions between currencies', () => {
+  const converted = (amountMinor: bigint, otherMinor: bigint, other = 'USD') =>
+    tx('TRANSFER', amountMinor, '2026-03-10', {
+      conversion: { currency: other, amountMinor: otherMinor },
+    });
+
+  it('counts the receiving side as labelled income and reports it', () => {
+    const result = computeOverview(
+      [converted(16_700_000n, -300_000n), converted(5_500_000n, -100_000n)],
+      range,
+    );
+    expect(result.income).toBe(22_200_000n);
+    expect(result.incomeConverted).toBe(22_200_000n);
+    expect(result.conversionsIn).toEqual([
+      { currency: 'USD', amount: 22_200_000n, otherAmount: 400_000n, count: 2 },
+    ]);
+    expect(result.transfersExcluded.count).toBe(0);
+    expect(result.trend.find((p) => p.period === '2026-03')?.income).toBe(22_200_000n);
+  });
+
+  it('treats the sending side as neither income nor expense', () => {
+    const result = computeOverview(
+      [tx('INCOME', 350_000n), converted(-300_000n, 16_700_000n, 'MKD')],
+      range,
+    );
+    expect(result.income).toBe(350_000n);
+    expect(result.expenses).toBe(0n);
+    expect(result.conversionsOut).toEqual([
+      { currency: 'MKD', amount: 300_000n, otherAmount: 16_700_000n, count: 1 },
+    ]);
+  });
+
+  it('keeps ordinary transfers excluded when there is no conversion', () => {
+    const result = computeOverview([tx('TRANSFER', 5_000n)], range);
+    expect(result.income).toBe(0n);
+    expect(result.conversionsIn).toEqual([]);
+  });
+});

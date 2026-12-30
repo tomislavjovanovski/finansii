@@ -4,6 +4,7 @@ export * from './imports';
 export * from './transactions';
 export * from './categorization';
 export * from './analytics';
+export * from './foreignIncome';
 export * from './auth';
 export * from './households';
 export * from './accounts';

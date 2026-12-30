@@ -60,6 +60,26 @@ export const analytics = defineMessages({
     'analytics.notes.formula':
       'Expenses are net of refunds. Amounts in different currencies are never added together.',
 
+    'analytics.kpi.includesConverted': 'Includes {amount} converted from another currency',
+    'analytics.notes.convertedIn':
+      '{amount} of the income was converted from {other} ({currency}) at about {rate}.',
+    'analytics.notes.convertedOut':
+      '{amount} was converted into {other} ({currency}). It is not counted as spending.',
+    'foreign.cta':
+      'Do you receive income from abroad? Declare it once and this page will show how much you converted and spent, without importing a second statement.',
+    'foreign.title': 'Income in another currency',
+    'foreign.description':
+      'How much of what you receive abroad you converted, and how much of it you have spent.',
+    'foreign.source': 'Income in {currency}',
+    'foreign.received': 'Received',
+    'foreign.converted': 'Converted to another currency',
+    'foreign.rate': '1 {from} = {rate} {to}',
+    'foreign.count': '{count, plural, one {# conversion} other {# conversions}}',
+    'foreign.spent': 'Spent in {currency} this period',
+    'foreign.equivalent': 'Worth about {amount} at your conversion rate',
+    'foreign.remaining': 'Left in {currency} from this period’s flow',
+    'foreign.note':
+      'The rate comes from your own conversions, not from an exchange-rate service. The “worth about” figure is an estimate: spending is not tied to one specific income.',
     'analytics.empty.personal.title': 'No data for your accounts yet',
     'analytics.empty.personal.description':
       'There are no completed transactions in your accounts for this period. Import a statement or choose another period.',
@@ -128,6 +148,26 @@ export const analytics = defineMessages({
     'analytics.notes.formula':
       'Расходите се намалени за повратите. Износите во различни валути никогаш не се собираат.',
 
+    'analytics.kpi.includesConverted': 'Вклучува {amount} претворени од друга валута',
+    'analytics.notes.convertedIn':
+      '{amount} од приходот е претворено од {other} ({currency}) по курс од околу {rate}.',
+    'analytics.notes.convertedOut':
+      '{amount} е претворено во {other} ({currency}). Не се брои како трошок.',
+    'foreign.cta':
+      'Примате ли приход од странство? Внесете го еднаш и оваа страница ќе покаже колку сте претвориле и потрошиле, без да увезувате втор извод.',
+    'foreign.title': 'Приход во друга валута',
+    'foreign.description':
+      'Колку од она што го примате во странство сте претвориле и колку од тоа сте потрошиле.',
+    'foreign.source': 'Приход во {currency}',
+    'foreign.received': 'Примено',
+    'foreign.converted': 'Претворено во друга валута',
+    'foreign.rate': '1 {from} = {rate} {to}',
+    'foreign.count': '{count, plural, one {# претворање} other {# претворања}}',
+    'foreign.spent': 'Потрошено во {currency} во овој период',
+    'foreign.equivalent': 'Вредност од околу {amount} по Вашиот курс на претворање',
+    'foreign.remaining': 'Останато во {currency} од протокот во овој период',
+    'foreign.note':
+      'Курсот е од Вашите сопствени претворања, а не од курсна листа. Износот „вредност од околу“ е проценка: трошењето не е врзано за еден конкретен приход.',
     'analytics.empty.personal.title': 'Сè уште нема податоци за Вашите сметки',
     'analytics.empty.personal.description':
       'Нема завршени трансакции во Вашите сметки за овој период. Увезете извод или изберете друг период.',

@@ -1,4 +1,4 @@
-import type { CategoryDto } from '@finansii/shared';
+import type { BuiltinRuleDto, CategoryDto, RuleDto } from '@finansii/shared';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
@@ -11,7 +11,8 @@ import { useI18n } from '@/i18n/provider';
 import { ApiError } from '@/lib/api';
 import { CategoryDialog } from './category-dialog';
 import { CategorySelect } from './category-select';
-import { useCategories, useDeleteCategory } from './queries';
+import { useBuiltinRules, useCategories, useDeleteCategory, useRules } from './queries';
+import { TagList, isTagRule } from './tag-list';
 
 function DeleteCategory({ category, all }: { category: CategoryDto; all: CategoryDto[] }) {
   const { t, categoryName } = useI18n();
@@ -85,37 +86,51 @@ function CategoryRow({
   all,
   canManage,
   indent,
+  rules,
+  builtin,
 }: {
   category: CategoryDto;
   all: CategoryDto[];
   canManage: boolean;
   indent?: boolean;
+  rules: RuleDto[];
+  builtin: BuiltinRuleDto[];
 }) {
   const { t, categoryName } = useI18n();
   return (
-    <li className="flex items-center gap-3 px-3 py-2">
-      <span className={indent ? 'pl-5' : 'font-medium'}>{categoryName(category.name)}</span>
-      <Badge variant="secondary">{t(`cat.kind.${category.kind}`)}</Badge>
-      <span className="ml-auto text-xs text-muted-foreground tabular">
-        {t('cat.transactions', { count: category.transactionCount })}
-      </span>
-      {canManage && (
-        <span className="flex">
-          <CategoryDialog
-            category={category}
-            trigger={
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t('cat.edit.aria', { name: categoryName(category.name) })}
-              >
-                <Pencil aria-hidden="true" />
-              </Button>
-            }
-          />
-          <DeleteCategory category={category} all={all} />
+    <li className="px-3 py-2">
+      <div className="flex items-center gap-3">
+        <span className={indent ? 'pl-5' : 'font-medium'}>{categoryName(category.name)}</span>
+        <Badge variant="secondary">{t(`cat.kind.${category.kind}`)}</Badge>
+        <span className="ml-auto text-xs text-muted-foreground tabular">
+          {t('cat.transactions', { count: category.transactionCount })}
         </span>
-      )}
+        {canManage && (
+          <span className="flex">
+            <CategoryDialog
+              category={category}
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('cat.edit.aria', { name: categoryName(category.name) })}
+                >
+                  <Pencil aria-hidden="true" />
+                </Button>
+              }
+            />
+            <DeleteCategory category={category} all={all} />
+          </span>
+        )}
+      </div>
+      <div className={indent ? 'pl-5' : undefined}>
+        <TagList
+          category={category}
+          tags={rules.filter((rule) => rule.category.id === category.id && isTagRule(rule))}
+          builtin={builtin}
+          canManage={canManage}
+        />
+      </div>
     </li>
   );
 }
@@ -123,6 +138,8 @@ function CategoryRow({
 export function CategoriesTab({ canManage }: { canManage: boolean }) {
   const { t, categoryName } = useI18n();
   const query = useCategories();
+  const rules = useRules().data ?? [];
+  const builtin = useBuiltinRules().data ?? [];
   if (query.isPending) return <LoadingRows rows={4} />;
   if (query.isError) {
     return <ErrorState message={t('cat.error.load')} onRetry={() => void query.refetch()} />;
@@ -175,7 +192,13 @@ export function CategoriesTab({ canManage }: { canManage: boolean }) {
               </header>
               <ul className="divide-y">
                 {children.length === 0 && (
-                  <CategoryRow category={parent} all={all} canManage={canManage} />
+                  <CategoryRow
+                    category={parent}
+                    all={all}
+                    canManage={canManage}
+                    rules={rules}
+                    builtin={builtin}
+                  />
                 )}
                 {children.map((child) => (
                   <CategoryRow
@@ -184,6 +207,8 @@ export function CategoriesTab({ canManage }: { canManage: boolean }) {
                     all={all}
                     canManage={canManage}
                     indent
+                    rules={rules}
+                    builtin={builtin}
                   />
                 ))}
               </ul>
