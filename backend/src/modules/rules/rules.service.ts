@@ -298,6 +298,24 @@ export class RulesService {
     };
   }
 
+  /** Applies one rule to the existing transactions it now wins (never changes manual choices). */
+  async applyRule(caller: Caller, id: string): Promise<ApplyRulesResultDto> {
+    this.requireManage(caller);
+    const { household, memberId } = caller.membership;
+    await this.load(caller, id);
+    const result = await this.ctx.prisma.$transaction(
+      (tx) =>
+        applyCategorization(tx, household.id, {
+          scope: 'automatic',
+          where: visibleTransactionsWhere(household.id, memberId),
+          onlyRuleId: id,
+        }),
+      { timeout: 60_000 },
+    );
+    await this.audit(caller, 'rules.applied', id, { changed: result.changed });
+    return result;
+  }
+
   /** Re-runs the rules over existing transactions the caller can see. Manual corrections are never changed. */
   async apply(
     caller: Caller,

@@ -55,6 +55,10 @@ export function useCreateTransaction() {
   return useMutation({
     mutationFn: (input: CreateTransactionInput) =>
       api<TransactionDto>('/transactions', { method: 'POST', body: input }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['transactions', householdId] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['transactions', householdId] }),
+        queryClient.invalidateQueries({ queryKey: ['analytics', householdId] }),
+      ]),
   });
 }

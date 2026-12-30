@@ -268,7 +268,14 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
   {
     name: 'Transportation',
     kind: 'EXPENSE',
-    children: expenses('Fuel', 'Public Transport', 'Car Maintenance', 'Insurance', 'Parking'),
+    children: expenses(
+      'Fuel',
+      'Public Transport',
+      'Car Maintenance',
+      'Insurance',
+      'Parking',
+      'Tolls',
+    ),
   },
   {
     name: 'Family',
@@ -284,7 +291,7 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
     name: 'Financial',
     kind: 'EXPENSE',
     children: [
-      ...expenses('Loan Payments', 'Bank Fees'),
+      ...expenses('Loan Payments', 'Bank Fees', 'Cash Withdrawal'),
       { name: 'Savings', kind: 'SAVINGS' },
       { name: 'Investments', kind: 'SAVINGS' },
     ],

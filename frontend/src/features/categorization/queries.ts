@@ -34,7 +34,7 @@ function useRefreshAll() {
   const householdId = useHouseholdId();
   return () =>
     Promise.all(
-      ['categories', 'merchants', 'rules', 'transactions', 'transfers'].map((key) =>
+      ['categories', 'merchants', 'rules', 'transactions', 'transfers', 'analytics'].map((key) =>
         queryClient.invalidateQueries({ queryKey: [key, householdId] }),
       ),
     );

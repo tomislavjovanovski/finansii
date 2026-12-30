@@ -1,23 +1,22 @@
-import {
-  ArrowRight,
-  Landmark,
-  LineChart,
-  PiggyBank,
-  ReceiptText,
-  Upload,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, Landmark, Users, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
 import { DemoBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Kpi } from '@/features/analytics/widgets';
+import { TrendChart } from '@/features/analytics/widgets';
+import { useOverview } from '@/features/analytics/queries';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccounts } from '@/features/accounts/queries';
 import { useActiveMembership, useMe } from '@/features/auth/queries';
 import { useMembers } from '@/features/members/queries';
+import { useTransactions } from '@/features/transactions/queries';
 import { useT } from '@/i18n/provider';
+import { formatAmount } from '@/lib/format';
+import { rangeFor } from '@/lib/periods';
+import type { AnalyticsScope } from '@finansii/shared';
 
 /**
  * Dashboard shell. It shows only real counts from the API plus clearly marked
@@ -32,14 +31,23 @@ export function DashboardPage() {
   const household = membership?.household;
   const accountCount = accounts.data?.length;
   const memberCount = members.data?.length;
+  const transactionCount = useTransactions({ page: 1, pageSize: 1 }).data?.total;
   const firstName = me?.user.displayName.split(' ')[0] ?? '';
+  const [scope, setScope] = useState<AnalyticsScope>('personal');
+  const month = useOverview({ scope, ...rangeFor('thisMonth') });
+  const sixMonths = useOverview({ scope, ...rangeFor('last6Months') });
 
   return (
     <>
       <PageHeader
         title={firstName ? t('dashboard.welcomeName', { name: firstName }) : t('dashboard.welcome')}
         description={household ? t('dashboard.overview', { household: household.name }) : undefined}
-        actions={household?.isDemo ? <DemoBadge /> : undefined}
+        actions={
+          <div className="flex items-center gap-2">
+            {household?.isDemo && <DemoBadge />}
+            <ScopeSwitch value={scope} onChange={setScope} />
+          </div>
+        }
       />
 
       <section
@@ -60,29 +68,41 @@ export function DashboardPage() {
           loading={members.isPending}
           to="/members"
         />
-        <PlannedCard
-          icon={ReceiptText}
-          label={t('dashboard.planned.incomeExpenses')}
-          phase={t('dashboard.phase', { number: 2 })}
-        />
-        <PlannedCard
-          icon={PiggyBank}
-          label={t('dashboard.planned.savingsRate')}
-          phase={t('dashboard.phase', { number: 4 })}
-        />
+        {month.data ? (
+          <>
+            <Kpi
+              label={t('dashboard.kpi.income')}
+              value={formatAmount(month.data.summary.income, month.data.currency)}
+              tone="positive"
+              note={t('dashboard.kpi.thisMonth')}
+            />
+            <Kpi
+              label={t('dashboard.kpi.expenses')}
+              value={formatAmount(month.data.summary.expenses, month.data.currency)}
+              note={t('dashboard.kpi.thisMonth')}
+            />
+          </>
+        ) : (
+          <>
+            <Skeleton className="h-28" />
+            <Skeleton className="h-28" />
+          </>
+        )}
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>{t('dashboard.trends.title')}</CardTitle>
-            <CardDescription>{t('dashboard.trends.description')}</CardDescription>
-          </CardHeader>
-          <div className="flex h-48 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-center">
-            <LineChart className="size-6 text-muted-foreground" aria-hidden="true" />
-            <p className="max-w-xs text-sm text-muted-foreground">{t('dashboard.trends.empty')}</p>
-          </div>
-        </Card>
+        <div className="min-w-0 lg:col-span-2">
+          {sixMonths.data ? (
+            <TrendChart
+              data={sixMonths.data}
+              title={t('dashboard.trends.title')}
+              description={t('dashboard.trends.last6')}
+              height={220}
+            />
+          ) : (
+            <Skeleton className="h-72" />
+          )}
+        </div>
 
         <Card>
           <CardHeader>
@@ -98,9 +118,9 @@ export function DashboardPage() {
             />
             <Step done={(memberCount ?? 0) > 1} label={t('dashboard.start.invite')} to="/members" />
             <Step
+              done={(transactionCount ?? 0) > 0}
               label={t('dashboard.start.import')}
-              note={t('dashboard.start.importNote')}
-              icon={Upload}
+              to="/imports"
             />
           </ol>
         </Card>
@@ -139,33 +159,6 @@ function StatCard({
           {t('dashboard.stat.manage')} <ArrowRight aria-hidden="true" />
         </Link>
       </Button>
-    </Card>
-  );
-}
-
-function PlannedCard({
-  icon: Icon,
-  label,
-  phase,
-}: {
-  icon: LucideIcon;
-  label: string;
-  phase: string;
-}) {
-  const t = useT();
-  return (
-    <Card className="gap-2 border-dashed bg-muted/30 shadow-none">
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span className="text-sm">{label}</span>
-        <Icon className="size-4" aria-hidden="true" />
-      </div>
-      <p
-        className="text-3xl font-semibold text-muted-foreground/60"
-        aria-label={t('dashboard.planned.unavailable')}
-      >
-        —
-      </p>
-      <p className="text-xs text-muted-foreground">{t('dashboard.planned.note', { phase })}</p>
     </Card>
   );
 }
@@ -210,5 +203,36 @@ function Step({
         {done ? t('dashboard.step.completed') : t('dashboard.step.notCompleted')}
       </span>
     </li>
+  );
+}
+
+function ScopeSwitch({
+  value,
+  onChange,
+}: {
+  value: AnalyticsScope;
+  onChange: (scope: AnalyticsScope) => void;
+}) {
+  const t = useT();
+  return (
+    <div
+      role="group"
+      aria-label={t('dashboard.scope.label')}
+      className="inline-flex rounded-md border bg-card p-0.5 text-sm"
+    >
+      {(['personal', 'family'] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={value === option}
+          onClick={() => onChange(option)}
+          className={`rounded px-3 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            value === option ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
+          }`}
+        >
+          {t(`dashboard.scope.${option}`)}
+        </button>
+      ))}
+    </div>
   );
 }

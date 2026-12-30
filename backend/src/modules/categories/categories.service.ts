@@ -3,9 +3,8 @@ import { Prisma } from '../../db';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../shared/errors';
 import type { AppContext, AuthMembership } from '../../types';
 import { writeAudit } from '../audit/audit';
-import { DEFAULT_CATEGORIES } from '../categorization/domain/engine';
+import { ensureCategorized } from '../categorization/categorization.service';
 import { can } from '../households/policy';
-import type { Db } from '../imports/imports.repository';
 import { visibleTransactionsWhere } from '../transactions/visibility';
 
 interface Caller {
@@ -14,36 +13,7 @@ interface Caller {
   ip: string | undefined;
 }
 
-/**
- * Creates the default category tree for a household. Idempotent: does nothing if the household has ever
- * had a category (so a user who deleted a default does not get it back).
- */
-export async function seedDefaultCategories(db: Db, householdId: string): Promise<void> {
-  if ((await db.category.count({ where: { householdId } })) > 0) return;
-  let order = 0;
-  for (const parent of DEFAULT_CATEGORIES) {
-    const created = await db.category.create({
-      data: {
-        householdId,
-        name: parent.name,
-        kind: parent.kind,
-        isSystem: true,
-        sortOrder: (order += 10),
-      },
-    });
-    let childOrder = 0;
-    await db.category.createMany({
-      data: parent.children.map((child) => ({
-        householdId,
-        parentId: created.id,
-        name: child.name,
-        kind: child.kind,
-        isSystem: true,
-        sortOrder: (childOrder += 10),
-      })),
-    });
-  }
-}
+export { seedDefaultCategories } from './seed';
 
 export class CategoriesService {
   constructor(private readonly ctx: AppContext) {}
@@ -66,7 +36,7 @@ export class CategoriesService {
 
   async list(caller: Caller): Promise<CategoryDto[]> {
     const { household, memberId } = caller.membership;
-    await seedDefaultCategories(this.ctx.prisma, household.id);
+    await ensureCategorized(this.ctx.prisma, household.id);
 
     const [categories, counts] = await Promise.all([
       this.ctx.prisma.category.findMany({

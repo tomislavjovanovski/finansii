@@ -51,6 +51,24 @@ export const BUILTIN_RULES: readonly BuiltinRule[] = [
       confidence: 85,
     },
   ),
+  // Cash taken out at a bank terminal. Money leaves the account but is not spending on a category yet.
+  rule(
+    'atm',
+    'ATM and cash withdrawal',
+    'Cash Withdrawal',
+    [
+      'atm',
+      'bankomat',
+      'nlb banka ad',
+      'stopanska banka ad',
+      'komercijalna banka ad',
+      'halk banka ad',
+      'ohridska banka ad',
+      'sparkasse banka ad',
+      'tti banka ad',
+    ],
+    { direction: 'OUTFLOW', confidence: 85 },
+  ),
   rule('salary', 'Salary', 'Salary', ['plata', 'salary'], { direction: 'INFLOW' }),
   rule(
     'fuel',
@@ -71,6 +89,10 @@ export const BUILTIN_RULES: readonly BuiltinRule[] = [
     ],
     { confidence: 85 },
   ),
+  rule('tolls', 'Road tolls', 'Tolls', ['jpdp', 'patarina', 'autoput', 'naplata na patarina'], {
+    direction: 'OUTFLOW',
+    confidence: 85,
+  }),
   rule('parking', 'Parking', 'Parking', ['parkomat', 'parking', 'parkiraliste'], {
     confidence: 85,
   }),
@@ -202,6 +224,8 @@ export const BUILTIN_RULES: readonly BuiltinRule[] = [
       'youtube',
       'chatgpt',
       'openai',
+      'anthropic',
+      'claude',
       'apple com bill',
     ],
     { confidence: 85 },

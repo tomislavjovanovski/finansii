@@ -63,6 +63,7 @@ function useRefresh() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['imports', householdId] }),
       queryClient.invalidateQueries({ queryKey: ['transactions', householdId] }),
+      queryClient.invalidateQueries({ queryKey: ['analytics', householdId] }),
     ]);
   };
 }

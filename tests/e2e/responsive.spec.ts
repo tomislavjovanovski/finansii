@@ -64,12 +64,18 @@ test.describe('application shell', () => {
     await page.screenshot({ path: 'test-results/dashboard-light.png', fullPage: true });
   });
 
-  test('dashboard shows no invented financial figures', async ({ page, isMobile }) => {
+  test('a new household sees real zeros on the dashboard, never invented figures', async ({
+    page,
+    isMobile,
+  }) => {
     test.skip(isMobile, 'desktop project only');
     await signUpWithHousehold(page, 'Nina');
-    await expect(page.getByText('Not available yet · planned for Phase 2')).toBeVisible();
-    await expect(page.getByText(/No data yet/)).toBeVisible();
-    await expect(page.getByText(/MKD|€|\$/)).toHaveCount(0);
+    await expect(page.getByText('No income or expenses in this period.')).toBeVisible();
+    // With no transactions every amount is exactly zero.
+    const amounts = await page.getByText(/MKD\s[\d,]+\.\d\d/).allTextContents();
+    expect(amounts.length).toBeGreaterThan(0);
+    for (const amount of amounts) expect(amount).toMatch(/^MKD\s0\.00$/);
+    await expect(page.getByText('Not available yet')).toHaveCount(0);
   });
 
   test('unknown routes show the not-found page inside the shell', async ({ page, isMobile }) => {

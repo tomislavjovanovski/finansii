@@ -7,9 +7,11 @@ import { csrfProtection } from './middleware/csrf';
 import { createRateLimiters } from './middleware/rateLimit';
 import { sessionMiddleware } from './middleware/session';
 import { accountsRouter } from './modules/accounts/accounts.routes';
+import { analyticsRouter } from './modules/analytics/analytics.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { banksRouter } from './modules/banks/banks.routes';
 import { categoriesRouter } from './modules/categories/categories.routes';
+import { categorizationRouter } from './modules/categorization/categorization.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { householdsRouter } from './modules/households/households.routes';
 import { importsRouter } from './modules/imports/imports.routes';
@@ -73,7 +75,9 @@ export function createApp(ctx: AppContext): Express {
   api.use('/categories', categoriesRouter(ctx));
   api.use('/merchants', merchantsRouter(ctx));
   api.use('/rules', rulesRouter(ctx));
+  api.use('/categorization', categorizationRouter(ctx));
   api.use('/transfers', transfersRouter(ctx));
+  api.use('/analytics', analyticsRouter(ctx));
   api.use(notFoundHandler);
 
   app.use('/api/v1', api);

@@ -252,7 +252,7 @@ export type HouseholdMemberCreateInput = {
   id?: string;
   role: $Enums.HouseholdRole;
   joinedAt?: Date | string;
-  household: Prisma.HouseholdCreateNestedOneWithoutMembersInput;
+  household: Prisma.HouseholdCreateNestedOneWithoutHouseholdMembersInput;
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutOwnerInput;
   invitesSent?: Prisma.HouseholdInvitationCreateNestedManyWithoutInvitedByInput;
@@ -272,7 +272,7 @@ export type HouseholdMemberUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   role?: Prisma.EnumHouseholdRoleFieldUpdateOperationsInput | $Enums.HouseholdRole;
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  household?: Prisma.HouseholdUpdateOneRequiredWithoutMembersNestedInput;
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutHouseholdMembersNestedInput;
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutOwnerNestedInput;
   invitesSent?: Prisma.HouseholdInvitationUpdateManyWithoutInvitedByNestedInput;
@@ -598,7 +598,7 @@ export type HouseholdMemberCreateWithoutUserInput = {
   id?: string;
   role: $Enums.HouseholdRole;
   joinedAt?: Date | string;
-  household: Prisma.HouseholdCreateNestedOneWithoutMembersInput;
+  household: Prisma.HouseholdCreateNestedOneWithoutHouseholdMembersInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutOwnerInput;
   invitesSent?: Prisma.HouseholdInvitationCreateNestedManyWithoutInvitedByInput;
 };
@@ -729,7 +729,7 @@ export type HouseholdMemberCreateWithoutInvitesSentInput = {
   id?: string;
   role: $Enums.HouseholdRole;
   joinedAt?: Date | string;
-  household: Prisma.HouseholdCreateNestedOneWithoutMembersInput;
+  household: Prisma.HouseholdCreateNestedOneWithoutHouseholdMembersInput;
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutOwnerInput;
 };
@@ -775,7 +775,7 @@ export type HouseholdMemberUpdateWithoutInvitesSentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   role?: Prisma.EnumHouseholdRoleFieldUpdateOperationsInput | $Enums.HouseholdRole;
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  household?: Prisma.HouseholdUpdateOneRequiredWithoutMembersNestedInput;
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutHouseholdMembersNestedInput;
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutOwnerNestedInput;
 };
@@ -793,7 +793,7 @@ export type HouseholdMemberCreateWithoutAccountsInput = {
   id?: string;
   role: $Enums.HouseholdRole;
   joinedAt?: Date | string;
-  household: Prisma.HouseholdCreateNestedOneWithoutMembersInput;
+  household: Prisma.HouseholdCreateNestedOneWithoutHouseholdMembersInput;
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput;
   invitesSent?: Prisma.HouseholdInvitationCreateNestedManyWithoutInvitedByInput;
 };
@@ -839,7 +839,7 @@ export type HouseholdMemberUpdateWithoutAccountsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   role?: Prisma.EnumHouseholdRoleFieldUpdateOperationsInput | $Enums.HouseholdRole;
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  household?: Prisma.HouseholdUpdateOneRequiredWithoutMembersNestedInput;
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutHouseholdMembersNestedInput;
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput;
   invitesSent?: Prisma.HouseholdInvitationUpdateManyWithoutInvitedByNestedInput;
 };
@@ -864,7 +864,7 @@ export type HouseholdMemberUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   role?: Prisma.EnumHouseholdRoleFieldUpdateOperationsInput | $Enums.HouseholdRole;
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  household?: Prisma.HouseholdUpdateOneRequiredWithoutMembersNestedInput;
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutHouseholdMembersNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutOwnerNestedInput;
   invitesSent?: Prisma.HouseholdInvitationUpdateManyWithoutInvitedByNestedInput;
 };

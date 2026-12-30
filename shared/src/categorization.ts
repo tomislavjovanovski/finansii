@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuidSchema } from './common';
+import { uuidSchema, type Currency } from './common';
 
 export const CATEGORY_KINDS = ['INCOME', 'EXPENSE', 'SAVINGS'] as const;
 export type CategoryKind = (typeof CATEGORY_KINDS)[number];
@@ -211,6 +211,33 @@ export interface SetCategoryResultDto {
   rule: RuleDto | null;
   /** How many other transactions the new rule changed. */
   appliedToOthers: number;
+}
+
+// ---- review groups (map similar transactions at once and learn) ---------------------------------
+
+/** A set of similar unresolved transactions that can be mapped to one category in a single step. */
+export interface ReviewGroupDto {
+  /** Normalized shared text; also the keyword that is learned. */
+  key: string;
+  currency: Currency;
+  example: string;
+  count: number;
+  /** Signed sum of the group (negative = money out). */
+  total: string;
+  /** What similar, already-categorized transactions use, when there is a clear favourite. */
+  suggestion: { categoryId: string; name: string; parentName: string | null; count: number } | null;
+}
+
+export const applyGroupSchema = z.strictObject({
+  key: z.string().trim().min(3).max(80),
+  categoryId: uuidSchema,
+});
+export type ApplyGroupInput = z.infer<typeof applyGroupSchema>;
+
+export interface ApplyGroupResultDto {
+  rule: RuleDto;
+  /** How many transactions were categorized now. Future matching transactions follow the rule. */
+  applied: number;
 }
 
 // ---- transfers ------------------------------------------------------------------------------------

@@ -4,6 +4,16 @@ _Last updated: 2026-12-29 · Current phase: **Phase 1 implemented — awaiting o
 
 Legend: ✅ done & verified · 🟡 done, partially verified or with a stated limitation · ⏳ not started · ⛔ blocked
 
+## Phase 2 — Financial intelligence (in progress; the Phase 1 sections below are not yet rewritten)
+
+| Step | Status | Notes |
+|---|---|---|
+| 1. Import engine (CSV, XLSX, **XLS**), preview, duplicate detection, history | ✅ | NLB parser verified against **one** real export (payment-account turnover report, `.xls`); other NLB reports are not covered. See [IMPORT_ENGINE.md](IMPORT_ENGINE.md). |
+| 2. Categorization and transfers | 🟡 | Deterministic engine, built-in keyword pack, merchants, rules, manual corrections, transfer detection, and the Categories & Merchants UI are working and verified on real data. UI tests and the docs pass are still open. |
+| 3. Dashboard and analytics | 🟡 | Personal Finance, Family Overview and Dashboard share one engine: [ANALYTICS.md](ANALYTICS.md). Unit, API-isolation and E2E coverage added. Comparison, drill-down, export and trace are not built. |
+| 4. Savings goals | ⏳ | Not started. |
+| Macedonian UI (default) + English | 🟡 | Infrastructure, layout, auth, settings, accounts, dashboard, transactions, categorization and analytics are translated. **Import Center, the members page and the invite dialog are still English.** |
+
 ## Phase 0 — Foundation ✅
 Design documents, Copilot instructions, `.env.example`, PostgreSQL Docker setup. Open decisions and risks: [ROADMAP.md](ROADMAP.md).
 

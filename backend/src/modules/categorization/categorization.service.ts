@@ -1,7 +1,7 @@
 import type { CategorySource } from '@finansii/shared';
 import type { Prisma } from '../../db';
 import { normalizeText } from '../../shared/text';
-import { seedDefaultCategories } from '../categories/categories.service';
+import { seedDefaultCategories } from '../categories/seed';
 import type { Db } from '../imports/imports.repository';
 import {
   categorize,
@@ -22,7 +22,6 @@ export async function loadCategorizationContext(
   db: Db,
   householdId: string,
 ): Promise<LoadedContext> {
-  // Households created before categories existed get the default set the first time it is needed.
   await seedDefaultCategories(db, householdId);
   const [rules, merchants, categories] = await Promise.all([
     db.categorizationRule.findMany({ where: { householdId, isActive: true } }),
@@ -246,5 +245,27 @@ export function previewMatches(
       ? (context.merchantNameById.get(tx.merchantId) ?? null)
       : null;
     return ruleMatches(rule, inputOf(tx), merchantName);
+  });
+}
+
+/**
+ * Makes categorization ready for a household and, exactly once, categorizes the transactions that were
+ * imported before it existed. Idempotent and safe to call from any request: after the first run it is a
+ * single cheap lookup. Manual choices are never touched (see {@link applyCategorization}).
+ */
+export async function ensureCategorized(db: Db, householdId: string): Promise<void> {
+  const household = await db.household.findUnique({
+    where: { id: householdId },
+    select: { categorizedAt: true },
+  });
+  if (!household || household.categorizedAt) return;
+  await seedDefaultCategories(db, householdId);
+  await applyCategorization(db, householdId, {
+    scope: 'uncategorized',
+    where: { householdId, deletedAt: null },
+  });
+  await db.household.updateMany({
+    where: { id: householdId, categorizedAt: null },
+    data: { categorizedAt: new Date() },
   });
 }

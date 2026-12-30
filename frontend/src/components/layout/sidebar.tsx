@@ -35,7 +35,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     }
                   >
                     <item.icon className="size-4 shrink-0" aria-hidden="true" />
-                    <span className="flex-1 truncate">{t(item.label)}</span>
+                    <span className="flex-1 leading-tight">{t(item.label)}</span>
                     {item.phase && (
                       <Badge variant="secondary" className="px-1.5 py-0 text-[0.65rem]">
                         {t('common.soon')}

@@ -63,26 +63,27 @@ model Session {
 }
 
 model Household {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  name         String    @db.VarChar(80)
-  baseCurrency String    @default("MKD") @db.Char(3)
-  countryCode  String    @default("MK") @db.Char(2)
-  isDemo       Boolean   @default(false)
-  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
-  deletedAt    DateTime? @db.Timestamptz(3)
-
-  members       HouseholdMember[]
-  invitations   HouseholdInvitation[]
-  accounts      BankAccount[]
-  sessions      Session[]
-  transactions  Transaction[]
-  importBatches ImportBatch[]
-  importRows    ImportRow[]
-  categories    Category[]
-  merchants     Merchant[]
-  rules         CategorizationRule[]
-  transfers     TransferLink[]
+  id               String                @id @default(uuid(7)) @db.Uuid
+  name             String                @db.VarChar(80)
+  baseCurrency     String                @default("MKD") @db.Char(3)
+  countryCode      String                @default("MK") @db.Char(2)
+  isDemo           Boolean               @default(false)
+  createdAt        DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime              @updatedAt @db.Timestamptz(3)
+  deletedAt        DateTime?             @db.Timestamptz(3)
+  /// Set once existing transactions have been run through the categorization rules for the first time.
+  categorizedAt    DateTime?             @db.Timestamptz(3)
+  invitations      HouseholdInvitation[]
+  accounts         BankAccount[]
+  sessions         Session[]
+  transactions     Transaction[]
+  importBatches    ImportBatch[]
+  importRows       ImportRow[]
+  categories       Category[]
+  merchants        Merchant[]
+  rules            CategorizationRule[]
+  transfers        TransferLink[]
+  householdMembers HouseholdMember[]
 }
 
 model HouseholdMember {

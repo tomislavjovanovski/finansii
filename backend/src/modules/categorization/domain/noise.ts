@@ -1,3 +1,5 @@
+import { tokenize } from '../../../shared/text';
+
 /**
  * Card terminals print the city before the merchant ("KUMANOVO   OKTA PETROL 12"). The city says where the
  * purchase happened, not who was paid, so it is dropped when grouping similar descriptions. Only a LEADING
@@ -36,6 +38,18 @@ const CITIES = new Set([
   'kriva palanka',
   'makedonska kamenica',
 ]);
+
+/**
+ * The text that identifies "the same kind of transaction": the counterparty (or description) without a
+ * leading city, numbers or terminal codes, limited to its first two words. "KUMANOVO OKTA PETROL 12" and
+ * "SKOPJE OKTA PETROL 7" share the key "okta petrol".
+ */
+export function groupKeyOf(description: string, counterpartyName: string | null): string {
+  const tokens = stripLeadingCity(tokenize(counterpartyName ?? description)).filter(
+    (token) => !/^\d+$/.test(token),
+  );
+  return tokens.slice(0, 2).join(' ');
+}
 
 export function stripLeadingCity(tokens: readonly string[]): string[] {
   for (const length of [3, 2, 1]) {

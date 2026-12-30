@@ -34,6 +34,9 @@ export function rulesRouter(ctx: AppContext): Router {
   router.post('/apply', requireHousehold, async (req, res) => {
     res.json(await service.apply(caller(req), parse(applyRulesSchema, req.body ?? {})));
   });
+  router.post('/:id/apply', requireHousehold, async (req, res) => {
+    res.json(await service.applyRule(caller(req), parse(uuidSchema, req.params['id'])));
+  });
   router.patch('/:id', requireHousehold, async (req, res) => {
     const input = parse(updateRuleSchema, req.body);
     res.json(await service.update(caller(req), parse(uuidSchema, req.params['id']), input));

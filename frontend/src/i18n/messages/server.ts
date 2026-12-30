@@ -121,8 +121,14 @@ export const serverText: Record<string, string> = {
   'Choose a category to create a rule.': 'Изберете категорија за да создадете правило.',
   'Cleared manually': 'Рачно отстрането',
   'Set manually': 'Рачно поставено',
+  'This period has too many transactions to analyse at once. Choose a shorter period.':
+    'Овој период има премногу трансакции за да се анализира одеднаш. Изберете пократок период.',
+  'The period can be at most 5 years': 'Периодот може да биде најмногу 5 години',
+  'The end date must not be before the start date': 'Крајниот датум не смее да биде пред почетниот',
   // Built-in rule groups (labels shown in the explanation and the rules list)
   'Bank fees and interest': 'Банкарски провизии и камата',
+  'ATM and cash withdrawal': 'Банкомат и подигање готовина',
+  'Road tolls': 'Патарини',
   'Fuel stations': 'Бензински пумпи',
   'Taxi and public transport': 'Такси и јавен превоз',
   'Car service': 'Автосервис',

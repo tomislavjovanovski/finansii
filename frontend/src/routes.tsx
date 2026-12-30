@@ -5,11 +5,13 @@ import { PublicOnly, RequireAuth, RequireHousehold } from '@/features/auth/guard
 import { AccountsPage } from '@/pages/accounts-page';
 import { CategoriesPage } from '@/pages/categories-page';
 import { DashboardPage } from '@/pages/dashboard-page';
+import { FamilyPage } from '@/pages/family-page';
 import { ImportBatchPage } from '@/pages/import-batch-page';
 import { ImportCenterPage } from '@/pages/imports-page';
 import { LoginPage } from '@/pages/login-page';
 import { MembersPage } from '@/pages/members-page';
 import { NotFoundPage } from '@/pages/not-found-page';
+import { PersonalPage } from '@/pages/personal-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { RegisterPage } from '@/pages/register-page';
 import { SettingsPage } from '@/pages/settings-page';
@@ -18,6 +20,8 @@ import { TransactionsPage } from '@/pages/transactions-page';
 
 const LIVE: Record<string, React.ReactNode> = {
   '/': <DashboardPage />,
+  '/personal': <PersonalPage />,
+  '/family': <FamilyPage />,
   '/accounts': <AccountsPage />,
   '/transactions': <TransactionsPage />,
   '/imports': <ImportCenterPage />,

@@ -6,8 +6,9 @@ import type {
 } from '@finansii/shared';
 import { Prisma } from '../../db';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../shared/errors';
-import { normalizeText, tokenize } from '../../shared/text';
-import { stripLeadingCity } from '../categorization/domain/noise';
+import { normalizeText } from '../../shared/text';
+import { REVIEW_THRESHOLD } from '../categorization/domain/engine';
+import { groupKeyOf } from '../categorization/domain/noise';
 import type { AppContext, AuthMembership } from '../../types';
 import { writeAudit } from '../audit/audit';
 import { can } from '../households/policy';
@@ -267,6 +268,11 @@ export class MerchantsService {
         ...visibleTransactionsWhere(household.id, memberId),
         merchantId: null,
         type: { not: 'TRANSFER' },
+        // Only what is still unresolved: no category yet, or an automatic one that needs review.
+        OR: [
+          { categorySource: 'UNCATEGORIZED' },
+          { categorySource: { not: 'MANUAL' }, categoryConfidence: { lt: REVIEW_THRESHOLD } },
+        ],
       },
       select: { description: true, counterpartyName: true },
       orderBy: { transactionDate: 'desc' },
@@ -274,13 +280,12 @@ export class MerchantsService {
     });
     const groups = new Map<string, { example: string; count: number }>();
     for (const row of rows) {
-      const source = row.counterpartyName ?? row.description;
-      const key = stripLeadingCity(tokenize(source))
-        .filter((token) => !/^\d+$/.test(token))
-        .slice(0, 2)
-        .join(' ');
+      const key = groupKeyOf(row.description, row.counterpartyName);
       if (key.length < 3) continue;
-      const group = groups.get(key) ?? { example: source, count: 0 };
+      const group = groups.get(key) ?? {
+        example: row.counterpartyName ?? row.description,
+        count: 0,
+      };
       group.count += 1;
       groups.set(key, group);
     }

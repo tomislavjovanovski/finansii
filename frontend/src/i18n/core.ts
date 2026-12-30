@@ -1,6 +1,7 @@
 import { DEFAULT_LANGUAGE, LANGUAGES, type Lang, type Params } from './define';
 import { format } from './format-message';
 import { accounts } from './messages/accounts';
+import { analytics } from './messages/analytics';
 import { auth } from './messages/auth';
 import { categorization } from './messages/categorization';
 import { common } from './messages/common';
@@ -23,6 +24,7 @@ const sources = [
   transactions,
   imports,
   categorization,
+  analytics,
 ] as const;
 
 type KeysOf<T> = T extends { en: infer E } ? keyof E : never;

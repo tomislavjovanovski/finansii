@@ -32,6 +32,7 @@ export type HouseholdMinAggregateOutputType = {
   createdAt: Date | null;
   updatedAt: Date | null;
   deletedAt: Date | null;
+  categorizedAt: Date | null;
 };
 
 export type HouseholdMaxAggregateOutputType = {
@@ -43,6 +44,7 @@ export type HouseholdMaxAggregateOutputType = {
   createdAt: Date | null;
   updatedAt: Date | null;
   deletedAt: Date | null;
+  categorizedAt: Date | null;
 };
 
 export type HouseholdCountAggregateOutputType = {
@@ -54,6 +56,7 @@ export type HouseholdCountAggregateOutputType = {
   createdAt: number;
   updatedAt: number;
   deletedAt: number;
+  categorizedAt: number;
   _all: number;
 };
 
@@ -66,6 +69,7 @@ export type HouseholdMinAggregateInputType = {
   createdAt?: true;
   updatedAt?: true;
   deletedAt?: true;
+  categorizedAt?: true;
 };
 
 export type HouseholdMaxAggregateInputType = {
@@ -77,6 +81,7 @@ export type HouseholdMaxAggregateInputType = {
   createdAt?: true;
   updatedAt?: true;
   deletedAt?: true;
+  categorizedAt?: true;
 };
 
 export type HouseholdCountAggregateInputType = {
@@ -88,6 +93,7 @@ export type HouseholdCountAggregateInputType = {
   createdAt?: true;
   updatedAt?: true;
   deletedAt?: true;
+  categorizedAt?: true;
   _all?: true;
 };
 
@@ -174,6 +180,7 @@ export type HouseholdGroupByOutputType = {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
+  categorizedAt: Date | null;
   _count: HouseholdCountAggregateOutputType | null;
   _min: HouseholdMinAggregateOutputType | null;
   _max: HouseholdMaxAggregateOutputType | null;
@@ -203,7 +210,7 @@ export type HouseholdWhereInput = {
   createdAt?: Prisma.DateTimeFilter<'Household'> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<'Household'> | Date | string;
   deletedAt?: Prisma.DateTimeNullableFilter<'Household'> | Date | string | null;
-  members?: Prisma.HouseholdMemberListRelationFilter;
+  categorizedAt?: Prisma.DateTimeNullableFilter<'Household'> | Date | string | null;
   invitations?: Prisma.HouseholdInvitationListRelationFilter;
   accounts?: Prisma.BankAccountListRelationFilter;
   sessions?: Prisma.SessionListRelationFilter;
@@ -214,6 +221,7 @@ export type HouseholdWhereInput = {
   merchants?: Prisma.MerchantListRelationFilter;
   rules?: Prisma.CategorizationRuleListRelationFilter;
   transfers?: Prisma.TransferLinkListRelationFilter;
+  householdMembers?: Prisma.HouseholdMemberListRelationFilter;
 };
 
 export type HouseholdOrderByWithRelationInput = {
@@ -225,7 +233,7 @@ export type HouseholdOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
-  members?: Prisma.HouseholdMemberOrderByRelationAggregateInput;
+  categorizedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
   invitations?: Prisma.HouseholdInvitationOrderByRelationAggregateInput;
   accounts?: Prisma.BankAccountOrderByRelationAggregateInput;
   sessions?: Prisma.SessionOrderByRelationAggregateInput;
@@ -236,6 +244,7 @@ export type HouseholdOrderByWithRelationInput = {
   merchants?: Prisma.MerchantOrderByRelationAggregateInput;
   rules?: Prisma.CategorizationRuleOrderByRelationAggregateInput;
   transfers?: Prisma.TransferLinkOrderByRelationAggregateInput;
+  householdMembers?: Prisma.HouseholdMemberOrderByRelationAggregateInput;
 };
 
 export type HouseholdWhereUniqueInput = Prisma.AtLeast<
@@ -251,7 +260,7 @@ export type HouseholdWhereUniqueInput = Prisma.AtLeast<
     createdAt?: Prisma.DateTimeFilter<'Household'> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<'Household'> | Date | string;
     deletedAt?: Prisma.DateTimeNullableFilter<'Household'> | Date | string | null;
-    members?: Prisma.HouseholdMemberListRelationFilter;
+    categorizedAt?: Prisma.DateTimeNullableFilter<'Household'> | Date | string | null;
     invitations?: Prisma.HouseholdInvitationListRelationFilter;
     accounts?: Prisma.BankAccountListRelationFilter;
     sessions?: Prisma.SessionListRelationFilter;
@@ -262,6 +271,7 @@ export type HouseholdWhereUniqueInput = Prisma.AtLeast<
     merchants?: Prisma.MerchantListRelationFilter;
     rules?: Prisma.CategorizationRuleListRelationFilter;
     transfers?: Prisma.TransferLinkListRelationFilter;
+    householdMembers?: Prisma.HouseholdMemberListRelationFilter;
   },
   'id'
 >;
@@ -275,6 +285,7 @@ export type HouseholdOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  categorizedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
   _count?: Prisma.HouseholdCountOrderByAggregateInput;
   _max?: Prisma.HouseholdMaxOrderByAggregateInput;
   _min?: Prisma.HouseholdMinOrderByAggregateInput;
@@ -296,6 +307,7 @@ export type HouseholdScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<'Household'> | Date | string;
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<'Household'> | Date | string;
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<'Household'> | Date | string | null;
+  categorizedAt?: Prisma.DateTimeNullableWithAggregatesFilter<'Household'> | Date | string | null;
 };
 
 export type HouseholdCreateInput = {
@@ -307,7 +319,7 @@ export type HouseholdCreateInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -318,6 +330,7 @@ export type HouseholdCreateInput = {
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateInput = {
@@ -329,7 +342,7 @@ export type HouseholdUncheckedCreateInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -340,6 +353,7 @@ export type HouseholdUncheckedCreateInput = {
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUpdateInput = {
@@ -351,7 +365,7 @@ export type HouseholdUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -362,6 +376,7 @@ export type HouseholdUpdateInput = {
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateInput = {
@@ -373,7 +388,7 @@ export type HouseholdUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -384,6 +399,7 @@ export type HouseholdUncheckedUpdateInput = {
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateManyInput = {
@@ -395,6 +411,7 @@ export type HouseholdCreateManyInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
+  categorizedAt?: Date | string | null;
 };
 
 export type HouseholdUpdateManyMutationInput = {
@@ -406,6 +423,7 @@ export type HouseholdUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
 };
 
 export type HouseholdUncheckedUpdateManyInput = {
@@ -417,6 +435,7 @@ export type HouseholdUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
 };
 
 export type HouseholdNullableScalarRelationFilter = {
@@ -433,6 +452,7 @@ export type HouseholdCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   deletedAt?: Prisma.SortOrder;
+  categorizedAt?: Prisma.SortOrder;
 };
 
 export type HouseholdMaxOrderByAggregateInput = {
@@ -444,6 +464,7 @@ export type HouseholdMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   deletedAt?: Prisma.SortOrder;
+  categorizedAt?: Prisma.SortOrder;
 };
 
 export type HouseholdMinOrderByAggregateInput = {
@@ -455,6 +476,7 @@ export type HouseholdMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   deletedAt?: Prisma.SortOrder;
+  categorizedAt?: Prisma.SortOrder;
 };
 
 export type HouseholdScalarRelationFilter = {
@@ -490,29 +512,29 @@ export type HouseholdUpdateOneWithoutSessionsNestedInput = {
   >;
 };
 
-export type HouseholdCreateNestedOneWithoutMembersInput = {
+export type HouseholdCreateNestedOneWithoutHouseholdMembersInput = {
   create?: Prisma.XOR<
-    Prisma.HouseholdCreateWithoutMembersInput,
-    Prisma.HouseholdUncheckedCreateWithoutMembersInput
+    Prisma.HouseholdCreateWithoutHouseholdMembersInput,
+    Prisma.HouseholdUncheckedCreateWithoutHouseholdMembersInput
   >;
-  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutMembersInput;
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutHouseholdMembersInput;
   connect?: Prisma.HouseholdWhereUniqueInput;
 };
 
-export type HouseholdUpdateOneRequiredWithoutMembersNestedInput = {
+export type HouseholdUpdateOneRequiredWithoutHouseholdMembersNestedInput = {
   create?: Prisma.XOR<
-    Prisma.HouseholdCreateWithoutMembersInput,
-    Prisma.HouseholdUncheckedCreateWithoutMembersInput
+    Prisma.HouseholdCreateWithoutHouseholdMembersInput,
+    Prisma.HouseholdUncheckedCreateWithoutHouseholdMembersInput
   >;
-  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutMembersInput;
-  upsert?: Prisma.HouseholdUpsertWithoutMembersInput;
+  connectOrCreate?: Prisma.HouseholdCreateOrConnectWithoutHouseholdMembersInput;
+  upsert?: Prisma.HouseholdUpsertWithoutHouseholdMembersInput;
   connect?: Prisma.HouseholdWhereUniqueInput;
   update?: Prisma.XOR<
     Prisma.XOR<
-      Prisma.HouseholdUpdateToOneWithWhereWithoutMembersInput,
-      Prisma.HouseholdUpdateWithoutMembersInput
+      Prisma.HouseholdUpdateToOneWithWhereWithoutHouseholdMembersInput,
+      Prisma.HouseholdUpdateWithoutHouseholdMembersInput
     >,
-    Prisma.HouseholdUncheckedUpdateWithoutMembersInput
+    Prisma.HouseholdUncheckedUpdateWithoutHouseholdMembersInput
   >;
 };
 
@@ -759,7 +781,7 @@ export type HouseholdCreateWithoutSessionsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput;
@@ -769,6 +791,7 @@ export type HouseholdCreateWithoutSessionsInput = {
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutSessionsInput = {
@@ -780,7 +803,7 @@ export type HouseholdUncheckedCreateWithoutSessionsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput;
@@ -790,6 +813,7 @@ export type HouseholdUncheckedCreateWithoutSessionsInput = {
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutSessionsInput = {
@@ -829,7 +853,7 @@ export type HouseholdUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput;
@@ -839,6 +863,7 @@ export type HouseholdUpdateWithoutSessionsInput = {
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutSessionsInput = {
@@ -850,7 +875,7 @@ export type HouseholdUncheckedUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput;
@@ -860,9 +885,10 @@ export type HouseholdUncheckedUpdateWithoutSessionsInput = {
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
-export type HouseholdCreateWithoutMembersInput = {
+export type HouseholdCreateWithoutHouseholdMembersInput = {
   id?: string;
   name: string;
   baseCurrency?: string;
@@ -871,6 +897,7 @@ export type HouseholdCreateWithoutMembersInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -883,7 +910,7 @@ export type HouseholdCreateWithoutMembersInput = {
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
 };
 
-export type HouseholdUncheckedCreateWithoutMembersInput = {
+export type HouseholdUncheckedCreateWithoutHouseholdMembersInput = {
   id?: string;
   name: string;
   baseCurrency?: string;
@@ -892,6 +919,7 @@ export type HouseholdUncheckedCreateWithoutMembersInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -904,35 +932,35 @@ export type HouseholdUncheckedCreateWithoutMembersInput = {
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
-export type HouseholdCreateOrConnectWithoutMembersInput = {
+export type HouseholdCreateOrConnectWithoutHouseholdMembersInput = {
   where: Prisma.HouseholdWhereUniqueInput;
   create: Prisma.XOR<
-    Prisma.HouseholdCreateWithoutMembersInput,
-    Prisma.HouseholdUncheckedCreateWithoutMembersInput
+    Prisma.HouseholdCreateWithoutHouseholdMembersInput,
+    Prisma.HouseholdUncheckedCreateWithoutHouseholdMembersInput
   >;
 };
 
-export type HouseholdUpsertWithoutMembersInput = {
+export type HouseholdUpsertWithoutHouseholdMembersInput = {
   update: Prisma.XOR<
-    Prisma.HouseholdUpdateWithoutMembersInput,
-    Prisma.HouseholdUncheckedUpdateWithoutMembersInput
+    Prisma.HouseholdUpdateWithoutHouseholdMembersInput,
+    Prisma.HouseholdUncheckedUpdateWithoutHouseholdMembersInput
   >;
   create: Prisma.XOR<
-    Prisma.HouseholdCreateWithoutMembersInput,
-    Prisma.HouseholdUncheckedCreateWithoutMembersInput
+    Prisma.HouseholdCreateWithoutHouseholdMembersInput,
+    Prisma.HouseholdUncheckedCreateWithoutHouseholdMembersInput
   >;
   where?: Prisma.HouseholdWhereInput;
 };
 
-export type HouseholdUpdateToOneWithWhereWithoutMembersInput = {
+export type HouseholdUpdateToOneWithWhereWithoutHouseholdMembersInput = {
   where?: Prisma.HouseholdWhereInput;
   data: Prisma.XOR<
-    Prisma.HouseholdUpdateWithoutMembersInput,
-    Prisma.HouseholdUncheckedUpdateWithoutMembersInput
+    Prisma.HouseholdUpdateWithoutHouseholdMembersInput,
+    Prisma.HouseholdUncheckedUpdateWithoutHouseholdMembersInput
   >;
 };
 
-export type HouseholdUpdateWithoutMembersInput = {
+export type HouseholdUpdateWithoutHouseholdMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   name?: Prisma.StringFieldUpdateOperationsInput | string;
   baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -941,6 +969,7 @@ export type HouseholdUpdateWithoutMembersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -953,7 +982,7 @@ export type HouseholdUpdateWithoutMembersInput = {
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
 };
 
-export type HouseholdUncheckedUpdateWithoutMembersInput = {
+export type HouseholdUncheckedUpdateWithoutHouseholdMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   name?: Prisma.StringFieldUpdateOperationsInput | string;
   baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -962,6 +991,7 @@ export type HouseholdUncheckedUpdateWithoutMembersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -983,7 +1013,7 @@ export type HouseholdCreateWithoutInvitationsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput;
@@ -993,6 +1023,7 @@ export type HouseholdCreateWithoutInvitationsInput = {
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutInvitationsInput = {
@@ -1004,7 +1035,7 @@ export type HouseholdUncheckedCreateWithoutInvitationsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput;
@@ -1014,6 +1045,7 @@ export type HouseholdUncheckedCreateWithoutInvitationsInput = {
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutInvitationsInput = {
@@ -1053,7 +1085,7 @@ export type HouseholdUpdateWithoutInvitationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput;
@@ -1063,6 +1095,7 @@ export type HouseholdUpdateWithoutInvitationsInput = {
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutInvitationsInput = {
@@ -1074,7 +1107,7 @@ export type HouseholdUncheckedUpdateWithoutInvitationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput;
@@ -1084,6 +1117,7 @@ export type HouseholdUncheckedUpdateWithoutInvitationsInput = {
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateWithoutAccountsInput = {
@@ -1095,7 +1129,7 @@ export type HouseholdCreateWithoutAccountsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
   transactions?: Prisma.TransactionCreateNestedManyWithoutHouseholdInput;
@@ -1105,6 +1139,7 @@ export type HouseholdCreateWithoutAccountsInput = {
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutAccountsInput = {
@@ -1116,7 +1151,7 @@ export type HouseholdUncheckedCreateWithoutAccountsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutHouseholdInput;
@@ -1126,6 +1161,7 @@ export type HouseholdUncheckedCreateWithoutAccountsInput = {
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutAccountsInput = {
@@ -1165,7 +1201,7 @@ export type HouseholdUpdateWithoutAccountsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
   transactions?: Prisma.TransactionUpdateManyWithoutHouseholdNestedInput;
@@ -1175,6 +1211,7 @@ export type HouseholdUpdateWithoutAccountsInput = {
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutAccountsInput = {
@@ -1186,7 +1223,7 @@ export type HouseholdUncheckedUpdateWithoutAccountsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutHouseholdNestedInput;
@@ -1196,6 +1233,7 @@ export type HouseholdUncheckedUpdateWithoutAccountsInput = {
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateWithoutTransactionsInput = {
@@ -1207,7 +1245,7 @@ export type HouseholdCreateWithoutTransactionsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -1217,6 +1255,7 @@ export type HouseholdCreateWithoutTransactionsInput = {
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutTransactionsInput = {
@@ -1228,7 +1267,7 @@ export type HouseholdUncheckedCreateWithoutTransactionsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -1238,6 +1277,7 @@ export type HouseholdUncheckedCreateWithoutTransactionsInput = {
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutTransactionsInput = {
@@ -1277,7 +1317,7 @@ export type HouseholdUpdateWithoutTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1287,6 +1327,7 @@ export type HouseholdUpdateWithoutTransactionsInput = {
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutTransactionsInput = {
@@ -1298,7 +1339,7 @@ export type HouseholdUncheckedUpdateWithoutTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1308,6 +1349,7 @@ export type HouseholdUncheckedUpdateWithoutTransactionsInput = {
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateWithoutCategoriesInput = {
@@ -1319,7 +1361,7 @@ export type HouseholdCreateWithoutCategoriesInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -1329,6 +1371,7 @@ export type HouseholdCreateWithoutCategoriesInput = {
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutCategoriesInput = {
@@ -1340,7 +1383,7 @@ export type HouseholdUncheckedCreateWithoutCategoriesInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -1350,6 +1393,7 @@ export type HouseholdUncheckedCreateWithoutCategoriesInput = {
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutCategoriesInput = {
@@ -1389,7 +1433,7 @@ export type HouseholdUpdateWithoutCategoriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1399,6 +1443,7 @@ export type HouseholdUpdateWithoutCategoriesInput = {
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutCategoriesInput = {
@@ -1410,7 +1455,7 @@ export type HouseholdUncheckedUpdateWithoutCategoriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1420,6 +1465,7 @@ export type HouseholdUncheckedUpdateWithoutCategoriesInput = {
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateWithoutMerchantsInput = {
@@ -1431,7 +1477,7 @@ export type HouseholdCreateWithoutMerchantsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -1441,6 +1487,7 @@ export type HouseholdCreateWithoutMerchantsInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutMerchantsInput = {
@@ -1452,7 +1499,7 @@ export type HouseholdUncheckedCreateWithoutMerchantsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -1462,6 +1509,7 @@ export type HouseholdUncheckedCreateWithoutMerchantsInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutMerchantsInput = {
@@ -1501,7 +1549,7 @@ export type HouseholdUpdateWithoutMerchantsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1511,6 +1559,7 @@ export type HouseholdUpdateWithoutMerchantsInput = {
   categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutMerchantsInput = {
@@ -1522,7 +1571,7 @@ export type HouseholdUncheckedUpdateWithoutMerchantsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1532,6 +1581,7 @@ export type HouseholdUncheckedUpdateWithoutMerchantsInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateWithoutRulesInput = {
@@ -1543,7 +1593,7 @@ export type HouseholdCreateWithoutRulesInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -1553,6 +1603,7 @@ export type HouseholdCreateWithoutRulesInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput;
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutRulesInput = {
@@ -1564,7 +1615,7 @@ export type HouseholdUncheckedCreateWithoutRulesInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -1574,6 +1625,7 @@ export type HouseholdUncheckedCreateWithoutRulesInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput;
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutRulesInput = {
@@ -1613,7 +1665,7 @@ export type HouseholdUpdateWithoutRulesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1623,6 +1675,7 @@ export type HouseholdUpdateWithoutRulesInput = {
   categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput;
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutRulesInput = {
@@ -1634,7 +1687,7 @@ export type HouseholdUncheckedUpdateWithoutRulesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1644,6 +1697,7 @@ export type HouseholdUncheckedUpdateWithoutRulesInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput;
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateWithoutTransfersInput = {
@@ -1655,7 +1709,7 @@ export type HouseholdCreateWithoutTransfersInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -1665,6 +1719,7 @@ export type HouseholdCreateWithoutTransfersInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutHouseholdInput;
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutTransfersInput = {
@@ -1676,7 +1731,7 @@ export type HouseholdUncheckedCreateWithoutTransfersInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -1686,6 +1741,7 @@ export type HouseholdUncheckedCreateWithoutTransfersInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutHouseholdInput;
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutTransfersInput = {
@@ -1725,7 +1781,7 @@ export type HouseholdUpdateWithoutTransfersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1735,6 +1791,7 @@ export type HouseholdUpdateWithoutTransfersInput = {
   categories?: Prisma.CategoryUpdateManyWithoutHouseholdNestedInput;
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutTransfersInput = {
@@ -1746,7 +1803,7 @@ export type HouseholdUncheckedUpdateWithoutTransfersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1756,6 +1813,7 @@ export type HouseholdUncheckedUpdateWithoutTransfersInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutHouseholdNestedInput;
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateWithoutImportBatchesInput = {
@@ -1767,7 +1825,7 @@ export type HouseholdCreateWithoutImportBatchesInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -1777,6 +1835,7 @@ export type HouseholdCreateWithoutImportBatchesInput = {
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutImportBatchesInput = {
@@ -1788,7 +1847,7 @@ export type HouseholdUncheckedCreateWithoutImportBatchesInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -1798,6 +1857,7 @@ export type HouseholdUncheckedCreateWithoutImportBatchesInput = {
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutImportBatchesInput = {
@@ -1837,7 +1897,7 @@ export type HouseholdUpdateWithoutImportBatchesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1847,6 +1907,7 @@ export type HouseholdUpdateWithoutImportBatchesInput = {
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutImportBatchesInput = {
@@ -1858,7 +1919,7 @@ export type HouseholdUncheckedUpdateWithoutImportBatchesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1868,6 +1929,7 @@ export type HouseholdUncheckedUpdateWithoutImportBatchesInput = {
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdCreateWithoutImportRowsInput = {
@@ -1879,7 +1941,7 @@ export type HouseholdCreateWithoutImportRowsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionCreateNestedManyWithoutActiveHouseholdInput;
@@ -1889,6 +1951,7 @@ export type HouseholdCreateWithoutImportRowsInput = {
   merchants?: Prisma.MerchantCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdUncheckedCreateWithoutImportRowsInput = {
@@ -1900,7 +1963,7 @@ export type HouseholdUncheckedCreateWithoutImportRowsInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   deletedAt?: Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
+  categorizedAt?: Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedCreateNestedManyWithoutHouseholdInput;
   accounts?: Prisma.BankAccountUncheckedCreateNestedManyWithoutHouseholdInput;
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveHouseholdInput;
@@ -1910,6 +1973,7 @@ export type HouseholdUncheckedCreateWithoutImportRowsInput = {
   merchants?: Prisma.MerchantUncheckedCreateNestedManyWithoutHouseholdInput;
   rules?: Prisma.CategorizationRuleUncheckedCreateNestedManyWithoutHouseholdInput;
   transfers?: Prisma.TransferLinkUncheckedCreateNestedManyWithoutHouseholdInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedCreateNestedManyWithoutHouseholdInput;
 };
 
 export type HouseholdCreateOrConnectWithoutImportRowsInput = {
@@ -1949,7 +2013,7 @@ export type HouseholdUpdateWithoutImportRowsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1959,6 +2023,7 @@ export type HouseholdUpdateWithoutImportRowsInput = {
   merchants?: Prisma.MerchantUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUpdateManyWithoutHouseholdNestedInput;
 };
 
 export type HouseholdUncheckedUpdateWithoutImportRowsInput = {
@@ -1970,7 +2035,7 @@ export type HouseholdUncheckedUpdateWithoutImportRowsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-  members?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
+  categorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   invitations?: Prisma.HouseholdInvitationUncheckedUpdateManyWithoutHouseholdNestedInput;
   accounts?: Prisma.BankAccountUncheckedUpdateManyWithoutHouseholdNestedInput;
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveHouseholdNestedInput;
@@ -1980,6 +2045,7 @@ export type HouseholdUncheckedUpdateWithoutImportRowsInput = {
   merchants?: Prisma.MerchantUncheckedUpdateManyWithoutHouseholdNestedInput;
   rules?: Prisma.CategorizationRuleUncheckedUpdateManyWithoutHouseholdNestedInput;
   transfers?: Prisma.TransferLinkUncheckedUpdateManyWithoutHouseholdNestedInput;
+  householdMembers?: Prisma.HouseholdMemberUncheckedUpdateManyWithoutHouseholdNestedInput;
 };
 
 /**
@@ -1987,7 +2053,6 @@ export type HouseholdUncheckedUpdateWithoutImportRowsInput = {
  */
 
 export type HouseholdCountOutputType = {
-  members: number;
   invitations: number;
   accounts: number;
   sessions: number;
@@ -1998,12 +2063,12 @@ export type HouseholdCountOutputType = {
   merchants: number;
   rules: number;
   transfers: number;
+  householdMembers: number;
 };
 
 export type HouseholdCountOutputTypeSelect<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = {
-  members?: boolean | HouseholdCountOutputTypeCountMembersArgs;
   invitations?: boolean | HouseholdCountOutputTypeCountInvitationsArgs;
   accounts?: boolean | HouseholdCountOutputTypeCountAccountsArgs;
   sessions?: boolean | HouseholdCountOutputTypeCountSessionsArgs;
@@ -2014,6 +2079,7 @@ export type HouseholdCountOutputTypeSelect<
   merchants?: boolean | HouseholdCountOutputTypeCountMerchantsArgs;
   rules?: boolean | HouseholdCountOutputTypeCountRulesArgs;
   transfers?: boolean | HouseholdCountOutputTypeCountTransfersArgs;
+  householdMembers?: boolean | HouseholdCountOutputTypeCountHouseholdMembersArgs;
 };
 
 /**
@@ -2026,15 +2092,6 @@ export type HouseholdCountOutputTypeDefaultArgs<
    * Select specific fields to fetch from the HouseholdCountOutputType
    */
   select?: Prisma.HouseholdCountOutputTypeSelect<ExtArgs> | null;
-};
-
-/**
- * HouseholdCountOutputType without action
- */
-export type HouseholdCountOutputTypeCountMembersArgs<
-  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
-> = {
-  where?: Prisma.HouseholdMemberWhereInput;
 };
 
 /**
@@ -2127,6 +2184,15 @@ export type HouseholdCountOutputTypeCountTransfersArgs<
   where?: Prisma.TransferLinkWhereInput;
 };
 
+/**
+ * HouseholdCountOutputType without action
+ */
+export type HouseholdCountOutputTypeCountHouseholdMembersArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.HouseholdMemberWhereInput;
+};
+
 export type HouseholdSelect<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
@@ -2139,7 +2205,7 @@ export type HouseholdSelect<
     createdAt?: boolean;
     updatedAt?: boolean;
     deletedAt?: boolean;
-    members?: boolean | Prisma.Household$membersArgs<ExtArgs>;
+    categorizedAt?: boolean;
     invitations?: boolean | Prisma.Household$invitationsArgs<ExtArgs>;
     accounts?: boolean | Prisma.Household$accountsArgs<ExtArgs>;
     sessions?: boolean | Prisma.Household$sessionsArgs<ExtArgs>;
@@ -2150,6 +2216,7 @@ export type HouseholdSelect<
     merchants?: boolean | Prisma.Household$merchantsArgs<ExtArgs>;
     rules?: boolean | Prisma.Household$rulesArgs<ExtArgs>;
     transfers?: boolean | Prisma.Household$transfersArgs<ExtArgs>;
+    householdMembers?: boolean | Prisma.Household$householdMembersArgs<ExtArgs>;
     _count?: boolean | Prisma.HouseholdCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs['result']['household']
@@ -2167,6 +2234,7 @@ export type HouseholdSelectCreateManyAndReturn<
     createdAt?: boolean;
     updatedAt?: boolean;
     deletedAt?: boolean;
+    categorizedAt?: boolean;
   },
   ExtArgs['result']['household']
 >;
@@ -2183,6 +2251,7 @@ export type HouseholdSelectUpdateManyAndReturn<
     createdAt?: boolean;
     updatedAt?: boolean;
     deletedAt?: boolean;
+    categorizedAt?: boolean;
   },
   ExtArgs['result']['household']
 >;
@@ -2196,6 +2265,7 @@ export type HouseholdSelectScalar = {
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;
+  categorizedAt?: boolean;
 };
 
 export type HouseholdOmit<
@@ -2208,13 +2278,13 @@ export type HouseholdOmit<
   | 'isDemo'
   | 'createdAt'
   | 'updatedAt'
-  | 'deletedAt',
+  | 'deletedAt'
+  | 'categorizedAt',
   ExtArgs['result']['household']
 >;
 export type HouseholdInclude<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = {
-  members?: boolean | Prisma.Household$membersArgs<ExtArgs>;
   invitations?: boolean | Prisma.Household$invitationsArgs<ExtArgs>;
   accounts?: boolean | Prisma.Household$accountsArgs<ExtArgs>;
   sessions?: boolean | Prisma.Household$sessionsArgs<ExtArgs>;
@@ -2225,6 +2295,7 @@ export type HouseholdInclude<
   merchants?: boolean | Prisma.Household$merchantsArgs<ExtArgs>;
   rules?: boolean | Prisma.Household$rulesArgs<ExtArgs>;
   transfers?: boolean | Prisma.Household$transfersArgs<ExtArgs>;
+  householdMembers?: boolean | Prisma.Household$householdMembersArgs<ExtArgs>;
   _count?: boolean | Prisma.HouseholdCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type HouseholdIncludeCreateManyAndReturn<
@@ -2239,7 +2310,6 @@ export type $HouseholdPayload<
 > = {
   name: 'Household';
   objects: {
-    members: Prisma.$HouseholdMemberPayload<ExtArgs>[];
     invitations: Prisma.$HouseholdInvitationPayload<ExtArgs>[];
     accounts: Prisma.$BankAccountPayload<ExtArgs>[];
     sessions: Prisma.$SessionPayload<ExtArgs>[];
@@ -2250,6 +2320,7 @@ export type $HouseholdPayload<
     merchants: Prisma.$MerchantPayload<ExtArgs>[];
     rules: Prisma.$CategorizationRulePayload<ExtArgs>[];
     transfers: Prisma.$TransferLinkPayload<ExtArgs>[];
+    householdMembers: Prisma.$HouseholdMemberPayload<ExtArgs>[];
   };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
@@ -2261,6 +2332,10 @@ export type $HouseholdPayload<
       createdAt: Date;
       updatedAt: Date;
       deletedAt: Date | null;
+      /**
+       * Set once existing transactions have been run through the categorization rules for the first time.
+       */
+      categorizedAt: Date | null;
     },
     ExtArgs['result']['household']
   >;
@@ -2799,17 +2874,6 @@ export interface Prisma__HouseholdClient<
   GlobalOmitOptions = {},
 > extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: 'PrismaPromise';
-  members<T extends Prisma.Household$membersArgs<ExtArgs> = {}>(
-    args?: Prisma.Subset<T, Prisma.Household$membersArgs<ExtArgs>>,
-  ): Prisma.PrismaPromise<
-    | runtime.Types.Result.GetResult<
-        Prisma.$HouseholdMemberPayload<ExtArgs>,
-        T,
-        'findMany',
-        GlobalOmitOptions
-      >
-    | Null
-  >;
   invitations<T extends Prisma.Household$invitationsArgs<ExtArgs> = {}>(
     args?: Prisma.Subset<T, Prisma.Household$invitationsArgs<ExtArgs>>,
   ): Prisma.PrismaPromise<
@@ -2920,6 +2984,17 @@ export interface Prisma__HouseholdClient<
       >
     | Null
   >;
+  householdMembers<T extends Prisma.Household$householdMembersArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.Household$householdMembersArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$HouseholdMemberPayload<ExtArgs>,
+        T,
+        'findMany',
+        GlobalOmitOptions
+      >
+    | Null
+  >;
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2959,6 +3034,7 @@ export interface HouseholdFieldRefs {
   readonly createdAt: Prisma.FieldRef<'Household', 'DateTime'>;
   readonly updatedAt: Prisma.FieldRef<'Household', 'DateTime'>;
   readonly deletedAt: Prisma.FieldRef<'Household', 'DateTime'>;
+  readonly categorizedAt: Prisma.FieldRef<'Household', 'DateTime'>;
 }
 
 // Custom InputTypes
@@ -3385,34 +3461,6 @@ export type HouseholdDeleteManyArgs<
 };
 
 /**
- * Household.members
- */
-export type Household$membersArgs<
-  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
-> = {
-  /**
-   * Select specific fields to fetch from the HouseholdMember
-   */
-  select?: Prisma.HouseholdMemberSelect<ExtArgs> | null;
-  /**
-   * Omit specific fields from the HouseholdMember
-   */
-  omit?: Prisma.HouseholdMemberOmit<ExtArgs> | null;
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.HouseholdMemberInclude<ExtArgs> | null;
-  where?: Prisma.HouseholdMemberWhereInput;
-  orderBy?:
-    | Prisma.HouseholdMemberOrderByWithRelationInput
-    | Prisma.HouseholdMemberOrderByWithRelationInput[];
-  cursor?: Prisma.HouseholdMemberWhereUniqueInput;
-  take?: number;
-  skip?: number;
-  distinct?: Prisma.HouseholdMemberScalarFieldEnum | Prisma.HouseholdMemberScalarFieldEnum[];
-};
-
-/**
  * Household.invitations
  */
 export type Household$invitationsArgs<
@@ -3679,6 +3727,34 @@ export type Household$transfersArgs<
   take?: number;
   skip?: number;
   distinct?: Prisma.TransferLinkScalarFieldEnum | Prisma.TransferLinkScalarFieldEnum[];
+};
+
+/**
+ * Household.householdMembers
+ */
+export type Household$householdMembersArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the HouseholdMember
+   */
+  select?: Prisma.HouseholdMemberSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the HouseholdMember
+   */
+  omit?: Prisma.HouseholdMemberOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HouseholdMemberInclude<ExtArgs> | null;
+  where?: Prisma.HouseholdMemberWhereInput;
+  orderBy?:
+    | Prisma.HouseholdMemberOrderByWithRelationInput
+    | Prisma.HouseholdMemberOrderByWithRelationInput[];
+  cursor?: Prisma.HouseholdMemberWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?: Prisma.HouseholdMemberScalarFieldEnum | Prisma.HouseholdMemberScalarFieldEnum[];
 };
 
 /**

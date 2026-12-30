@@ -118,6 +118,7 @@ export const HouseholdScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt',
+  categorizedAt: 'categorizedAt',
 } as const;
 
 export type HouseholdScalarFieldEnum =

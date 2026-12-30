@@ -115,6 +115,8 @@ Legend: roles — **O**wner, **A**dmin, **M**ember, **V**iewer. "own" = own acco
 `GET/POST /categories`, `PATCH/DELETE /categories/:id` · `GET/POST /merchants`, `PATCH/DELETE /merchants/:id`, `POST /merchants/:id/aliases` · `GET/POST /rules`, `PATCH/DELETE /rules/:id`, `POST /rules/preview` (dry-run: which transactions would match), `POST /rules/apply` (re-run, never overrides manual).
 
 ### Analytics
+**Implemented:** `GET /analytics/overview?scope=personal|family&from&to[&currency][&accountId]` — summary, categories, merchants and trend in one response; definitions and privacy rules in [ANALYTICS.md](ANALYTICS.md). The rows below are the still-planned endpoints.
+
 | Method | Path |
 |---|---|
 | GET | `/analytics/summary?period=month\|year&date=…&scope=` |
